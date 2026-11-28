@@ -26,6 +26,12 @@ const lastDay = monthKey => {
     return new Date(y, m, 0).getDate();
 };
 
+// A month's Cup is over once the month has ended. November 2026 was ended early
+// (Altaie, 28 Nov 2026): every series that could be played was, and the Cup Elo was
+// already paid, so the series still open are shown as not played.
+const ENDED_EARLY = new Set(["2026-11"]);
+const cupEnded = monthKey => monthKey < monthKeyOf(new Date()) || ENDED_EARLY.has(monthKey);
+
 let started = false;
 
 export function showKnockout() {
@@ -97,11 +103,12 @@ async function renderMonth(monthKey) {
     tiers.forEach(t => t.playerIds.forEach(id => tierOf.set(id, t)));
 
     const brackets = tiers.map(t => buildBracket(t.playerIds, cup.series));
+    const ended = cupEnded(monthKey);
     standingsBox.innerHTML = standingsTable(monthly, seedMonth, tierOf, knockedOut(brackets));
     let rank = 1;
     tiersBox.innerHTML = tiers.map((t, i) => {
         const from = rank; rank += t.playerIds.length;
-        return tierPoster(t, from, rank - 1, brackets[i], monthKey);
+        return tierPoster(t, from, rank - 1, brackets[i], monthKey, ended);
     }).join("");
     renderKnockoutHistory(monthKey, cup, history);
 }
@@ -126,6 +133,8 @@ function topFinish(record, maxPosition) {
 }
 
 function standingsTable(monthly, seedMonth, tierOf, out = new Set()) {
+    // Rankings worked out on the site use average spot; a month's saved seedRanking keeps the old rule.
+    const average = monthly.rule === "average";
     const rows = monthly.records.map(r => {
         const t = tierOf.get(r.playerId);
         const chip = t ? `<span class="ko-chip" style="--c:${tierColour(t.index)}">${escapeHtml(t.name)}</span>` : `<span class="ko-chip ko-chip-off">Not qualified</span>`;
@@ -133,13 +142,13 @@ function standingsTable(monthly, seedMonth, tierOf, out = new Set()) {
         return `<tr${t ? ` class="${outCls.trim()}" style="--c:${tierColour(t.index)}"` : ` class="ko-off"`}${outCls ? ` title="Knocked out"` : ""}>
             <td class="ko-rank">${r.qualified ? r.monthlyRank : "–"}</td>
             <td class="ko-name"><span data-ko-player="${r.playerId}" role="button" tabindex="0">${escapeHtml(r.name)}</span></td>
-            <td class="ko-num">${topFinish(r, monthly.maxPosition)}</td>
+            <td class="ko-num">${average ? (Number.isFinite(r.averagePosition) ? r.averagePosition.toFixed(2) : "–") : topFinish(r, monthly.maxPosition)}</td>
             <td>${chip}</td></tr>`;
     }).join("");
     return `<div class="ko-standings-head"><b>${monthLabel(seedMonth)}</b><span>Final Monthly Rankings</span></div>
-        <table class="ko-table"><thead><tr><th>#</th><th>Player</th><th title="Highest overall Elo position reached after a map, and how many maps there">Top finish</th><th>Tier</th></tr></thead>
+        <table class="ko-table"><thead><tr><th>#</th><th>Player</th>${average ? `<th title="Average overall Elo position after each map played">Avg spot</th>` : `<th title="Highest overall Elo position reached after a map, and how many maps there">Top finish</th>`}<th>Tier</th></tr></thead>
         <tbody>${rows}</tbody></table>
-        <p class="ko-small">Maps in 1st, then 2nd, then 3rd. 10 maps to qualify.</p>`;
+        <p class="ko-small">${average ? "Average leaderboard spot" : "Maps in 1st, then 2nd, then 3rd"}. 10 maps to qualify.</p>`;
 }
 
 function slotRow(slot, match, placeholder) {
@@ -170,16 +179,18 @@ function feederLabel(bracket, match, side) {
     return prev.round === bracket.rounds.length - 2 ? "Semi-final winner" : "To be decided";
 }
 
-function matchBox(bracket, match, isFinal = false) {
+function matchBox(bracket, match, isFinal = false, ended = false) {
     const slots = matchSlots(bracket, match);
     if (match.round === 0 && match.bye) {
         const s = slots.find(Boolean);
         return `<div class="ko-match ko-bye"><div class="ko-row"><span class="ko-seed">${s.seed}</span><span class="ko-pname" data-ko-player="${s.playerId}" role="button" tabindex="0">${escapeHtml(getPlayerName(s.playerId))}</span><span class="ko-score"></span></div><div class="ko-byelabel">Bye to the semi-finals</div></div>`;
     }
     const wager = match.series?.wager ? `<div class="ko-wager">2x wager</div>` : "";
+    const notPlayed = ended && !match.winner ? `<div class="ko-byelabel">${match.series ? "Not finished" : "Not played"}</div>` : "";
+    const placeholder = side => !match.round ? "" : (ended ? "—" : feederLabel(bracket, match, side));
     return `<div class="ko-match${isFinal ? " ko-final" : ""}">
-        ${slotRow(slots[0], match, match.round ? feederLabel(bracket, match, 0) : "")}
-        ${slotRow(slots[1], match, match.round ? feederLabel(bracket, match, 1) : "")}${wager}</div>`;
+        ${slotRow(slots[0], match, placeholder(0))}
+        ${slotRow(slots[1], match, placeholder(1))}${wager}${notPlayed}</div>`;
 }
 
 function roundLabel(round, total, monthKey) {
@@ -189,7 +200,7 @@ function roundLabel(round, total, monthKey) {
     return `<b>${name}</b><span>${deadline}</span>`;
 }
 
-function tierPoster(tier, fromRank, toRank, bracket, monthKey) {
+function tierPoster(tier, fromRank, toRank, bracket, monthKey, ended = false) {
     const colour = tierColour(tier.index);
     const total = bracket.rounds.length;
     const head = `<div class="ko-tier-head"><h3>${escapeHtml(tier.name)}</h3><span>Ranks ${fromRank}–${toRank} · ${tier.playerIds.length} captains</span></div>`;
@@ -203,18 +214,20 @@ function tierPoster(tier, fromRank, toRank, bracket, monthKey) {
     for (let r = 0; r < total - 1; r += 1) {
         const matches = bracket.rounds[r];
         cols.push(`<div class="ko-col ko-left" data-round="${r}"><div class="ko-colhead">${roundLabel(r, total, monthKey)}</div>
-            <div class="ko-stack">${matches.slice(0, matches.length / 2).map(m => matchBox(bracket, m)).join("")}</div></div>`);
+            <div class="ko-stack">${matches.slice(0, matches.length / 2).map(m => matchBox(bracket, m, false, ended)).join("")}</div></div>`);
     }
     const final = bracket.rounds[total - 1][0];
-    const champ = bracket.champion && final.winner ? escapeHtml(getPlayerName(bracket.champion.playerId)) : "?";
+    const decided = bracket.champion && final.winner;
+    const champ = decided ? escapeHtml(getPlayerName(bracket.champion.playerId)) : (ended ? "No winner" : "?");
+    const bonus = decided || !ended ? `<em>+${KNOCKOUT_RULES.tierWinnerBonus} Elo</em>` : "";
     cols.push(`<div class="ko-col ko-centre"><div class="ko-colhead">${roundLabel(total - 1, total, monthKey)}</div>
-        <div class="ko-stack">${matchBox(bracket, final, true)}
-        <div class="ko-champion"><span>${escapeHtml(tier.name)} MVP</span><b>${champ}</b><em>+${KNOCKOUT_RULES.tierWinnerBonus} Elo</em></div></div></div>`);
+        <div class="ko-stack">${matchBox(bracket, final, true, ended)}
+        <div class="ko-champion"><span>${escapeHtml(tier.name)} MVP</span><b>${champ}</b>${bonus}</div></div></div>`);
     // Right half: the bottom half of the draw, mirrored.
     for (let r = total - 2; r >= 0; r -= 1) {
         const matches = bracket.rounds[r];
         cols.push(`<div class="ko-col ko-right" data-round="${r}"><div class="ko-colhead">${roundLabel(r, total, monthKey)}</div>
-            <div class="ko-stack">${matches.slice(matches.length / 2).map(m => matchBox(bracket, m)).join("")}</div></div>`);
+            <div class="ko-stack">${matches.slice(matches.length / 2).map(m => matchBox(bracket, m, false, ended)).join("")}</div></div>`);
     }
     return `<section class="ko-tier" style="--c:${colour}">${head}
         <div class="ko-bracket" style="grid-template-columns:repeat(${cols.length}, minmax(0, 1fr))">${cols.join("")}</div></section>`;

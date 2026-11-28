@@ -1,14 +1,22 @@
 /* ======================================================
    MONTHLY RANKINGS (Ranks > Monthly)
    For every map a player personally played in the month: where they stood on
-   the overall Elo leaderboard straight after it. Players are ranked by maps in
-   1st, then 2nd, then 3rd, and so on.
+   the overall Elo leaderboard straight after it.
+   Ranked by average spot across those maps (lower is better; Altaie, 28 Nov
+   2026), so weeks spent one place lower are not beaten by a handful of maps one
+   place higher. Before 28 Nov 2026 the rule was maps in 1st, then 2nd, then 3rd
+   ("positions", still available through options.rule). The November 2026 Cup
+   keeps the October ranking it was seeded from (seedRanking in its file).
+   The Season view adds up each month's finish as F1-style points.
 ====================================================== */
 import { getPlayerName } from "./config.js";
 import { loadAllHistory, loadHistoryIndex, loadRebuiltDays } from "./data.js";
 import { formatElo, monthKeyOf, monthLabel, ordinal } from "./ui.js";
 
 const MIN_MAPS_FOR_RANKING = 10;
+
+// Season points for a monthly finish (1st to 15th); lower finishes and unqualified months score 0.
+const SEASON_POINTS = [25, 20, 16, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 
 // June to September 2026 (27 Nov 2026): the site history starts on 20 Sep, so the maps before it come
 // from data/rebuilt-days.json (rebuilt from the stats snapshots, Model TR Elo). Each day carries its own
@@ -26,7 +34,9 @@ function emptyRecord(playerId) {
         losses: 0,
         mapsPlayed: 0,
         highestElo: null,
-        positionCounts: {}
+        positionCounts: {},
+        positionSum: 0,
+        averagePosition: null
     };
 }
 
@@ -45,8 +55,15 @@ function compareRecords(a, b, maxPosition) {
     return String(a.name).localeCompare(String(b.name));
 }
 
-function sameStanding(a, b, maxPosition) {
+function compareAverage(a, b) {
+    if (a.averagePosition !== b.averagePosition) return a.averagePosition - b.averagePosition;
+    if (a.mapsPlayed !== b.mapsPlayed) return b.mapsPlayed - a.mapsPlayed;
+    return String(a.name).localeCompare(String(b.name));
+}
+
+function sameStanding(a, b, maxPosition, rule) {
     if (!a || !b) return false;
+    if (rule === "average") return Math.abs(a.averagePosition - b.averagePosition) < 1e-9;
     for (let position = 1; position <= maxPosition; position += 1) {
         if (Number(a.positionCounts[position] || 0) !== Number(b.positionCounts[position] || 0)) return false;
     }
@@ -66,7 +83,10 @@ function teamWonMap(game, teamKey) {
     return (teamKey === "A" && winningTeam === 1) || (teamKey === "B" && winningTeam === 2);
 }
 
-export function buildMonthlyRankings(days, monthKey) {
+// monthKey is "YYYY-MM" (or "YYYY" for a whole year). options.rule forces
+// "positions" (the old rule); the default is "average".
+export function buildMonthlyRankings(days, monthKey, options = {}) {
+    const rule = options.rule || "average";
     const matchingDays = days.filter(day => String(day.date).startsWith(`${monthKey}-`));
     const records = new Map();
     const currentElo = new Map();
@@ -121,7 +141,10 @@ export function buildMonthlyRankings(days, monthKey) {
                 if (!records.has(playerId)) records.set(playerId, emptyRecord(playerId));
                 const record = records.get(playerId);
                 const position = rankById.get(playerId);
-                if (position) record.positionCounts[position] = (record.positionCounts[position] || 0) + 1;
+                if (position) {
+                    record.positionCounts[position] = (record.positionCounts[position] || 0) + 1;
+                    record.positionSum += position;
+                }
                 record.mapsPlayed += 1;
                 for (const value of [Number(row.before), Number(row.after)]) {
                     if (Number.isFinite(value) && (record.highestElo === null || value > record.highestElo)) record.highestElo = value;
@@ -132,23 +155,67 @@ export function buildMonthlyRankings(days, monthKey) {
         }
     }
 
+    records.forEach(record => {
+        const counted = Object.values(record.positionCounts).reduce((sum, n) => sum + Number(n), 0);
+        record.averagePosition = counted ? record.positionSum / counted : null;
+    });
+
     // Eligibility changes monthly placement only, never Elo or position counts.
     const sorted = [...records.values()].sort((a, b) => {
         const aQualified = a.mapsPlayed >= MIN_MAPS_FOR_RANKING;
         const bQualified = b.mapsPlayed >= MIN_MAPS_FOR_RANKING;
         if (aQualified !== bQualified) return aQualified ? -1 : 1;
-        return compareRecords(a, b, maxPosition);
+        return rule === "average" ? compareAverage(a, b) : compareRecords(a, b, maxPosition);
     });
     let previous = null, displayedRank = 0, qualifiedIndex = 0;
     sorted.forEach(record => {
         record.qualified = record.mapsPlayed >= MIN_MAPS_FOR_RANKING;
         if (!record.qualified) { record.monthlyRank = null; return; }
         qualifiedIndex += 1;
-        if (!sameStanding(record, previous, maxPosition)) displayedRank = qualifiedIndex;
+        if (!sameStanding(record, previous, maxPosition, rule)) displayedRank = qualifiedIndex;
         record.monthlyRank = displayedRank;
         previous = record;
     });
-    return { monthKey, records: sorted, maxPosition, mapCount };
+    return { monthKey, rule, records: sorted, maxPosition, mapCount };
+}
+
+// The season: each month's final Monthly rank, worth
+// SEASON_POINTS. Ties on points go to the better average spot over the whole year.
+export function buildSeasonRankings(days, year, currentMonth) {
+    const months = [...new Set(days.map(day => String(day.date).slice(0, 7)))]
+        .filter(month => month.startsWith(`${year}-`) && month <= currentMonth).sort();
+    const rows = new Map();
+    const row = (record) => {
+        if (!rows.has(record.playerId)) rows.set(record.playerId, { playerId: record.playerId, name: record.name, points: 0, finishes: {}, monthsQualified: 0 });
+        return rows.get(record.playerId);
+    };
+    const counted = [];
+    for (const month of months) {
+        const monthly = buildMonthlyRankings(days, month);
+        if (!monthly.records.some(record => record.qualified)) continue; // e.g. May 2026: 4 maps, nobody qualified
+        counted.push(month);
+        for (const record of monthly.records) {
+            const entry = row(record);
+            if (!record.qualified) continue;
+            entry.finishes[month] = record.monthlyRank;
+            entry.monthsQualified += 1;
+            entry.points += SEASON_POINTS[record.monthlyRank - 1] || 0;
+        }
+    }
+    const wholeYear = buildMonthlyRankings(days, String(year), { rule: "average" });
+    const yearById = new Map(wholeYear.records.map(r => [r.playerId, r]));
+    const sorted = [...rows.values()].map(entry => {
+        const y = yearById.get(entry.playerId);
+        return { ...entry, averagePosition: y ? y.averagePosition : null, mapsPlayed: y ? y.mapsPlayed : 0, wins: y ? y.wins : 0, losses: y ? y.losses : 0 };
+    }).sort((a, b) => b.points - a.points
+        || (a.averagePosition ?? Infinity) - (b.averagePosition ?? Infinity)
+        || String(a.name).localeCompare(String(b.name)));
+    sorted.forEach((entry, i) => { entry.seasonRank = i + 1; });
+    return { year, months: counted, records: sorted };
+}
+
+function formatSpot(value) {
+    return Number.isFinite(value) ? value.toFixed(2) : "—";
 }
 
 function positionBreakdown(record, maxPosition) {
@@ -180,23 +247,24 @@ async function renderMonth(monthKey) {
             return;
         }
         const status = monthKey === monthKeyOf(new Date()) ? "In progress" : "Final";
+        const average = monthly.rule === "average";
         const more = r => MIN_MAPS_FOR_RANKING - r.mapsPlayed;
         content.innerHTML = `
-            <div class="monthly-summary"><span class="monthly-report-status">${status}</span> · ${monthly.mapCount} map${monthly.mapCount === 1 ? "" : "s"}${rebuilt ? (monthKey === "2026-09" ? " · maps before 20 Sep rebuilt from the stats snapshots" : " · rebuilt from the stats snapshots") : ""}</div>
+            <div class="monthly-summary"><span class="monthly-report-status">${status}</span> · ${average ? "Ranked by average spot" : "Ranked by maps in 1st, then 2nd, then 3rd"} · ${monthly.mapCount} map${monthly.mapCount === 1 ? "" : "s"}${rebuilt ? (monthKey === "2026-09" ? " · maps before 20 Sep rebuilt from the stats snapshots" : " · rebuilt from the stats snapshots") : ""}</div>
             <div class="monthly-table-wrap">
                 <table class="monthly-table">
-                    <thead><tr><th>Rank</th><th>Player</th><th>Maps in 1st</th><th>W/L</th><th>Peak Elo</th></tr></thead>
+                    <thead><tr><th>Rank</th><th>Player</th><th>${average ? "Avg spot" : "Maps in 1st"}</th><th>W/L</th><th>Peak Elo</th></tr></thead>
                     <tbody>
                         ${monthly.records.map(record => `<tr class="monthly-player-row" data-monthly-player="${record.playerId}" tabindex="0" role="button" aria-expanded="false">
                                 <td class="monthly-rank">${record.qualified ? record.monthlyRank : '<span class="monthly-provisional">Provisional</span>'}</td>
                                 <td class="monthly-player-name">${record.name}</td>
-                                <td class="monthly-first-count">${Number(record.positionCounts[1] || 0)}</td>
+                                <td class="monthly-first-count">${average ? formatSpot(record.averagePosition) : Number(record.positionCounts[1] || 0)}</td>
                                 <td>${record.wins}–${record.losses}</td>
                                 <td>${formatElo(record.highestElo)}</td>
                             </tr>
                             <tr class="monthly-breakdown-row" data-monthly-breakdown="${record.playerId}" hidden>
                                 <td colspan="5">
-                                    <div class="monthly-player-summary">${record.mapsPlayed} maps${record.qualified ? "" : ` · ${more(record)} more to qualify`}</div>
+                                    <div class="monthly-player-summary">${record.mapsPlayed} maps${average ? ` · average spot ${formatSpot(record.averagePosition)}` : ""}${record.qualified ? "" : ` · ${more(record)} more to qualify`}</div>
                                     <div class="monthly-position-breakdown">${positionBreakdown(record, monthly.maxPosition)}</div>
                                 </td>
                             </tr>`).join("")}
@@ -220,6 +288,44 @@ async function renderMonth(monthKey) {
     }
 }
 
+const SEASON_PREFIX = "season-";
+
+async function renderSeason(year) {
+    const content = document.getElementById("monthlyRankingsBody");
+    if (!content) return;
+    content.classList.remove("monthly-empty");
+    content.innerHTML = `<div class="monthly-loading">Loading the ${year} season…</div>`;
+    try {
+        const currentMonth = monthKeyOf(new Date());
+        const season = buildSeasonRankings(await allDays(), year, currentMonth);
+        if (!season.records.length) {
+            content.innerHTML = `<div class="monthly-empty">No maps in ${year}.</div>`;
+            return;
+        }
+        const status = String(year) === currentMonth.slice(0, 4) ? "In progress" : "Final";
+        const shortMonth = month => new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1).toLocaleDateString(undefined, { month: "short" });
+        content.innerHTML = `
+            <div class="monthly-summary"><span class="monthly-report-status">${status}</span> · Points for each monthly finish: ${SEASON_POINTS.join(", ")} (1st to 15th) · Not qualified scores 0</div>
+            <div class="monthly-table-wrap">
+                <table class="monthly-table">
+                    <thead><tr><th>Rank</th><th>Player</th><th>Points</th>${season.months.map(m => `<th>${shortMonth(m)}</th>`).join("")}<th>Avg spot</th></tr></thead>
+                    <tbody>
+                        ${season.records.map(r => `<tr class="monthly-player-row">
+                                <td class="monthly-rank">${r.seasonRank}</td>
+                                <td class="monthly-player-name">${r.name}</td>
+                                <td class="monthly-first-count">${r.points}</td>
+                                ${season.months.map(m => `<td>${r.finishes[m] ? ordinal(r.finishes[m]) : "–"}</td>`).join("")}
+                                <td>${formatSpot(r.averagePosition)}</td>
+                            </tr>`).join("")}
+                    </tbody>
+                </table>
+            </div>`;
+    } catch (error) {
+        content.textContent = `The season could not be loaded: ${String(error.message || error)}`;
+        content.classList.add("monthly-empty");
+    }
+}
+
 let shown = false;
 
 // Fills the Monthly page the first time it is opened.
@@ -236,18 +342,22 @@ export async function showMonthlyRankings() {
         // default final report. The ongoing month remains selectable.
         const selected = months.find(month => month < currentMonth) || months[0] || currentMonth;
         const selectable = months.length ? months : [currentMonth];
+        const seasons = [...new Set(selectable.map(month => month.slice(0, 4)))].sort().reverse();
         root.innerHTML = `
             <div class="monthly-rankings-popup">
                 <div class="monthly-popup-header">
-                    <p>Ranked by maps in 1st, then 2nd, then 3rd. ${MIN_MAPS_FOR_RANKING} maps to qualify.</p>
+                    <p>Ranked by average leaderboard spot across your maps. ${MIN_MAPS_FOR_RANKING} maps to qualify.</p>
                     <label class="monthly-month-label">Month
-                        <select id="monthlyMonthSelect">${selectable.map(month => `<option value="${month}" ${month === selected ? "selected" : ""}>${monthLabel(month)}${month === currentMonth ? " · In progress" : " · Final"}</option>`).join("")}</select>
+                        <select id="monthlyMonthSelect">${seasons.map(year => `<option value="${SEASON_PREFIX}${year}">${year} Season${year === currentMonth.slice(0, 4) ? " · In progress" : " · Final"}</option>`).join("")}${selectable.map(month => `<option value="${month}" ${month === selected ? "selected" : ""}>${monthLabel(month)}${month === currentMonth ? " · In progress" : " · Final"}</option>`).join("")}</select>
                     </label>
                 </div>
                 <div id="monthlyRankingsBody"></div>
             </div>`;
         const select = document.getElementById("monthlyMonthSelect");
-        select.addEventListener("change", () => renderMonth(select.value));
+        select.addEventListener("change", () => {
+            if (select.value.startsWith(SEASON_PREFIX)) renderSeason(select.value.slice(SEASON_PREFIX.length));
+            else renderMonth(select.value);
+        });
         renderMonth(selected);
     } catch (error) {
         shown = false;      // try again the next time the page is opened

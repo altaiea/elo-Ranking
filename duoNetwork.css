@@ -81,12 +81,10 @@
 .duo-rg { text-align: right; font-weight: 700; }
 .duo-rr { text-align: right; color: var(--duo-muted); font-size: 12px; white-space: nowrap; }
 .duo-rw { text-align: right; font-weight: 800; }
-.duo-big, .duo-modes { display: flex; gap: 8px; margin-bottom: 8px; }
-.duo-big > div, .duo-mode { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 10px 2px; border: 1px solid rgba(242, 193, 78, .22); border-radius: 10px; background: rgba(242, 193, 78, .07); }
-.duo-big b { font-size: 21px; color: #fff; line-height: 1.1; }
-.duo-big small, .duo-mode span { color: var(--duo-muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.duo-mode b { font-size: 18px; color: #fff; }
-.duo-mode i { font-style: normal; font-size: 12px; color: var(--duo-muted); }
+.duo-big { display: flex; gap: 8px; margin-bottom: 8px; }
+.duo-big > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px; border: 1px solid rgba(242, 193, 78, .22); border-radius: 10px; background: rgba(242, 193, 78, .07); }
+.duo-big b { font-size: 20px; color: #fff; line-height: 1.1; white-space: nowrap; }
+.duo-big small { color: var(--duo-muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
 .duo-clear { align-self: flex-end; margin-top: 14px; }
 
 /* A tall screen: the panel goes under the globe, and its three lists sit side by side. */

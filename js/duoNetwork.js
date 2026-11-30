@@ -241,14 +241,14 @@ function update(opts) {
             weight: Math.sqrt(p.g / maxG),                       // 0 to 1: how thick the line is
             wr: p.d ? p.w / p.d : 0.5,
             byWinRate: S.byWinRate || touches,                   // a picked player's lines always show win rate
-            state: k === duo ? "duo" : touches ? "lit" : focus !== null ? "dim" : "plain"
+            state: k === duo ? "duo" : touches ? (duo ? "faint" : "lit") : focus !== null ? "dim" : "plain"   // with a duo picked, the first player's other lines dim
         };
     });
     const maxPlayed = Math.max(1, ...Object.values(played));
     S.ids.forEach(id => {
         const picked = id === S.selA || id === S.selB;
         const linked = focus !== null && S.edges[key(id, focus)];
-        S.nodes[id] = { picked, faded: focus !== null && !picked && !linked, size: Math.sqrt((played[id] || 0) / maxPlayed) };
+        S.nodes[id] = { picked, faded: focus !== null && !picked && (duo !== null || !linked), size: Math.sqrt((played[id] || 0) / maxPlayed) };
     });
     if (S.gl) S.gl.sync(opts);
     const ui = S.ui, last = S.dates.length - 1;
@@ -274,13 +274,15 @@ function renderSide(agg) {
         const a = Math.min(S.selA, S.selB), b = Math.max(S.selA, S.selB), p = agg.get(a + "-" + b) || { g: 0, w: 0, d: 0, modes: {} };
         const ranked = [...agg.values()].sort((x, y) => y.g - x.g);
         const rank = ranked.findIndex(x => x.a === a && x.b === b) + 1;
-        const modes = ["Hardpoint", "SND", "Overload"].map(mname => { const m = p.modes[mname]; return `<div class="duo-mode"><span>${MODE_SHORT[mname]}</span><b>${m ? m.g : 0}</b><i>${m ? m.w + "–" + (m.d - m.w) : "–"}</i></div>`; }).join("");
+        // every tile is the same shape: the number on top, a one-word label under it
+        const tile = (value, label, colour) => `<div><b${colour ? ` style="color:${colour}"` : ""}>${value}</b><small>${label}</small></div>`;
+        const modes = ["Hardpoint", "SND", "Overload"].map(mname => { const m = p.modes[mname]; return m && m.g ? tile(`${m.w}–${m.d - m.w}`, MODE_SHORT[mname], wrColour(m.w, m.d)) : tile("–", MODE_SHORT[mname]); }).join("");
         side.innerHTML = `
 <div class="duo-kicker">DUO &nbsp;·&nbsp; ${range}</div>
 <div class="duo-title">${name(a)} <span>+</span> ${name(b)}</div>
-<div class="duo-big"><div><b>${p.g}</b><small>maps together</small></div><div><b>${p.w}–${p.d - p.w}</b><small>record</small></div><div><b style="color:${wrColour(p.w, p.d)}">${pct(p.w, p.d)}</b><small>win rate</small></div></div>
-<div class="duo-modes">${modes}</div>
-<div class="duo-note">${p.g ? `#${rank} most played of ${ranked.length} duos` : "No maps together in this window"}</div>
+<div class="duo-big">${tile(`${p.w}–${p.d - p.w}`, "record")}${tile(pct(p.w, p.d), "win rate", wrColour(p.w, p.d))}</div>
+<div class="duo-big">${modes}</div>
+<div class="duo-note">${p.g ? `${p.g} maps · #${rank} most played of ${ranked.length} duos` : "No maps together in this window"}</div>
 <button type="button" class="duo-btn duo-clear">CLEAR</button>`;
     } else if (S.selA !== null) {
         const me = S.selA;

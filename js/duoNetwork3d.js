@@ -140,7 +140,7 @@ export function createGlobe3D(stage, S, on) {
             if (e.byWinRate) { g.tA.set(COLOURS[band(e.wr)]); g.tB.copy(g.tA); }
             else { g.tA.copy(e.wr >= 0.5 ? light : dark).lerp(BLACK, 0.3 * (1 - e.weight)); g.tB.copy(g.tA); }      // two-tone metal; duos with few maps are a shade deeper
             g.toWhite = duo ? 0.25 : 0;
-            g.toLevel = e.state === "dim" ? 0 : 1;         // with a player picked, everyone else's lines are hidden
+            g.toLevel = e.state === "dim" ? 0 : e.state === "faint" ? 0.15 : 1;   // with a player picked, everyone else's lines are hidden; with a duo, the rest go faint
             g.lit = duo || e.state === "lit";
             g.core.visible = g.halo.visible = e.state !== "dim" || g.level > 0.01;
         });

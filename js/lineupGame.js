@@ -77,8 +77,12 @@ const PLATE = "lineup_plate.webp", PLATE_CLEAN = "lineup_plate_clean.webp";
 // VP9 WebM where the browser plays it (smaller), H.264 MP4 everywhere else
 // H.264 plays everywhere; the AV1 copy is half the size, used only where the device decodes it smoothly and
 // power-efficiently (in hardware), so slower phones never fall back to decoding it in software
-export const VIDEO_SRC = "lineup_intro.mp4";
-const VIDEO_AV1 = "lineup_intro_av1.mp4", AV1_TYPE = 'video/mp4; codecs="av01.0.09M.08"';
+// two intros, one picked at random per visit (each 50%): the hand-off at the corner, and the close-up hand-off with sound.
+// Both are the same length and end on the same frame, so everything after the video is shared.
+const INTROS = [["lineup_intro.mp4", "lineup_intro_av1.mp4"], ["lineup_intro_b.mp4", "lineup_intro_b_av1.mp4"]];
+const [INTRO_H264, INTRO_AV1] = INTROS[Math.random() < .5 ? 0 : 1];
+export const VIDEO_SRC = INTRO_H264;
+const VIDEO_AV1 = INTRO_AV1, AV1_TYPE = 'video/mp4; codecs="av01.0.09M.08"';
 export async function pickVideoSrc() {
     try {
         const v = document.createElement("video");

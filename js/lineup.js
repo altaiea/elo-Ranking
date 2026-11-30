@@ -512,7 +512,10 @@ function playGameFx(mod, cover) {
         if (lead > 0) popup.getAnimations({ subtree: true }).forEach(a => { a.currentTime = (a.currentTime || 0) + lead; });
     };
     // the preloaded copy first; if the page may not play blob: media, the file itself (already in the cache)
-    vid.play().then(() => begin(false), () => { vid.src = mod.VIDEO_SRC; vid.play().then(() => begin(false), () => begin(true)); });
+    // with sound where the browser allows it (the click that opened this counts); otherwise muted, as before
+    const playMuted = () => { vid.muted = true; return vid.play(); };
+    const playSound = () => { vid.muted = false; return vid.play().catch(playMuted); };
+    playSound().then(() => begin(false), () => { vid.src = mod.VIDEO_SRC; playSound().then(() => begin(false), () => begin(true)); });
     return done + 200;
 
     function reveal() {

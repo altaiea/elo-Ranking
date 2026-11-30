@@ -89,7 +89,7 @@ export async function pickVideoSrc() {
         return r.supported && r.smooth && r.powerEfficient ? VIDEO_AV1 : VIDEO_SRC;
     } catch (e) { return VIDEO_SRC; }
 }
-export const VIDEO_MS = 6083;
+export const VIDEO_MS = 4317;
 
 // The last frame, laid on the table plane through the video's own camera: from that camera it is the frame,
 // pixel for pixel, and when the camera moves the table moves with it like real geometry.

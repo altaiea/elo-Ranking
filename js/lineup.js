@@ -407,7 +407,7 @@ function playLineupFx() {
 
 /* ======================================================
    MATCH-DAY CUTSCENE (lineup_intro.mp4, then js/lineupGame.js in Three.js)
-   The intro video pulls back from the deck to the range table; on its last frame the 3D scene
+   The intro video: the soldier hands over the deck and it is set down on the range table; on its last frame the 3D scene
    takes over, deals the cards off that deck the same way as the CSS line-up, then the camera
    climbs onto this flat line-up. Tap to skip. If WebGL, the module or the video is not ready
    in time, the CSS line-up (playLineupFx) runs instead.

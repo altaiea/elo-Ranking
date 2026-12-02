@@ -4420,162 +4420,4882 @@
           }
         }
       }
+    },
+    {
+      "mapId": "map-3e5ed797b65870d05cfd19208b0233d53d705c99d0384670ef3d931b167fb341",
+      "date": "2026-12-02",
+      "source": "1a2390e207760-master_playlist.mp4",
+      "fingerprint": "3e5ed797b65870d05cfd19208b0233d53d705c99d0384670ef3d931b167fb341",
+      "importedAt": "2026-12-02T23:27:22.327443Z",
+      "gameMode": "Hardpoint",
+      "game": {
+        "source": "1a2390e207760-master_playlist.mp4",
+        "gameMode": "Hardpoint",
+        "result": {
+          "type": "score",
+          "score": {
+            "teamA": 250,
+            "teamB": 249
+          },
+          "winningTeam": 1,
+          "scoreDifference": 1
+        },
+        "teams": {
+          "A": [
+            {
+              "playerId": 1,
+              "kills": 44,
+              "deaths": 37
+            },
+            {
+              "playerId": 5,
+              "kills": 52,
+              "deaths": 22
+            },
+            {
+              "playerId": 9,
+              "kills": 41,
+              "deaths": 33
+            },
+            {
+              "playerId": 12,
+              "kills": 36,
+              "deaths": 33
+            }
+          ],
+          "B": [
+            {
+              "playerId": 2,
+              "kills": 46,
+              "deaths": 33
+            },
+            {
+              "playerId": 3,
+              "kills": 50,
+              "deaths": 27
+            },
+            {
+              "playerId": 8,
+              "kills": 31,
+              "deaths": 33
+            },
+            {
+              "playerId": 16,
+              "kills": 30,
+              "deaths": 33
+            }
+          ]
+        }
+      },
+      "elo": [
+        {
+          "playerId": 1,
+          "before": 1218.7012912333325,
+          "change": 0.016228509435222804,
+          "after": 1218.7175197427678,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1218.7012912333325,
+            "change": 0.016228509435222804,
+            "after": 1218.7175197427678,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1070.252273398351
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4365.183144236273,
+                  "otherTeam": 4289.155597970868
+                },
+                "result": 4365.183144236273
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2076190434832
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.6115899011848119
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.6266159181094442
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.005
+                },
+                "result": 0.01
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 0.083351648259095
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.392945011569836
+                },
+                "result": 0.02051624839700595
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.2543352601156069
+                },
+                "result": 5.7263748437413706e-05
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1216.5672427668953
+                },
+                "result": 1216.587816279041
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": 0.01617124568667786
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": 5.7263748437413706e-05
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 0.016228509435222804
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.392945011569836
+                },
+                "result": 25.423219916481198
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 1216.5672427668953,
+            "change": 0.02057351214557457,
+            "after": 1216.587816279041
+          }
+        },
+        {
+          "playerId": 5,
+          "before": 1179.9160210424611,
+          "change": 0.017269577327169827,
+          "after": 1179.9332906197883,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1179.9160210424611,
+            "change": 0.017269577327169827,
+            "after": 1179.9332906197883,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1070.252273398351
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4365.183144236273,
+                  "otherTeam": 4289.155597970868
+                },
+                "result": 4365.183144236273
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2076190434832
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.6115899011848119
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.6266159181094442
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.005
+                },
+                "result": 0.01
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 0.083351648259095
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.713261204835984
+                },
+                "result": 0.021230933071382907
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.30057803468208094
+                },
+                "result": 0.0006680770651031625
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1197.6150824998133
+                },
+                "result": 1197.6369815099497
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": 0.01660150026243258
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": 0.0006680770651031625
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 0.017269577327169827
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.713261204835984
+                },
+                "result": 25.743140642490598
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 1197.6150824998133,
+            "change": 0.02189901013639428,
+            "after": 1197.6369815099497
+          }
+        },
+        {
+          "playerId": 9,
+          "before": 1089.445794167904,
+          "change": 0.016132148368569688,
+          "after": 1089.4619263162726,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1089.445794167904,
+            "change": 0.016132148368569688,
+            "after": 1089.4619263162726,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1070.252273398351
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4365.183144236273,
+                  "otherTeam": 4289.155597970868
+                },
+                "result": 4365.183144236273
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2076190434832
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.6115899011848119
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.6266159181094442
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.005
+                },
+                "result": 0.01
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 0.083351648259095
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.492770413294068
+                },
+                "result": 0.02072649693256266
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.23699421965317918
+                },
+                "result": -0.00017179124531224184
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1098.861703246761
+                },
+                "result": 1098.882257952448
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": 0.01630393961386352
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.00017179124531224184
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 0.016132148368569688
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.492770413294068
+                },
+                "result": 25.52292073560211
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 1098.861703246761,
+            "change": 0.020554705687118258,
+            "after": 1098.882257952448
+          }
+        },
+        {
+          "playerId": 12,
+          "before": 862.3093928727769,
+          "change": 0.01589989604940456,
+          "after": 862.3252927688263,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 862.3093928727769,
+            "change": 0.01589989604940456,
+            "after": 862.3252927688263,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1070.252273398351
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4365.183144236273,
+                  "otherTeam": 4289.155597970868
+                },
+                "result": 4365.183144236273
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2076190434832
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.6115899011848119
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.6266159181094442
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.005
+                },
+                "result": 0.01
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 0.083351648259095
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.60206013462583
+                },
+                "result": 0.020877969858143476
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.20809248554913296
+                },
+                "result": -0.0005535495682283344
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 856.1102756803034
+                },
+                "result": 856.1306001005934
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": 0.016453445617496495
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.0005535495682283344
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 0.01589989604940456
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.60206013462583
+                },
+                "result": 25.632071676049783
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 856.1102756803034,
+            "change": 0.020324420289966838,
+            "after": 856.1306001005934
+          }
+        },
+        {
+          "playerId": 2,
+          "before": 1218.8614385679114,
+          "change": -0.014876012760169033,
+          "after": 1218.8465625551512,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1218.8614385679114,
+            "change": -0.014876012760169033,
+            "after": 1218.8465625551512,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1087.5931248291186
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4289.155597970868,
+                  "otherTeam": 4365.183144236273
+                },
+                "result": 4289.155597970868
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2076190434832
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.38841009881518807
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.6266159181094442
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.005
+                },
+                "result": 0.01
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -0.083351648259095
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.921790095367776
+                },
+                "result": -0.01970178596327972
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.2929936305732484
+                },
+                "result": 0.0005678959001086207
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1201.6304144144074
+                },
+                "result": 1201.6112805243442
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.015443908660205051
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": 0.0005678959001086207
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -0.014876012760169033
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.921790095367776
+                },
+                "result": 25.95141486740063
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 1201.6304144144074,
+            "change": -0.01913389006313082,
+            "after": 1201.6112805243442
+          }
+        },
+        {
+          "playerId": 3,
+          "before": 1226.5925636843072,
+          "change": -0.01381721858047058,
+          "after": 1226.5787464657267,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1226.5925636843072,
+            "change": -0.01381721858047058,
+            "after": 1226.5787464657267,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1087.5931248291186
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4289.155597970868,
+                  "otherTeam": 4365.183144236273
+                },
+                "result": 4289.155597970868
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2076190434832
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.38841009881518807
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.6266159181094442
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.005
+                },
+                "result": 0.01
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -0.083351648259095
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.353724896893425
+                },
+                "result": -0.018581471764750467
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.3184713375796178
+                },
+                "result": 0.000904426803876692
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1237.772923807678
+                },
+                "result": 1237.7552467627172
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.014721645384307407
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": 0.000904426803876692
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -0.01381721858047058
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.353724896893425
+                },
+                "result": 25.384051144395087
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 1237.772923807678,
+            "change": -0.017677044960692,
+            "after": 1237.7552467627172
+          }
+        },
+        {
+          "playerId": 8,
+          "before": 943.967489753385,
+          "change": -0.015537777167082822,
+          "after": 943.951951976218,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 943.967489753385,
+            "change": -0.015537777167082822,
+            "after": 943.951951976218,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1087.5931248291186
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4289.155597970868,
+                  "otherTeam": 4365.183144236273
+                },
+                "result": 4289.155597970868
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2076190434832
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.38841009881518807
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.6266159181094442
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.005
+                },
+                "result": 0.01
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -0.083351648259095
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.445361262979738
+                },
+                "result": -0.018747305025897113
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.19745222929936307
+                },
+                "result": -0.0006940949890216475
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 935.0630289363742
+                },
+                "result": 935.0435875363593
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.014843682178077253
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.0006940949890216475
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -0.015537777167082822
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.445361262979738
+                },
+                "result": 25.475571121345062
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 935.0630289363742,
+            "change": -0.019441400014898136,
+            "after": 935.0435875363593
+          }
+        },
+        {
+          "playerId": 16,
+          "before": 891.5876015878008,
+          "change": -0.021299122672985504,
+          "after": 891.5663024651278,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 891.5876015878008,
+            "change": -0.021299122672985504,
+            "after": 891.5663024651278,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1087.5931248291186
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4289.155597970868,
+                  "otherTeam": 4365.183144236273
+                },
+                "result": 4289.155597970868
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2076190434832
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.38841009881518807
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.6266159181094442
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.005
+                },
+                "result": 0.01
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -0.083351648259095
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 29.810503371193825
+                },
+                "result": -0.026321085505167693
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.1910828025477707
+                },
+                "result": -0.0007782277149636652
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 905.9749719843503
+                },
+                "result": 905.9478726711302
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.020520894957880745
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.0007782277149636652
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -0.021299122672985504
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 29.810503371193825
+                },
+                "result": 29.83594318528404
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 905.9749719843503,
+            "change": -0.027099313220105614,
+            "after": 905.9478726711302
+          }
+        }
+      ],
+      "extras": {
+        "map": "Colossus",
+        "players": {
+          "1": {
+            "score": 6005,
+            "objScore": 1040,
+            "time": 96,
+            "objectiveKills": 11,
+            "captures": 6,
+            "ratio": 1.19,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "5": {
+            "score": 6195,
+            "objScore": 930,
+            "time": 57,
+            "objectiveKills": 5,
+            "captures": 9,
+            "ratio": 2.36,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "9": {
+            "score": 5650,
+            "objScore": 1170,
+            "time": 124,
+            "objectiveKills": 9,
+            "captures": 8,
+            "ratio": 1.24,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "12": {
+            "score": 4430,
+            "objScore": 720,
+            "time": 124,
+            "objectiveKills": 8,
+            "captures": 3,
+            "ratio": 1.09,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "2": {
+            "score": 6085,
+            "objScore": 1105,
+            "time": 139,
+            "objectiveKills": 15,
+            "captures": 3,
+            "ratio": 1.39,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "3": {
+            "score": 6380,
+            "objScore": 1245,
+            "time": 59,
+            "objectiveKills": 7,
+            "captures": 10,
+            "ratio": 1.85,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "8": {
+            "score": 4295,
+            "objScore": 1125,
+            "time": 113,
+            "objectiveKills": 6,
+            "captures": 9,
+            "ratio": 0.94,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "16": {
+            "score": 3970,
+            "objScore": 790,
+            "time": 78,
+            "objectiveKills": 9,
+            "captures": 5,
+            "ratio": 0.91,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          }
+        }
+      }
+    },
+    {
+      "mapId": "map-6b911a2524c3dc21c7fc5909f9d23061b15476bb36266c1a7f1de6cbb649422d",
+      "date": "2026-12-02",
+      "source": "1a2390e102a68-master_playlist.mp4",
+      "fingerprint": "6b911a2524c3dc21c7fc5909f9d23061b15476bb36266c1a7f1de6cbb649422d",
+      "importedAt": "2026-12-02T23:27:22.328443Z",
+      "gameMode": "SND",
+      "game": {
+        "source": "1a2390e102a68-master_playlist.mp4",
+        "gameMode": "SND",
+        "result": {
+          "type": "score",
+          "score": {
+            "teamA": 2,
+            "teamB": 6
+          },
+          "winningTeam": 2,
+          "scoreDifference": 4
+        },
+        "teams": {
+          "A": [
+            {
+              "playerId": 1,
+              "kills": 6,
+              "deaths": 7
+            },
+            {
+              "playerId": 5,
+              "kills": 11,
+              "deaths": 6
+            },
+            {
+              "playerId": 9,
+              "kills": 10,
+              "deaths": 8
+            },
+            {
+              "playerId": 12,
+              "kills": 3,
+              "deaths": 8
+            }
+          ],
+          "B": [
+            {
+              "playerId": 2,
+              "kills": 11,
+              "deaths": 6
+            },
+            {
+              "playerId": 3,
+              "kills": 14,
+              "deaths": 4
+            },
+            {
+              "playerId": 8,
+              "kills": 9,
+              "deaths": 8
+            },
+            {
+              "playerId": 16,
+              "kills": 8,
+              "deaths": 5
+            }
+          ]
+        }
+      },
+      "elo": [
+        {
+          "playerId": 1,
+          "before": 1218.7175197427678,
+          "change": -3.0493367157619105,
+          "after": 1215.6681830270059,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1218.7175197427678,
+            "change": -3.0493367157619105,
+            "after": 1215.6681830270059,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "SND",
+                  "modeWeight": 0.337
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1070.235890865556
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' SND ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4334.038967395731,
+                  "otherTeam": 4301.390218325023
+                },
+                "result": 4334.038967395731
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.35084894958794
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5484176017585272
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.876917620559522
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.6666666666666666
+                },
+                "result": 1.3333333333333333
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -15.711983301685967
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.423219916481198
+                },
+                "result": -3.871164598903437
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.2
+                },
+                "result": -0.12350308448116304
+              },
+              {
+                "name": "SND rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1214.41722211564
+                },
+                "result": 1210.4225544322555
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.337 x your part in the SND extra",
+                "inputs": {},
+                "result": -2.9258336312808644
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.337 x kill share in the SND extra",
+                "inputs": {},
+                "result": -0.12350308448116304
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -3.0493367157619105
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.423219916481198
+                },
+                "result": 25.39957067466434
+              }
+            ]
+          },
+          "mode": {
+            "name": "SND",
+            "before": 1214.41722211564,
+            "change": -3.9946676833844776,
+            "after": 1210.4225544322555
+          }
+        },
+        {
+          "playerId": 5,
+          "before": 1179.9332906197883,
+          "change": -2.7147057027482333,
+          "after": 1177.21858491704,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1179.9332906197883,
+            "change": -2.7147057027482333,
+            "after": 1177.21858491704,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "SND",
+                  "modeWeight": 0.337
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1070.235890865556
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' SND ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4334.038967395731,
+                  "otherTeam": 4301.390218325023
+                },
+                "result": 4334.038967395731
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.35084894958794
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5484176017585272
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.876917620559522
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.6666666666666666
+                },
+                "result": 1.3333333333333333
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -15.711983301685967
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.743140642490598
+                },
+                "result": -4.01628115484198
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.36666666666666664
+                },
+                "result": 0.2881738637893805
+              },
+              {
+                "name": "SND rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1147.9890116375482
+                },
+                "result": 1144.2609043464956
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.337 x your part in the SND extra",
+                "inputs": {},
+                "result": -3.0028795665377213
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.337 x kill share in the SND extra",
+                "inputs": {},
+                "result": 0.2881738637893805
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -2.7147057027482333
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.743140642490598
+                },
+                "result": 25.71768013015458
+              }
+            ]
+          },
+          "mode": {
+            "name": "SND",
+            "before": 1147.9890116375482,
+            "change": -3.728107291052538,
+            "after": 1144.2609043464956
+          }
+        },
+        {
+          "playerId": 9,
+          "before": 1089.4619263162726,
+          "change": -2.740254586025685,
+          "after": 1086.721671730247,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1089.4619263162726,
+            "change": -2.740254586025685,
+            "after": 1086.721671730247,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "SND",
+                  "modeWeight": 0.337
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1070.235890865556
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' SND ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4334.038967395731,
+                  "otherTeam": 4301.390218325023
+                },
+                "result": 4334.038967395731
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.35084894958794
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5484176017585272
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.876917620559522
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.6666666666666666
+                },
+                "result": 1.3333333333333333
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -15.711983301685967
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.52292073560211
+                },
+                "result": -3.9028712059203245
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.3333333333333333
+                },
+                "result": 0.2058384741352718
+              },
+              {
+                "name": "SND rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1088.3042672683462
+                },
+                "result": 1084.607234536561
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.337 x your part in the SND extra",
+                "inputs": {},
+                "result": -2.946093060160927
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.337 x kill share in the SND extra",
+                "inputs": {},
+                "result": 0.2058384741352718
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -2.740254586025685
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.52292073560211
+                },
+                "result": 25.498697123352436
+              }
+            ]
+          },
+          "mode": {
+            "name": "SND",
+            "before": 1088.3042672683462,
+            "change": -3.697032731785157,
+            "after": 1084.607234536561
+          }
+        },
+        {
+          "playerId": 12,
+          "before": 862.3252927688263,
+          "change": -3.341244969013246,
+          "after": 858.9840477998131,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 862.3252927688263,
+            "change": -3.341244969013246,
+            "after": 858.9840477998131,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "SND",
+                  "modeWeight": 0.337
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1070.235890865556
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' SND ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4334.038967395731,
+                  "otherTeam": 4301.390218325023
+                },
+                "result": 4334.038967395731
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.35084894958794
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5484176017585272
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.876917620559522
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.6666666666666666
+                },
+                "result": 1.3333333333333333
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -15.711983301685967
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.632071676049783
+                },
+                "result": -3.9216663420202242
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.1
+                },
+                "result": -0.37050925344348923
+              },
+              {
+                "name": "SND rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 887.2996263316968
+                },
+                "result": 883.007450736233
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.337 x your part in the SND extra",
+                "inputs": {},
+                "result": -2.970735715569548
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.337 x kill share in the SND extra",
+                "inputs": {},
+                "result": -0.37050925344348923
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -3.341244969013246
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.632071676049783
+                },
+                "result": 25.60678756483739
+              }
+            ]
+          },
+          "mode": {
+            "name": "SND",
+            "before": 887.2996263316968,
+            "change": -4.292175595463846,
+            "after": 883.007450736233
+          }
+        },
+        {
+          "playerId": 2,
+          "before": 1218.8465625551512,
+          "change": 2.818161247230364,
+          "after": 1221.6647238023816,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1218.8465625551512,
+            "change": 2.818161247230364,
+            "after": 1221.6647238023816,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "SND",
+                  "modeWeight": 0.337
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1087.6095073619138
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' SND ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4301.390218325023,
+                  "otherTeam": 4334.038967395731
+                },
+                "result": 4301.390218325023
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.35084894958794
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.45158239824147284
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.876917620559522
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.6666666666666666
+                },
+                "result": 1.3333333333333333
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 15.711983301685967
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.95141486740063
+                },
+                "result": 3.7085065542484736
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.2619047619047619
+                },
+                "result": 0.029405496305038883
+              },
+              {
+                "name": "SND rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1256.7371986657677
+                },
+                "result": 1260.4751107163213
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.337 x your part in the SND extra",
+                "inputs": {},
+                "result": 2.788755750925352
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.337 x kill share in the SND extra",
+                "inputs": {},
+                "result": 0.029405496305038883
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 2.818161247230364
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.95141486740063
+                },
+                "result": 25.92474043569733
+              }
+            ]
+          },
+          "mode": {
+            "name": "SND",
+            "before": 1256.7371986657677,
+            "change": 3.737912050553632,
+            "after": 1260.4751107163213
+          }
+        },
+        {
+          "playerId": 3,
+          "before": 1226.5787464657267,
+          "change": 2.881018881852924,
+          "after": 1229.4597653475796,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1226.5787464657267,
+            "change": 2.881018881852924,
+            "after": 1229.4597653475796,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "SND",
+                  "modeWeight": 0.337
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1087.6095073619138
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' SND ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4301.390218325023,
+                  "otherTeam": 4334.038967395731
+                },
+                "result": 4301.390218325023
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.35084894958794
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.45158239824147284
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.876917620559522
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.6666666666666666
+                },
+                "result": 1.3333333333333333
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 15.711983301685967
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.384051144395087
+                },
+                "result": 3.5324582589604914
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.3333333333333333
+                },
+                "result": 0.2058384741352718
+              },
+              {
+                "name": "SND rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1205.4064059930172
+                },
+                "result": 1209.144702726113
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.337 x your part in the SND extra",
+                "inputs": {},
+                "result": 2.675180407717667
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.337 x kill share in the SND extra",
+                "inputs": {},
+                "result": 0.2058384741352718
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 2.881018881852924
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.384051144395087
+                },
+                "result": 25.360945973836557
+              }
+            ]
+          },
+          "mode": {
+            "name": "SND",
+            "before": 1205.4064059930172,
+            "change": 3.738296733095922,
+            "after": 1209.144702726113
+          }
+        },
+        {
+          "playerId": 8,
+          "before": 943.951951976218,
+          "change": 2.6031838347611256,
+          "after": 946.5551358109791,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 943.951951976218,
+            "change": 2.6031838347611256,
+            "after": 946.5551358109791,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "SND",
+                  "modeWeight": 0.337
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1087.6095073619138
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' SND ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4301.390218325023,
+                  "otherTeam": 4334.038967395731
+                },
+                "result": 4301.390218325023
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.35084894958794
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.45158239824147284
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.876917620559522
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.6666666666666666
+                },
+                "result": 1.3333333333333333
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 15.711983301685967
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.475571121345062
+                },
+                "result": 3.5472587399280453
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.21428571428571427
+                },
+                "result": -0.0882164889151165
+              },
+              {
+                "name": "SND rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 951.5825954857418
+                },
+                "result": 955.0416377367546
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.337 x your part in the SND extra",
+                "inputs": {},
+                "result": 2.6914003236762745
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.337 x kill share in the SND extra",
+                "inputs": {},
+                "result": -0.0882164889151165
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 2.6031838347611256
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.475571121345062
+                },
+                "result": 25.451769988447527
+              }
+            ]
+          },
+          "mode": {
+            "name": "SND",
+            "before": 951.5825954857418,
+            "change": 3.4590422510128747,
+            "after": 955.0416377367546
+          }
+        },
+        {
+          "playerId": 16,
+          "before": 891.5663024651278,
+          "change": 3.5431780097046612,
+          "after": 895.1094804748325,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 891.5663024651278,
+            "change": 3.5431780097046612,
+            "after": 895.1094804748325,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "SND",
+                  "modeWeight": 0.337
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1087.6095073619138
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' SND ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4301.390218325023,
+                  "otherTeam": 4334.038967395731
+                },
+                "result": 4301.390218325023
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.35084894958794
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.45158239824147284
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.876917620559522
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.6666666666666666
+                },
+                "result": 1.3333333333333333
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 15.711983301685967
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 29.83594318528404
+                },
+                "result": 4.923759748548956
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.19047619047619047
+                },
+                "result": -0.14702748152519415
+              },
+              {
+                "name": "SND rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 878.9497593524382
+                },
+                "result": 883.726491619462
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.337 x your part in the SND extra",
+                "inputs": {},
+                "result": 3.6902054912297673
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.337 x kill share in the SND extra",
+                "inputs": {},
+                "result": -0.14702748152519415
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 3.5431780097046612
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 29.83594318528404
+                },
+                "result": 29.77597329147657
+              }
+            ]
+          },
+          "mode": {
+            "name": "SND",
+            "before": 878.9497593524382,
+            "change": 4.776732267023817,
+            "after": 883.726491619462
+          }
+        }
+      ],
+      "extras": {
+        "map": "Hacienda",
+        "players": {
+          "1": {
+            "score": 645,
+            "objScore": 25,
+            "plants": 0,
+            "defuses": 0,
+            "objectiveKills": 0,
+            "ratio": 0.86,
+            "objScoreAgrees": true
+          },
+          "5": {
+            "score": 1550,
+            "objScore": 425,
+            "plants": 2,
+            "defuses": 1,
+            "objectiveKills": 0,
+            "ratio": 1.83,
+            "objScoreAgrees": true
+          },
+          "9": {
+            "score": 1030,
+            "objScore": 0,
+            "plants": 0,
+            "defuses": 0,
+            "objectiveKills": 0,
+            "ratio": 1.25,
+            "objScoreAgrees": true
+          },
+          "12": {
+            "score": 370,
+            "objScore": 25,
+            "plants": 0,
+            "defuses": 0,
+            "objectiveKills": 0,
+            "ratio": 0.38,
+            "objScoreAgrees": true
+          },
+          "2": {
+            "score": 1190,
+            "objScore": 50,
+            "plants": 0,
+            "defuses": 0,
+            "objectiveKills": 0,
+            "ratio": 1.83,
+            "objScoreAgrees": true
+          },
+          "3": {
+            "score": 1520,
+            "objScore": 225,
+            "plants": 2,
+            "defuses": 0,
+            "objectiveKills": 0,
+            "ratio": 3.5,
+            "objScoreAgrees": true
+          },
+          "8": {
+            "score": 910,
+            "objScore": 0,
+            "plants": 0,
+            "defuses": 0,
+            "objectiveKills": 0,
+            "ratio": 1.13,
+            "objScoreAgrees": true
+          },
+          "16": {
+            "score": 920,
+            "objScore": 25,
+            "plants": 0,
+            "defuses": 1,
+            "objectiveKills": 0,
+            "ratio": 1.6,
+            "objScoreAgrees": true
+          }
+        }
+      }
+    },
+    {
+      "mapId": "map-fc3258e610a98e59aff660aee06ba5514fd355eec2c8ecf02a6829348733d2b6",
+      "date": "2026-12-02",
+      "source": "1a2390e017419-master_playlist.mp4",
+      "fingerprint": "fc3258e610a98e59aff660aee06ba5514fd355eec2c8ecf02a6829348733d2b6",
+      "importedAt": "2026-12-02T23:27:22.329447Z",
+      "gameMode": "Overload",
+      "game": {
+        "source": "1a2390e017419-master_playlist.mp4",
+        "gameMode": "Overload",
+        "result": {
+          "type": "score",
+          "score": {
+            "teamA": 2,
+            "teamB": 0
+          },
+          "winningTeam": 1,
+          "scoreDifference": 2
+        },
+        "teams": {
+          "A": [
+            {
+              "playerId": 1,
+              "kills": 39,
+              "deaths": 24
+            },
+            {
+              "playerId": 5,
+              "kills": 35,
+              "deaths": 25
+            },
+            {
+              "playerId": 9,
+              "kills": 40,
+              "deaths": 28
+            },
+            {
+              "playerId": 12,
+              "kills": 28,
+              "deaths": 23
+            }
+          ],
+          "B": [
+            {
+              "playerId": 2,
+              "kills": 39,
+              "deaths": 27
+            },
+            {
+              "playerId": 3,
+              "kills": 43,
+              "deaths": 25
+            },
+            {
+              "playerId": 8,
+              "kills": 31,
+              "deaths": 25
+            },
+            {
+              "playerId": 16,
+              "kills": 29,
+              "deaths": 23
+            }
+          ]
+        }
+      },
+      "elo": [
+        {
+          "playerId": 1,
+          "before": 1215.6681830270059,
+          "change": 0.8863112793956134,
+          "after": 1216.5544943064015,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1215.6681830270059,
+            "change": 0.8863112793956134,
+            "after": 1216.5544943064015,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Overload",
+                  "modeWeight": 0.247
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1073.197276358943
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Overload ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4321.880381540407,
+                  "otherTeam": 4284.516944104825
+                },
+                "result": 4321.880381540407
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 269.31472780822975
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5551703063138629
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.7117120244287162
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.25
+                },
+                "result": 0.5
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 5.107253856273218
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.39957067466434
+                },
+                "result": 1.2585042282138792
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.2746478873239437
+                },
+                "result": 0.01841665504018988
+              },
+              {
+                "name": "Overload rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1225.6027673081494
+                },
+                "result": 1226.8796881914034
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.247 x your part in the Overload extra",
+                "inputs": {},
+                "result": 0.867894624355402
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.247 x kill share in the Overload extra",
+                "inputs": {},
+                "result": 0.01841665504018988
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 0.8863112793956134
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.39957067466434
+                },
+                "result": 25.405926589703842
+              }
+            ]
+          },
+          "mode": {
+            "name": "Overload",
+            "before": 1225.6027673081494,
+            "change": 1.276920883253979,
+            "after": 1226.8796881914034
+          }
+        },
+        {
+          "playerId": 5,
+          "before": 1177.21858491704,
+          "change": 0.8842341490301351,
+          "after": 1178.1028190660702,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1177.21858491704,
+            "change": 0.8842341490301351,
+            "after": 1178.1028190660702,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Overload",
+                  "modeWeight": 0.247
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1073.197276358943
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Overload ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4321.880381540407,
+                  "otherTeam": 4284.516944104825
+                },
+                "result": 4321.880381540407
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 269.31472780822975
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5551703063138629
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.7117120244287162
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.25
+                },
+                "result": 0.5
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 5.107253856273218
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.71768013015458
+                },
+                "result": 1.2964727746868285
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.24647887323943662
+                },
+                "result": -0.0026309507200271256
+              },
+              {
+                "name": "Overload rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1191.5008447655766
+                },
+                "result": 1192.7946865895433
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.247 x your part in the Overload extra",
+                "inputs": {},
+                "result": 0.8868650997500498
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.247 x kill share in the Overload extra",
+                "inputs": {},
+                "result": -0.0026309507200271256
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 0.8842341490301351
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.71768013015458
+                },
+                "result": 25.72307505221599
+              }
+            ]
+          },
+          "mode": {
+            "name": "Overload",
+            "before": 1191.5008447655766,
+            "change": 1.293841823966659,
+            "after": 1192.7946865895433
+          }
+        },
+        {
+          "playerId": 9,
+          "before": 1086.721671730247,
+          "change": 0.8990041087408827,
+          "after": 1087.6206758389878,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1086.721671730247,
+            "change": 0.8990041087408827,
+            "after": 1087.6206758389878,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Overload",
+                  "modeWeight": 0.247
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1073.197276358943
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Overload ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4321.880381540407,
+                  "otherTeam": 4284.516944104825
+                },
+                "result": 4321.880381540407
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 269.31472780822975
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5551703063138629
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.7117120244287162
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.25
+                },
+                "result": 0.5
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 5.107253856273218
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.498697123352436
+                },
+                "result": 1.27537582874357
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.28169014084507044
+                },
+                "result": 0.02367855648024412
+              },
+              {
+                "name": "Overload rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1072.9216543079174
+                },
+                "result": 1074.220708693141
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.247 x your part in the Overload extra",
+                "inputs": {},
+                "result": 0.8753255522605158
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.247 x kill share in the Overload extra",
+                "inputs": {},
+                "result": 0.02367855648024412
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 0.8990041087408827
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.498697123352436
+                },
+                "result": 25.504716501350224
+              }
+            ]
+          },
+          "mode": {
+            "name": "Overload",
+            "before": 1072.9216543079174,
+            "change": 1.2990543852235987,
+            "after": 1074.220708693141
+          }
+        },
+        {
+          "playerId": 12,
+          "before": 858.9840477998131,
+          "change": 0.8424784588501097,
+          "after": 859.8265262586632,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 858.9840477998131,
+            "change": 0.8424784588501097,
+            "after": 859.8265262586632,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Overload",
+                  "modeWeight": 0.247
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1073.197276358943
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Overload ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4321.880381540407,
+                  "otherTeam": 4284.516944104825
+                },
+                "result": 4321.880381540407
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 269.31472780822975
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5551703063138629
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.7117120244287162
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.25
+                },
+                "result": 0.5
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 5.107253856273218
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.60678756483739
+                },
+                "result": 1.2769010246289394
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.19718309859154928
+                },
+                "result": -0.039464260800406874
+              },
+              {
+                "name": "Overload rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 835.8262751162644
+                },
+                "result": 837.0637118800929
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.247 x your part in the Overload extra",
+                "inputs": {},
+                "result": 0.8819427196504789
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.247 x kill share in the Overload extra",
+                "inputs": {},
+                "result": -0.039464260800406874
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 0.8424784588501097
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.60678756483739
+                },
+                "result": 25.612267732711086
+              }
+            ]
+          },
+          "mode": {
+            "name": "Overload",
+            "before": 835.8262751162644,
+            "change": 1.2374367638285548,
+            "after": 837.0637118800929
+          }
+        },
+        {
+          "playerId": 2,
+          "before": 1221.6647238023816,
+          "change": -0.8118373164068089,
+          "after": 1220.8528864859748,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1221.6647238023816,
+            "change": -0.8118373164068089,
+            "after": 1220.8528864859748,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Overload",
+                  "modeWeight": 0.247
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1084.6481218685265
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Overload ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4284.516944104825,
+                  "otherTeam": 4321.880381540407
+                },
+                "result": 4284.516944104825
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 269.31472780822975
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.4448296936861371
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.7117120244287162
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.25
+                },
+                "result": 0.5
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -5.107253856273218
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.92474043569733
+                },
+                "result": -1.2194217106088003
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.2746478873239437
+                },
+                "result": 0.018416655040189883
+              },
+              {
+                "name": "Overload rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1198.5281211460947
+                },
+                "result": 1197.327116090526
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.247 x your part in the Overload extra",
+                "inputs": {},
+                "result": -0.8302539714470143
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.247 x kill share in the Overload extra",
+                "inputs": {},
+                "result": 0.018416655040189883
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -0.8118373164068089
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.92474043569733
+                },
+                "result": 25.929416910494517
+              }
+            ]
+          },
+          "mode": {
+            "name": "Overload",
+            "before": 1198.5281211460947,
+            "change": -1.2010050555686576,
+            "after": 1197.327116090526
+          }
+        },
+        {
+          "playerId": 3,
+          "before": 1229.4597653475796,
+          "change": -0.7579175050066169,
+          "after": 1228.701847842573,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1229.4597653475796,
+            "change": -0.7579175050066169,
+            "after": 1228.701847842573,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Overload",
+                  "modeWeight": 0.247
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1084.6481218685265
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Overload ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4284.516944104825,
+                  "otherTeam": 4321.880381540407
+                },
+                "result": 4284.516944104825
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 269.31472780822975
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.4448296936861371
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.7117120244287162
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.25
+                },
+                "result": 0.5
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -5.107253856273218
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.360945973836557
+                },
+                "result": -1.1612501262186563
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.3028169014084507
+                },
+                "result": 0.039464260800406846
+              },
+              {
+                "name": "Overload rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1239.0873937767296
+                },
+                "result": 1237.9656079113115
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.247 x your part in the Overload extra",
+                "inputs": {},
+                "result": -0.7973817658071096
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.247 x kill share in the Overload extra",
+                "inputs": {},
+                "result": 0.039464260800406846
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -0.7579175050066169
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.360945973836557
+                },
+                "result": 25.367562110250073
+              }
+            ]
+          },
+          "mode": {
+            "name": "Overload",
+            "before": 1239.0873937767296,
+            "change": -1.1217858654181327,
+            "after": 1237.9656079113115
+          }
+        },
+        {
+          "playerId": 8,
+          "before": 946.5551358109791,
+          "change": -0.8265274313672535,
+          "after": 945.7286083796118,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 946.5551358109791,
+            "change": -0.8265274313672535,
+            "after": 945.7286083796118,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Overload",
+                  "modeWeight": 0.247
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1084.6481218685265
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Overload ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4284.516944104825,
+                  "otherTeam": 4321.880381540407
+                },
+                "result": 4284.516944104825
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 269.31472780822975
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.4448296936861371
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.7117120244287162
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.25
+                },
+                "result": 0.5
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -5.107253856273218
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.451769988447527
+                },
+                "result": -1.1678705256518018
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.21830985915492956
+                },
+                "result": -0.023678556480244126
+              },
+              {
+                "name": "Overload rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 950.7126279534413
+                },
+                "result": 949.5210788713093
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.247 x your part in the Overload extra",
+                "inputs": {},
+                "result": -0.8028488748870863
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.247 x kill share in the Overload extra",
+                "inputs": {},
+                "result": -0.023678556480244126
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -0.8265274313672535
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.451769988447527
+                },
+                "result": 25.458005796304402
+              }
+            ]
+          },
+          "mode": {
+            "name": "Overload",
+            "before": 950.7126279534413,
+            "change": -1.1915490821319281,
+            "after": 949.5210788713093
+          }
+        },
+        {
+          "playerId": 16,
+          "before": 895.1094804748325,
+          "change": -1.1157457432354931,
+          "after": 893.993734731597,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 895.1094804748325,
+            "change": -1.1157457432354931,
+            "after": 893.993734731597,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Overload",
+                  "modeWeight": 0.247
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1084.6481218685265
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Overload ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4284.516944104825,
+                  "otherTeam": 4321.880381540407
+                },
+                "result": 4284.516944104825
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 269.31472780822975
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.4448296936861371
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.7117120244287162
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.25
+                },
+                "result": 0.5
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -5.107253856273218
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 29.77597329147657
+                },
+                "result": -1.5587114937939588
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.20422535211267606
+                },
+                "result": -0.03420235936035261
+              },
+              {
+                "name": "Overload rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 887.4745424005005
+                },
+                "result": 885.881628547346
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.247 x your part in the Overload extra",
+                "inputs": {},
+                "result": -1.0815433838752364
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.247 x kill share in the Overload extra",
+                "inputs": {},
+                "result": -0.03420235936035261
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -1.1157457432354931
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 29.77597329147657
+                },
+                "result": 29.763950645791514
+              }
+            ]
+          },
+          "mode": {
+            "name": "Overload",
+            "before": 887.4745424005005,
+            "change": -1.592913853154414,
+            "after": 885.881628547346
+          }
+        }
+      ],
+      "extras": {
+        "map": "Gridlock",
+        "players": {
+          "1": {
+            "score": 4350,
+            "objScore": 275,
+            "overloads": 0,
+            "objectiveKills": 5,
+            "ratio": 1.63,
+            "objScoreAgrees": true
+          },
+          "5": {
+            "score": 3805,
+            "objScore": 225,
+            "overloads": 0,
+            "objectiveKills": 7,
+            "ratio": 1.4,
+            "objScoreAgrees": true
+          },
+          "9": {
+            "score": 4240,
+            "objScore": 175,
+            "overloads": 0,
+            "objectiveKills": 4,
+            "ratio": 1.43,
+            "objScoreAgrees": true
+          },
+          "12": {
+            "score": 3645,
+            "objScore": 800,
+            "overloads": 2,
+            "objectiveKills": 2,
+            "ratio": 1.22,
+            "objScoreAgrees": true
+          },
+          "2": {
+            "score": 4405,
+            "objScore": 325,
+            "overloads": 0,
+            "objectiveKills": 8,
+            "ratio": 1.44,
+            "objScoreAgrees": true
+          },
+          "3": {
+            "score": 4905,
+            "objScore": 275,
+            "overloads": 0,
+            "objectiveKills": 9,
+            "ratio": 1.72,
+            "objScoreAgrees": true
+          },
+          "8": {
+            "score": 3185,
+            "objScore": 75,
+            "overloads": 0,
+            "objectiveKills": 2,
+            "ratio": 1.24,
+            "objScoreAgrees": true
+          },
+          "16": {
+            "score": 3135,
+            "objScore": 100,
+            "overloads": 0,
+            "objectiveKills": 0,
+            "ratio": 1.26,
+            "objScoreAgrees": true
+          }
+        }
+      }
+    },
+    {
+      "mapId": "map-c5a68c6ea79b5a92b067fc89274291648877316ee116d7a515560e2672dd8669",
+      "date": "2026-12-02",
+      "source": "1a2390de37d85-master_playlist.mp4",
+      "fingerprint": "c5a68c6ea79b5a92b067fc89274291648877316ee116d7a515560e2672dd8669",
+      "importedAt": "2026-12-02T23:27:22.330446Z",
+      "gameMode": "Hardpoint",
+      "game": {
+        "source": "1a2390de37d85-master_playlist.mp4",
+        "gameMode": "Hardpoint",
+        "result": {
+          "type": "score",
+          "score": {
+            "teamA": 250,
+            "teamB": 95
+          },
+          "winningTeam": 1,
+          "scoreDifference": 155
+        },
+        "teams": {
+          "A": [
+            {
+              "playerId": 1,
+              "kills": 31,
+              "deaths": 17
+            },
+            {
+              "playerId": 5,
+              "kills": 35,
+              "deaths": 16
+            },
+            {
+              "playerId": 9,
+              "kills": 32,
+              "deaths": 16
+            },
+            {
+              "playerId": 12,
+              "kills": 27,
+              "deaths": 17
+            }
+          ],
+          "B": [
+            {
+              "playerId": 2,
+              "kills": 29,
+              "deaths": 24
+            },
+            {
+              "playerId": 3,
+              "kills": 32,
+              "deaths": 22
+            },
+            {
+              "playerId": 8,
+              "kills": 15,
+              "deaths": 24
+            },
+            {
+              "playerId": 16,
+              "kills": 18,
+              "deaths": 25
+            }
+          ]
+        }
+      },
+      "elo": [
+        {
+          "playerId": 1,
+          "before": 1216.5544943064015,
+          "change": 2.620833449987458,
+          "after": 1219.175327756389,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1216.5544943064015,
+            "change": 2.620833449987458,
+            "after": 1219.175327756389,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1072.3192693599392
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4358.37500914399,
+                  "otherTeam": 4295.963733063151
+                },
+                "result": 4358.37500914399
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2122585906715
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5920003304552626
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.6558890712081464
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.775
+                },
+                "result": 1.55
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 13.52753920744301
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.405926589703842
+                },
+                "result": 3.3300290853748606
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.248
+                },
+                "result": -0.004288380409524414
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1214.777170188714
+                },
+                "result": 1218.1029108936793
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": 2.6251218303967496
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.004288380409524414
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 2.620833449987458
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.405926589703842
+                },
+                "result": 25.38817319903644
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 1214.777170188714,
+            "change": 3.3257407049652556,
+            "after": 1218.1029108936793
+          }
+        },
+        {
+          "playerId": 5,
+          "before": 1178.1028190660702,
+          "change": 2.7586847973225304,
+          "after": 1180.8615038633927,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1178.1028190660702,
+            "change": 2.7586847973225304,
+            "after": 1180.8615038633927,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1072.3192693599392
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4358.37500914399,
+                  "otherTeam": 4295.963733063151
+                },
+                "result": 4358.37500914399
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2122585906715
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5920003304552626
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.6558890712081464
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.775
+                },
+                "result": 1.55
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 13.52753920744301
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.72307505221599
+                },
+                "result": 3.445409424006514
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.28
+                },
+                "result": 0.06432570614286598
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1196.1872575300274
+                },
+                "result": 1199.6969926601769
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": 2.6943590911797486
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": 0.06432570614286598
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 2.7586847973225304
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.72307505221599
+                },
+                "result": 25.70364107660502
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 1196.1872575300274,
+            "change": 3.5097351301494655,
+            "after": 1199.6969926601769
+          }
+        },
+        {
+          "playerId": 9,
+          "before": 1087.6206758389878,
+          "change": 2.6593234272909285,
+          "after": 1090.2799992662788,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1087.6206758389878,
+            "change": 2.6593234272909285,
+            "after": 1090.2799992662788,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1072.3192693599392
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4358.37500914399,
+                  "otherTeam": 4295.963733063151
+                },
+                "result": 4358.37500914399
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2122585906715
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5920003304552626
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.6558890712081464
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.775
+                },
+                "result": 1.55
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 13.52753920744301
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.504716501350224
+                },
+                "result": 3.3639472346458077
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.256
+                },
+                "result": 0.012865141228573185
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1097.3961086305596
+                },
+                "result": 1100.772921006434
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": 2.646458286062349
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": 0.012865141228573185
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 2.6593234272909285
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.504716501350224
+                },
+                "result": 25.486407427662233
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 1097.3961086305596,
+            "change": 3.3768123758743513,
+            "after": 1100.772921006434
+          }
+        },
+        {
+          "playerId": 12,
+          "before": 859.8265262586632,
+          "change": 2.597442954020039,
+          "after": 862.4239692126832,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 859.8265262586632,
+            "change": 2.597442954020039,
+            "after": 862.4239692126832,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1072.3192693599392
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4358.37500914399,
+                  "otherTeam": 4295.963733063151
+                },
+                "result": 4358.37500914399
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2122585906715
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.5920003304552626
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": true
+                },
+                "result": 0.6558890712081464
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.775
+                },
+                "result": 1.55
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": 13.52753920744301
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.612267732711086
+                },
+                "result": 3.388153463415826
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.216
+                },
+                "result": -0.07290246696191474
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 853.9856327521887
+                },
+                "result": 857.3008837486427
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": 2.6703454209819384
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.07290246696191474
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": 2.597442954020039
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.612267732711086
+                },
+                "result": 25.593002797601038
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 853.9856327521887,
+            "change": 3.315250996453983,
+            "after": 857.3008837486427
+          }
+        },
+        {
+          "playerId": 2,
+          "before": 1220.8528864859748,
+          "change": -2.383557020019907,
+          "after": 1218.4693294659548,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1220.8528864859748,
+            "change": -2.383557020019907,
+            "after": 1218.4693294659548,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1085.5261288675306
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4295.963733063151,
+                  "otherTeam": 4358.37500914399
+                },
+                "result": 4295.963733063151
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2122585906715
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.40799966954473743
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.6558890712081464
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.775
+                },
+                "result": 1.55
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -13.52753920744301
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.929416910494517
+                },
+                "result": -3.1997885296414053
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.30851063829787234
+                },
+                "result": 0.12545793751268178
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1203.277754432495
+                },
+                "result": 1200.203423840366
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": -2.5090149575324903
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": 0.12545793751268178
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -2.383557020019907
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.929416910494517
+                },
+                "result": 25.908662561305533
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 1203.277754432495,
+            "change": -3.0743305921289448,
+            "after": 1200.203423840366
+          }
+        },
+        {
+          "playerId": 3,
+          "before": 1228.701847842573,
+          "change": -2.198938984618735,
+          "after": 1226.5029088579543,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 1228.701847842573,
+            "change": -2.198938984618735,
+            "after": 1226.5029088579543,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1085.5261288675306
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4295.963733063151,
+                  "otherTeam": 4358.37500914399
+                },
+                "result": 4295.963733063151
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2122585906715
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.40799966954473743
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.6558890712081464
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.775
+                },
+                "result": 1.55
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -13.52753920744301
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.367562110250073
+                },
+                "result": -3.01902614242914
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.3404255319148936
+                },
+                "result": 0.19388953979232637
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 1239.5619541113726
+                },
+                "result": 1236.736817508736
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": -2.392828524411094
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": 0.19388953979232637
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -2.198938984618735
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.367562110250073
+                },
+                "result": 25.35024229237864
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 1239.5619541113726,
+            "change": -2.825136602636576,
+            "after": 1236.736817508736
+          }
+        },
+        {
+          "playerId": 8,
+          "before": 945.7286083796118,
+          "change": -2.60631491307106,
+          "after": 943.1222934665408,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 945.7286083796118,
+            "change": -2.60631491307106,
+            "after": 943.1222934665408,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1085.5261288675306
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4295.963733063151,
+                  "otherTeam": 4358.37500914399
+                },
+                "result": 4295.963733063151
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2122585906715
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.40799966954473743
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.6558890712081464
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.775
+                },
+                "result": 1.55
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -13.52753920744301
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 25.458005796304402
+                },
+                "result": -3.045728124602039
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.1595744680851064
+                },
+                "result": -0.19388953979232637
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 936.504949707901
+                },
+                "result": 933.2653320435066
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": -2.412425373278683
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.19388953979232637
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -2.60631491307106
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 25.458005796304402
+                },
+                "result": 25.440008888899747
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 936.504949707901,
+            "change": -3.239617664394359,
+            "after": 933.2653320435066
+          }
+        },
+        {
+          "playerId": 16,
+          "before": 893.993734731597,
+          "change": -3.447473710911254,
+          "after": 890.5462610206857,
+          "calculationTrace": {
+            "rulesVersion": 4,
+            "model": "model-tr-v2",
+            "before": 893.993734731597,
+            "change": -3.447473710911254,
+            "after": 890.5462610206857,
+            "steps": [
+              {
+                "name": "Model",
+                "formula": "Model TR: TrueSkill + 25% kill share; one skill plus a small extra per mode; overall = 41.6% HP + 33.7% SND + 24.7% OL",
+                "inputs": {
+                  "mode": "Hardpoint",
+                  "modeWeight": 0.416
+                },
+                "result": "model-tr-v2"
+              },
+              {
+                "name": "Opponent average Elo",
+                "formula": "average overall rating of the other team",
+                "inputs": {},
+                "result": 1085.5261288675306
+              },
+              {
+                "name": "Team strength",
+                "formula": "sum of the 4 players' Hardpoint ratings (without Cup points)",
+                "inputs": {
+                  "ownTeam": 4295.963733063151,
+                  "otherTeam": 4358.37500914399
+                },
+                "result": 4295.963733063151
+              },
+              {
+                "name": "Luck and uncertainty",
+                "formula": "sqrt(8 x 90^2 + every player's uncertainty^2): how much one map can swing",
+                "inputs": {},
+                "result": 268.2122585906715
+              },
+              {
+                "name": "Expected result",
+                "formula": "Phi((own strength - other strength) / luck and uncertainty)",
+                "inputs": {},
+                "result": 0.40799966954473743
+              },
+              {
+                "name": "Surprise",
+                "formula": "TrueSkill v: big for an upset, small for an expected win",
+                "inputs": {
+                  "won": false
+                },
+                "result": 0.6558890712081464
+              },
+              {
+                "name": "Margin factor",
+                "formula": "maps from 20 Sep: 2 x margin (6-0 or 250-50 = 2, a 1-point win ~0); before 20 Sep: 1",
+                "inputs": {
+                  "margin": 0.775
+                },
+                "result": 1.55
+              },
+              {
+                "name": "Team change (mode)",
+                "formula": "surprise x margin factor, same total for both teams (zero-sum): winners +, losers -",
+                "inputs": {},
+                "result": -13.52753920744301
+              },
+              {
+                "name": "Your part",
+                "formula": "the team change split by how unsure we are about each player (newer = bigger part)",
+                "inputs": {
+                  "uncertaintyBefore": 29.763950645791514
+                },
+                "result": -4.262996410770426
+              },
+              {
+                "name": "Kill share (mode)",
+                "formula": "25% of the average player change moved toward a bigger share of the team's kills",
+                "inputs": {
+                  "shareOfTeamKills": 0.19148936170212766
+                },
+                "result": -0.12545793751268178
+              },
+              {
+                "name": "Hardpoint rating",
+                "formula": "rating before + your part + kill share",
+                "inputs": {
+                  "before": 907.9048159833244
+                },
+                "result": 903.5163616350414
+              },
+              {
+                "name": "Base Elo",
+                "formula": "your part in skill + 0.416 x your part in the Hardpoint extra",
+                "inputs": {},
+                "result": -3.3220157733985194
+              },
+              {
+                "name": "Damage adjustment",
+                "formula": "kill share in skill + 0.416 x kill share in the Hardpoint extra",
+                "inputs": {},
+                "result": -0.12545793751268178
+              },
+              {
+                "name": "Final change",
+                "formula": "Base Elo + Damage adjustment",
+                "inputs": {},
+                "result": -3.447473710911254
+              },
+              {
+                "name": "Uncertainty",
+                "formula": "+- of the overall rating after the map (smaller = surer)",
+                "inputs": {
+                  "before": 29.763950645791514
+                },
+                "result": 29.71321587075428
+              }
+            ]
+          },
+          "mode": {
+            "name": "Hardpoint",
+            "before": 907.9048159833244,
+            "change": -4.388454348282949,
+            "after": 903.5163616350414
+          }
+        }
+      ],
+      "extras": {
+        "map": "Sake",
+        "players": {
+          "1": {
+            "score": 3820,
+            "objScore": 595,
+            "time": 59,
+            "objectiveKills": 4,
+            "captures": 5,
+            "ratio": 1.82,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "5": {
+            "score": 4515,
+            "objScore": 900,
+            "time": 95,
+            "objectiveKills": 9,
+            "captures": 4,
+            "ratio": 2.19,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "9": {
+            "score": 4300,
+            "objScore": 1055,
+            "time": 114,
+            "objectiveKills": 9,
+            "captures": 7,
+            "ratio": 2.0,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "12": {
+            "score": 3415,
+            "objScore": 695,
+            "time": 113,
+            "objectiveKills": 6,
+            "captures": 3,
+            "ratio": 1.59,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "2": {
+            "score": 3570,
+            "objScore": 485,
+            "time": 29,
+            "objectiveKills": 3,
+            "captures": 4,
+            "ratio": 1.21,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "3": {
+            "score": 3665,
+            "objScore": 415,
+            "time": 13,
+            "objectiveKills": 10,
+            "captures": 3,
+            "ratio": 1.45,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "8": {
+            "score": 2155,
+            "objScore": 655,
+            "time": 52,
+            "objectiveKills": 3,
+            "captures": 6,
+            "ratio": 0.63,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          },
+          "16": {
+            "score": 2225,
+            "objScore": 390,
+            "time": 51,
+            "objectiveKills": 1,
+            "captures": 3,
+            "ratio": 0.72,
+            "objScoreAgrees": true,
+            "timeAgrees": true
+          }
+        }
+      }
     }
   ],
   "closingStats": {
     "1": {
-      "elo": 1218.7012912333325,
-      "lifetimeKills": 21765,
-      "lifetimeDeaths": 13454,
+      "elo": 1219.175327756389,
+      "lifetimeKills": 21885,
+      "lifetimeDeaths": 13539,
       "mapKills": 0,
       "mapDeaths": 0,
-      "hpKills": 12405,
-      "hpDeaths": 7696,
-      "sndKills": 2334,
-      "sndDeaths": 1437,
-      "overloadKills": 7026,
-      "overloadDeaths": 4321,
-      "hpWins": 145,
+      "hpKills": 12480,
+      "hpDeaths": 7750,
+      "sndKills": 2340,
+      "sndDeaths": 1444,
+      "overloadKills": 7065,
+      "overloadDeaths": 4345,
+      "hpWins": 147,
       "hpLosses": 141,
       "sndWins": 118,
-      "sndLosses": 111,
-      "overloadWins": 100,
+      "sndLosses": 112,
+      "overloadWins": 101,
       "overloadLosses": 73,
-      "hpMarginTotal": 1.4899999999999989,
-      "hpMarginCount": 286,
-      "sndMarginTotal": 6.5000000000000036,
-      "sndMarginCount": 229,
-      "overloadMarginTotal": 5.75,
-      "overloadMarginCount": 173,
-      "hpDamage": 2800.0,
-      "hpDamageShare": 0.25925925925925924,
-      "sndDamage": 800.0,
-      "sndDamageShare": 0.3333333333333333,
-      "overloadDamage": 2500.0,
-      "overloadDamageShare": 0.2808988764044944,
-      "hpLifetimeDamage": 1190400.0,
-      "hpLifetimeTeamDamage": 4050900.0,
-      "sndLifetimeDamage": 223400.0,
-      "sndLifetimeTeamDamage": 711800.0,
-      "overloadLifetimeDamage": 674100.0,
-      "overloadLifetimeTeamDamage": 2306400.0,
+      "hpMarginTotal": 2.2699999999999987,
+      "hpMarginCount": 288,
+      "sndMarginTotal": 5.833333333333337,
+      "sndMarginCount": 230,
+      "overloadMarginTotal": 6.0,
+      "overloadMarginCount": 174,
+      "hpDamage": 3100.0,
+      "hpDamageShare": 0.248,
+      "sndDamage": 600.0,
+      "sndDamageShare": 0.2,
+      "overloadDamage": 3900.0,
+      "overloadDamageShare": 0.2746478873239437,
+      "hpLifetimeDamage": 1197900.0,
+      "hpLifetimeTeamDamage": 4080700.0,
+      "sndLifetimeDamage": 224000.0,
+      "sndLifetimeTeamDamage": 714800.0,
+      "overloadLifetimeDamage": 678000.0,
+      "overloadLifetimeTeamDamage": 2320600.0,
       "modeElo": {
-        "Hardpoint": 1216.5672427668953,
-        "SND": 1214.4040886766286,
-        "Overload": 1228.1584629889892
+        "Hardpoint": 1218.1029108936793,
+        "SND": 1213.2994451958925,
+        "Overload": 1228.998395925516
       },
       "skill": {
-        "uncertainty": 25.392945011569836,
-        "maps": 687,
+        "uncertainty": 25.38817319903644,
+        "maps": 691,
         "cupPoints": 1.1463415748496586,
         "modeUncertainty": {
-          "Hardpoint": 28.857874317124825,
-          "SND": 29.078221499817648,
-          "Overload": 30.18682061188122
+          "Hardpoint": 28.845653800728993,
+          "SND": 29.063315436131514,
+          "Overload": 30.177368262426292
         }
       }
     },
     "2": {
-      "elo": 1218.8614385679114,
-      "lifetimeKills": 18284,
-      "lifetimeDeaths": 11324,
+      "elo": 1218.4693294659548,
+      "lifetimeKills": 18409,
+      "lifetimeDeaths": 11414,
       "mapKills": 0,
       "mapDeaths": 0,
-      "hpKills": 10282,
-      "hpDeaths": 6421,
-      "sndKills": 1952,
-      "sndDeaths": 1197,
-      "overloadKills": 6050,
-      "overloadDeaths": 3706,
+      "hpKills": 10357,
+      "hpDeaths": 6478,
+      "sndKills": 1963,
+      "sndDeaths": 1203,
+      "overloadKills": 6089,
+      "overloadDeaths": 3733,
       "hpWins": 111,
-      "hpLosses": 127,
-      "sndWins": 123,
+      "hpLosses": 129,
+      "sndWins": 124,
       "sndLosses": 69,
       "overloadWins": 66,
-      "overloadLosses": 80,
-      "hpMarginTotal": -0.6080000000000004,
-      "hpMarginCount": 238,
-      "sndMarginTotal": 24.66666666666666,
-      "sndMarginCount": 192,
-      "overloadMarginTotal": -3.25,
-      "overloadMarginCount": 146,
-      "hpDamage": 3800.0,
-      "hpDamageShare": 0.2620689655172414,
-      "sndDamage": 900.0,
-      "sndDamageShare": 0.23684210526315788,
-      "overloadDamage": 3500.0,
-      "overloadDamageShare": 0.2517985611510791,
-      "hpLifetimeDamage": 987500.0,
-      "hpLifetimeTeamDamage": 3346200.0,
-      "sndLifetimeDamage": 189400.0,
-      "sndLifetimeTeamDamage": 613500.0,
-      "overloadLifetimeDamage": 586900.0,
-      "overloadLifetimeTeamDamage": 1973400.0,
+      "overloadLosses": 81,
+      "hpMarginTotal": -1.3880000000000003,
+      "hpMarginCount": 240,
+      "sndMarginTotal": 25.33333333333333,
+      "sndMarginCount": 193,
+      "overloadMarginTotal": -3.5,
+      "overloadMarginCount": 147,
+      "hpDamage": 2900.0,
+      "hpDamageShare": 0.30851063829787234,
+      "sndDamage": 1100.0,
+      "sndDamageShare": 0.2619047619047619,
+      "overloadDamage": 3900.0,
+      "overloadDamageShare": 0.2746478873239437,
+      "hpLifetimeDamage": 995000.0,
+      "hpLifetimeTeamDamage": 3371300.0,
+      "sndLifetimeDamage": 190500.0,
+      "sndLifetimeTeamDamage": 617700.0,
+      "overloadLifetimeDamage": 590800.0,
+      "overloadLifetimeTeamDamage": 1987600.0,
       "modeElo": {
-        "Hardpoint": 1201.6304144144074,
-        "SND": 1256.749041670038,
-        "Overload": 1196.189308213421
+        "Hardpoint": 1200.203423840366,
+        "SND": 1257.8994295544899,
+        "Overload": 1195.4356169574878
       },
       "skill": {
-        "uncertainty": 25.921790095367776,
-        "maps": 575,
+        "uncertainty": 25.908662561305533,
+        "maps": 579,
         "cupPoints": -1.8692735781983456,
         "modeUncertainty": {
-          "Hardpoint": 29.731186724524893,
-          "SND": 29.77005024532301,
-          "Overload": 30.96820876913155
+          "Hardpoint": 29.709845135184874,
+          "SND": 29.74661022590662,
+          "Overload": 30.95112949181498
         }
       }
     },
     "3": {
-      "elo": 1226.5925636843072,
-      "lifetimeKills": 20881,
-      "lifetimeDeaths": 11629,
+      "elo": 1226.5029088579543,
+      "lifetimeKills": 21020,
+      "lifetimeDeaths": 11707,
       "mapKills": 0,
       "mapDeaths": 0,
-      "hpKills": 11778,
-      "hpDeaths": 6489,
-      "sndKills": 2060,
-      "sndDeaths": 1386,
-      "overloadKills": 7043,
-      "overloadDeaths": 3754,
+      "hpKills": 11860,
+      "hpDeaths": 6538,
+      "sndKills": 2074,
+      "sndDeaths": 1390,
+      "overloadKills": 7086,
+      "overloadDeaths": 3779,
       "hpWins": 147,
-      "hpLosses": 125,
-      "sndWins": 104,
+      "hpLosses": 127,
+      "sndWins": 105,
       "sndLosses": 120,
       "overloadWins": 91,
-      "overloadLosses": 74,
-      "hpMarginTotal": 10.419000000000006,
-      "hpMarginCount": 272,
-      "sndMarginTotal": -11.500000000000005,
-      "sndMarginCount": 224,
-      "overloadMarginTotal": 7.5,
-      "overloadMarginCount": 165,
-      "hpDamage": 5800.0,
-      "hpDamageShare": 0.3372093023255814,
-      "sndDamage": 1200.0,
-      "sndDamageShare": 0.2857142857142857,
-      "overloadDamage": 4100.0,
-      "overloadDamageShare": 0.3153846153846154,
-      "hpLifetimeDamage": 1119500.0,
-      "hpLifetimeTeamDamage": 3794000.0,
-      "sndLifetimeDamage": 198800.0,
-      "sndLifetimeTeamDamage": 669500.0,
-      "overloadLifetimeDamage": 673100.0,
-      "overloadLifetimeTeamDamage": 2211700.0,
+      "overloadLosses": 75,
+      "hpMarginTotal": 9.639000000000005,
+      "hpMarginCount": 274,
+      "sndMarginTotal": -10.83333333333334,
+      "sndMarginCount": 225,
+      "overloadMarginTotal": 7.25,
+      "overloadMarginCount": 166,
+      "hpDamage": 3200.0,
+      "hpDamageShare": 0.3404255319148936,
+      "sndDamage": 1400.0,
+      "sndDamageShare": 0.3333333333333333,
+      "overloadDamage": 4300.0,
+      "overloadDamageShare": 0.3028169014084507,
+      "hpLifetimeDamage": 1127700.0,
+      "hpLifetimeTeamDamage": 3819100.0,
+      "sndLifetimeDamage": 200200.0,
+      "sndLifetimeTeamDamage": 673700.0,
+      "overloadLifetimeDamage": 677400.0,
+      "overloadLifetimeTeamDamage": 2225900.0,
       "modeElo": {
-        "Hardpoint": 1237.772923807678,
-        "SND": 1205.4174737462308,
-        "Overload": 1236.6531932300945
+        "Hardpoint": 1236.736817508736,
+        "SND": 1206.7532613675196,
+        "Overload": 1236.212727503911
       },
       "skill": {
-        "uncertainty": 25.353724896893425,
-        "maps": 661,
+        "uncertainty": 25.35024229237864,
+        "maps": 665,
         "cupPoints": 3.5176534733139326,
         "modeUncertainty": {
-          "Hardpoint": 28.867223753209338,
-          "SND": 29.051141523273028,
-          "Overload": 30.215684091790795
+          "Hardpoint": 28.85592499751708,
+          "SND": 29.037290574712703,
+          "Overload": 30.207158967152694
         }
       }
     },
@@ -4632,54 +9352,54 @@
       }
     },
     "5": {
-      "elo": 1179.9160210424611,
-      "lifetimeKills": 19061,
-      "lifetimeDeaths": 11618,
+      "elo": 1180.8615038633927,
+      "lifetimeKills": 19194,
+      "lifetimeDeaths": 11687,
       "mapKills": 0,
       "mapDeaths": 0,
-      "hpKills": 11130,
-      "hpDeaths": 6440,
-      "sndKills": 1902,
-      "sndDeaths": 1291,
-      "overloadKills": 6029,
-      "overloadDeaths": 3887,
-      "hpWins": 147,
+      "hpKills": 11217,
+      "hpDeaths": 6478,
+      "sndKills": 1913,
+      "sndDeaths": 1297,
+      "overloadKills": 6064,
+      "overloadDeaths": 3912,
+      "hpWins": 149,
       "hpLosses": 109,
       "sndWins": 86,
-      "sndLosses": 114,
-      "overloadWins": 84,
+      "sndLosses": 115,
+      "overloadWins": 85,
       "overloadLosses": 70,
-      "hpMarginTotal": 16.658999999999992,
-      "hpMarginCount": 256,
-      "sndMarginTotal": -13.83333333333333,
-      "sndMarginCount": 200,
-      "overloadMarginTotal": 7.25,
-      "overloadMarginCount": 154,
-      "hpDamage": 4000.0,
-      "hpDamageShare": 0.23255813953488372,
-      "sndDamage": 1000.0,
-      "sndDamageShare": 0.23809523809523808,
-      "overloadDamage": 4000.0,
-      "overloadDamageShare": 0.3076923076923077,
-      "hpLifetimeDamage": 1052900.0,
-      "hpLifetimeTeamDamage": 3627500.0,
-      "sndLifetimeDamage": 180400.0,
-      "sndLifetimeTeamDamage": 611600.0,
-      "overloadLifetimeDamage": 570700.0,
-      "overloadLifetimeTeamDamage": 2014600.0,
+      "hpMarginTotal": 17.43899999999999,
+      "hpMarginCount": 258,
+      "sndMarginTotal": -14.499999999999996,
+      "sndMarginCount": 201,
+      "overloadMarginTotal": 7.5,
+      "overloadMarginCount": 155,
+      "hpDamage": 3500.0,
+      "hpDamageShare": 0.28,
+      "sndDamage": 1100.0,
+      "sndDamageShare": 0.36666666666666664,
+      "overloadDamage": 3500.0,
+      "overloadDamageShare": 0.24647887323943662,
+      "hpLifetimeDamage": 1061600.0,
+      "hpLifetimeTeamDamage": 3657300.0,
+      "sndLifetimeDamage": 181500.0,
+      "sndLifetimeTeamDamage": 614600.0,
+      "overloadLifetimeDamage": 574200.0,
+      "overloadLifetimeTeamDamage": 2028800.0,
       "modeElo": {
-        "Hardpoint": 1197.6150824998133,
-        "SND": 1147.975039738386,
-        "Overload": 1193.6864709745043
+        "Hardpoint": 1199.6969926601769,
+        "SND": 1147.2344685143557,
+        "Overload": 1195.018376629236
       },
       "skill": {
-        "uncertainty": 25.713261204835984,
-        "maps": 609,
+        "uncertainty": 25.70364107660502,
+        "maps": 613,
         "cupPoints": -1.3209643620721006,
         "modeUncertainty": {
-          "Hardpoint": 29.3531514753218,
-          "SND": 29.618263022744763,
-          "Overload": 30.641188355277844
+          "Hardpoint": 29.33577276955815,
+          "SND": 29.597733544621,
+          "Overload": 30.627377704181562
         }
       }
     },
@@ -4788,106 +9508,106 @@
       }
     },
     "8": {
-      "elo": 943.967489753385,
-      "lifetimeKills": 16171,
-      "lifetimeDeaths": 13668,
+      "elo": 943.1222934665408,
+      "lifetimeKills": 16257,
+      "lifetimeDeaths": 13758,
       "mapKills": 0,
       "mapDeaths": 0,
-      "hpKills": 9264,
-      "hpDeaths": 7736,
-      "sndKills": 1585,
-      "sndDeaths": 1550,
-      "overloadKills": 5322,
-      "overloadDeaths": 4382,
+      "hpKills": 9310,
+      "hpDeaths": 7793,
+      "sndKills": 1594,
+      "sndDeaths": 1558,
+      "overloadKills": 5353,
+      "overloadDeaths": 4407,
       "hpWins": 131,
-      "hpLosses": 147,
-      "sndWins": 111,
+      "hpLosses": 149,
+      "sndWins": 112,
       "sndLosses": 112,
       "overloadWins": 83,
-      "overloadLosses": 84,
-      "hpMarginTotal": -9.312000000000008,
-      "hpMarginCount": 278,
-      "sndMarginTotal": -0.5,
-      "sndMarginCount": 223,
-      "overloadMarginTotal": 1.25,
-      "overloadMarginCount": 167,
-      "hpDamage": 3300.0,
-      "hpDamageShare": 0.2426470588235294,
-      "sndDamage": 500.0,
-      "sndDamageShare": 0.22727272727272727,
-      "overloadDamage": 3500.0,
-      "overloadDamageShare": 0.23026315789473684,
-      "hpLifetimeDamage": 890600.0,
-      "hpLifetimeTeamDamage": 3872600.0,
-      "sndLifetimeDamage": 152600.0,
-      "sndLifetimeTeamDamage": 680800.0,
-      "overloadLifetimeDamage": 514300.0,
-      "overloadLifetimeTeamDamage": 2223800.0,
+      "overloadLosses": 85,
+      "hpMarginTotal": -10.09200000000001,
+      "hpMarginCount": 280,
+      "sndMarginTotal": 0.16666666666666663,
+      "sndMarginCount": 224,
+      "overloadMarginTotal": 1.0,
+      "overloadMarginCount": 168,
+      "hpDamage": 1500.0,
+      "hpDamageShare": 0.1595744680851064,
+      "sndDamage": 900.0,
+      "sndDamageShare": 0.21428571428571427,
+      "overloadDamage": 3100.0,
+      "overloadDamageShare": 0.21830985915492956,
+      "hpLifetimeDamage": 895200.0,
+      "hpLifetimeTeamDamage": 3897700.0,
+      "sndLifetimeDamage": 153500.0,
+      "sndLifetimeTeamDamage": 685000.0,
+      "overloadLifetimeDamage": 517400.0,
+      "overloadLifetimeTeamDamage": 2238000.0,
       "modeElo": {
-        "Hardpoint": 935.0630289363742,
-        "SND": 951.5953526000584,
-        "Overload": 948.5572303224037
+        "Hardpoint": 933.2653320435066,
+        "SND": 952.1796500179372,
+        "Overload": 947.3658837263042
       },
       "skill": {
-        "uncertainty": 25.445361262979738,
-        "maps": 668,
+        "uncertainty": 25.440008888899747,
+        "maps": 672,
         "cupPoints": 0.46977408100030027,
         "modeUncertainty": {
-          "Hardpoint": 28.99627619330753,
-          "SND": 29.111863684420143,
-          "Overload": 30.30253275405204
+          "Hardpoint": 28.983131957803238,
+          "SND": 29.096495411577163,
+          "Overload": 30.292434527194416
         }
       }
     },
     "9": {
-      "elo": 1089.445794167904,
-      "lifetimeKills": 17306,
-      "lifetimeDeaths": 13608,
+      "elo": 1090.2799992662788,
+      "lifetimeKills": 17429,
+      "lifetimeDeaths": 13693,
       "mapKills": 0,
       "mapDeaths": 0,
-      "hpKills": 9899,
-      "hpDeaths": 7868,
-      "sndKills": 1863,
-      "sndDeaths": 1439,
-      "overloadKills": 5544,
-      "overloadDeaths": 4301,
-      "hpWins": 145,
+      "hpKills": 9972,
+      "hpDeaths": 7917,
+      "sndKills": 1873,
+      "sndDeaths": 1447,
+      "overloadKills": 5584,
+      "overloadDeaths": 4329,
+      "hpWins": 147,
       "hpLosses": 132,
       "sndWins": 114,
-      "sndLosses": 108,
-      "overloadWins": 79,
+      "sndLosses": 109,
+      "overloadWins": 80,
       "overloadLosses": 86,
-      "hpMarginTotal": 4.256999999999998,
-      "hpMarginCount": 277,
-      "sndMarginTotal": 7.499999999999996,
-      "sndMarginCount": 222,
-      "overloadMarginTotal": -1.125,
-      "overloadMarginCount": 165,
-      "hpDamage": 2300.0,
-      "hpDamageShare": 0.26436781609195403,
-      "sndDamage": 700.0,
-      "sndDamageShare": 0.18421052631578946,
-      "overloadDamage": 2700.0,
-      "overloadDamageShare": 0.24545454545454545,
-      "hpLifetimeDamage": 950200.0,
-      "hpLifetimeTeamDamage": 3876000.0,
-      "sndLifetimeDamage": 179400.0,
-      "sndLifetimeTeamDamage": 689500.0,
-      "overloadLifetimeDamage": 532600.0,
-      "overloadLifetimeTeamDamage": 2172900.0,
+      "hpMarginTotal": 5.036999999999998,
+      "hpMarginCount": 279,
+      "sndMarginTotal": 6.833333333333329,
+      "sndMarginCount": 223,
+      "overloadMarginTotal": -0.875,
+      "overloadMarginCount": 166,
+      "hpDamage": 3200.0,
+      "hpDamageShare": 0.256,
+      "sndDamage": 1000.0,
+      "sndDamageShare": 0.3333333333333333,
+      "overloadDamage": 4000.0,
+      "overloadDamageShare": 0.28169014084507044,
+      "hpLifetimeDamage": 957500.0,
+      "hpLifetimeTeamDamage": 3905800.0,
+      "sndLifetimeDamage": 180400.0,
+      "sndLifetimeTeamDamage": 692500.0,
+      "overloadLifetimeDamage": 536600.0,
+      "overloadLifetimeTeamDamage": 2187100.0,
       "modeElo": {
-        "Hardpoint": 1098.861703246761,
-        "SND": 1088.2912854347799,
-        "Overload": 1075.1626009138897
+        "Hardpoint": 1100.772921006434,
+        "SND": 1087.5232490633332,
+        "Overload": 1076.368944102263
       },
       "skill": {
-        "uncertainty": 25.492770413294068,
-        "maps": 663,
+        "uncertainty": 25.486407427662233,
+        "maps": 667,
         "cupPoints": 5.8833205225562795,
         "modeUncertainty": {
-          "Hardpoint": 29.004640058536747,
-          "SND": 29.19727676090545,
-          "Overload": 30.38937846471309
+          "Hardpoint": 28.990766428423743,
+          "SND": 29.180805015176542,
+          "Overload": 30.378306848497978
         }
       }
     },
@@ -4996,54 +9716,54 @@
       }
     },
     "12": {
-      "elo": 862.3093928727769,
-      "lifetimeKills": 15215,
-      "lifetimeDeaths": 13840,
+      "elo": 862.4239692126832,
+      "lifetimeKills": 15309,
+      "lifetimeDeaths": 13921,
       "mapKills": 0,
       "mapDeaths": 0,
-      "hpKills": 8941,
-      "hpDeaths": 7977,
-      "sndKills": 1436,
-      "sndDeaths": 1556,
-      "overloadKills": 4838,
-      "overloadDeaths": 4307,
-      "hpWins": 134,
+      "hpKills": 9004,
+      "hpDeaths": 8027,
+      "sndKills": 1439,
+      "sndDeaths": 1564,
+      "overloadKills": 4866,
+      "overloadDeaths": 4330,
+      "hpWins": 136,
       "hpLosses": 151,
       "sndWins": 118,
-      "sndLosses": 106,
-      "overloadWins": 65,
+      "sndLosses": 107,
+      "overloadWins": 66,
       "overloadLosses": 103,
-      "hpMarginTotal": -8.059,
-      "hpMarginCount": 285,
-      "sndMarginTotal": 1.833333333333333,
-      "sndMarginCount": 224,
-      "overloadMarginTotal": -9.625,
-      "overloadMarginCount": 168,
-      "hpDamage": 4300.0,
-      "hpDamageShare": 0.25,
-      "sndDamage": 1400.0,
-      "sndDamageShare": 0.3333333333333333,
-      "overloadDamage": 2600.0,
-      "overloadDamageShare": 0.2,
-      "hpLifetimeDamage": 872200.0,
-      "hpLifetimeTeamDamage": 4087300.0,
-      "sndLifetimeDamage": 140400.0,
-      "sndLifetimeTeamDamage": 696800.0,
-      "overloadLifetimeDamage": 470300.0,
-      "overloadLifetimeTeamDamage": 2244400.0,
+      "hpMarginTotal": -7.278999999999998,
+      "hpMarginCount": 287,
+      "sndMarginTotal": 1.1666666666666665,
+      "sndMarginCount": 225,
+      "overloadMarginTotal": -9.375,
+      "overloadMarginCount": 169,
+      "hpDamage": 2700.0,
+      "hpDamageShare": 0.216,
+      "sndDamage": 300.0,
+      "sndDamageShare": 0.1,
+      "overloadDamage": 2800.0,
+      "overloadDamageShare": 0.19718309859154928,
+      "hpLifetimeDamage": 878500.0,
+      "hpLifetimeTeamDamage": 4117100.0,
+      "sndLifetimeDamage": 140700.0,
+      "sndLifetimeTeamDamage": 699800.0,
+      "overloadLifetimeDamage": 473100.0,
+      "overloadLifetimeTeamDamage": 2258600.0,
       "modeElo": {
-        "Hardpoint": 856.1102756803034,
-        "SND": 887.2868781515449,
-        "Overload": 838.6714180271258
+        "Hardpoint": 857.3008837486427,
+        "SND": 885.8065021149637,
+        "Overload": 839.1498395162148
       },
       "skill": {
-        "uncertainty": 25.60206013462583,
-        "maps": 677,
+        "uncertainty": 25.593002797601038,
+        "maps": 681,
         "cupPoints": -1.7375377778334016,
         "modeUncertainty": {
-          "Hardpoint": 29.111544254307837,
-          "SND": 29.26838899935272,
-          "Overload": 30.408693837882016
+          "Hardpoint": 29.095280128344747,
+          "SND": 29.249729297017378,
+          "Overload": 30.395560892087133
         }
       }
     },
@@ -5204,54 +9924,54 @@
       }
     },
     "16": {
-      "elo": 891.5876015878008,
-      "lifetimeKills": 6984,
-      "lifetimeDeaths": 5950,
+      "elo": 890.5462610206857,
+      "lifetimeKills": 7069,
+      "lifetimeDeaths": 6036,
       "mapKills": 0,
       "mapDeaths": 0,
-      "hpKills": 3968,
-      "hpDeaths": 3310,
-      "sndKills": 650,
-      "sndDeaths": 637,
-      "overloadKills": 2366,
-      "overloadDeaths": 2003,
+      "hpKills": 4016,
+      "hpDeaths": 3368,
+      "sndKills": 658,
+      "sndDeaths": 642,
+      "overloadKills": 2395,
+      "overloadDeaths": 2026,
       "hpWins": 65,
-      "hpLosses": 61,
-      "sndWins": 44,
+      "hpLosses": 63,
+      "sndWins": 45,
       "sndLosses": 52,
       "overloadWins": 32,
-      "overloadLosses": 48,
-      "hpMarginTotal": 4.355,
-      "hpMarginCount": 126,
-      "sndMarginTotal": -3.333333333333334,
-      "sndMarginCount": 96,
-      "overloadMarginTotal": -2.25,
-      "overloadMarginCount": 80,
-      "hpDamage": 2500.0,
-      "hpDamageShare": 0.23148148148148148,
-      "sndDamage": 500.0,
-      "sndDamageShare": 0.20833333333333334,
-      "overloadDamage": 2100.0,
-      "overloadDamageShare": 0.23595505617977527,
-      "hpLifetimeDamage": 396800.0,
-      "hpLifetimeTeamDamage": 1850300.0,
-      "sndLifetimeDamage": 65000.0,
-      "sndLifetimeTeamDamage": 310100.0,
-      "overloadLifetimeDamage": 236600.0,
-      "overloadLifetimeTeamDamage": 1121600.0,
+      "overloadLosses": 49,
+      "hpMarginTotal": 3.5750000000000006,
+      "hpMarginCount": 128,
+      "sndMarginTotal": -2.6666666666666674,
+      "sndMarginCount": 97,
+      "overloadMarginTotal": -2.5,
+      "overloadMarginCount": 81,
+      "hpDamage": 1800.0,
+      "hpDamageShare": 0.19148936170212766,
+      "sndDamage": 800.0,
+      "sndDamageShare": 0.19047619047619047,
+      "overloadDamage": 2900.0,
+      "overloadDamageShare": 0.20422535211267606,
+      "hpLifetimeDamage": 401600.0,
+      "hpLifetimeTeamDamage": 1875400.0,
+      "sndLifetimeDamage": 65800.0,
+      "sndLifetimeTeamDamage": 314300.0,
+      "overloadLifetimeDamage": 239500.0,
+      "overloadLifetimeTeamDamage": 1135800.0,
       "modeElo": {
-        "Hardpoint": 905.9749719843503,
-        "SND": 878.9669268325295,
-        "Overload": 884.5755421042454
+        "Hardpoint": 903.5163616350414,
+        "SND": 879.9900810217048,
+        "Overload": 883.104442413741
       },
       "skill": {
-        "uncertainty": 29.810503371193825,
-        "maps": 301,
+        "uncertainty": 29.71321587075428,
+        "maps": 305,
         "cupPoints": -10.832412804173998,
         "modeUncertainty": {
-          "Hardpoint": 34.37509626455244,
-          "SND": 34.31842048569235,
-          "Overload": 35.049568644806264
+          "Hardpoint": 34.27452966068884,
+          "SND": 34.215112989319195,
+          "Overload": 34.9600348933035
         }
       }
     },
@@ -5308,6 +10028,6 @@
       }
     }
   },
-  "updatedAt": "2026-12-02T00:44:30.519598Z",
+  "updatedAt": "2026-12-02T23:27:22.332951Z",
   "eloModel": "model-tr-v2"
 }

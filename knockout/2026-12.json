@@ -21,20 +21,21 @@
       "wager": false,
       "score": [
         0,
-        2
+        3
       ],
       "sets": [
         [
           0,
-          2
+          3
         ]
       ],
       "dates": [
-        "2026-12-02"
+        "2026-12-03"
       ],
       "mapIds": [
         "map-87b4b68ea1da52ed9d7be62f34acad54565143b06b940e1e894b756761253d9e",
-        "map-f08c5a97baf1991f02aeb2aa53b13e27e84aec050f8678f7b9a5920dbdf57618"
+        "map-f08c5a97baf1991f02aeb2aa53b13e27e84aec050f8678f7b9a5920dbdf57618",
+        "map-46fdbac0525ad1e70df5c9fba9c80e42bda7db57abca1a62d957917ceb08a5b5"
       ],
       "complete": false
     }
@@ -62,7 +63,7 @@
       13
     ]
   ],
-  "updatedAt": "2026-12-04T02:08:26.298070Z",
+  "updatedAt": "2026-12-04T03:10:14.209648Z",
   "eloModel": {
     "version": "model-tr-v2",
     "captainMultiplier": 1.5,

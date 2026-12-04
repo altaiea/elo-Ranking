@@ -1,0 +1,71 @@
+{
+  "month": "2026-12",
+  "seededFrom": "2026-11",
+  "series": [
+    {
+      "id": "2026-12-7-8",
+      "captains": [
+        7,
+        8
+      ],
+      "tier": 1,
+      "tierPlayers": [
+        6,
+        7,
+        8,
+        11
+      ],
+      "round": 0,
+      "final": false,
+      "format": "2x Bo5",
+      "wager": false,
+      "score": [
+        0,
+        2
+      ],
+      "sets": [
+        [
+          0,
+          2
+        ]
+      ],
+      "dates": [
+        "2026-12-02"
+      ],
+      "mapIds": [
+        "map-87b4b68ea1da52ed9d7be62f34acad54565143b06b940e1e894b756761253d9e",
+        "map-f08c5a97baf1991f02aeb2aa53b13e27e84aec050f8678f7b9a5920dbdf57618"
+      ],
+      "complete": false
+    }
+  ],
+  "tiers": [
+    [
+      1,
+      2,
+      3,
+      5,
+      9,
+      4
+    ],
+    [
+      6,
+      7,
+      8,
+      11
+    ],
+    [
+      10,
+      12,
+      16,
+      17,
+      13
+    ]
+  ],
+  "updatedAt": "2026-12-04T02:08:26.298070Z",
+  "eloModel": {
+    "version": "model-tr-v2",
+    "captainMultiplier": 1.5,
+    "tierWinnerBonus": 20.0
+  }
+}

@@ -38,6 +38,47 @@
         "map-46fdbac0525ad1e70df5c9fba9c80e42bda7db57abca1a62d957917ceb08a5b5"
       ],
       "complete": false
+    },
+    {
+      "id": "2026-12-5-9",
+      "captains": [
+        5,
+        9
+      ],
+      "tier": 0,
+      "tierPlayers": [
+        1,
+        2,
+        3,
+        5,
+        9,
+        4
+      ],
+      "round": 0,
+      "final": false,
+      "format": "2x Bo5",
+      "wager": false,
+      "score": [
+        2,
+        3
+      ],
+      "sets": [
+        [
+          2,
+          3
+        ]
+      ],
+      "dates": [
+        "2026-12-07"
+      ],
+      "mapIds": [
+        "map-3651eab6eec242c949f5263923abff56eafd43131e015a1b86bee1edf7a42a5c",
+        "map-fb3c855b5e83f880ab054fcfa895f6651b973f005bf26ef952adaef7a5ce00dd",
+        "map-607bf25f76e16346ec3ad151db1a52b35ed3ac8e644f0050d13a8a56dfa159f7",
+        "map-878cb6488c805cc364ea62a3879e92015f3205d2de8e96a13c8637d0cedb2b54",
+        "map-3b0372045c74ecd4476c8ad4456b248357e08a7bed9f9b330279012e6d07c0d6"
+      ],
+      "complete": false
     }
   ],
   "tiers": [
@@ -63,7 +104,7 @@
       13
     ]
   ],
-  "updatedAt": "2026-12-04T03:10:14.209648Z",
+  "updatedAt": "2026-12-07T21:01:24.932884Z",
   "eloModel": {
     "version": "model-tr-v2",
     "captainMultiplier": 1.5,

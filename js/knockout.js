@@ -102,9 +102,9 @@ async function renderMonth(monthKey) {
     const tierOf = new Map();
     tiers.forEach(t => t.playerIds.forEach(id => tierOf.set(id, t)));
 
-    const brackets = tiers.map(t => buildBracket(t.playerIds, cup.series));
+    const brackets = tiers.map(t => buildBracket(t.playerIds, cup.series, cup.forfeits));
     const ended = cupEnded(monthKey);
-    standingsBox.innerHTML = standingsTable(monthly, seedMonth, tierOf, knockedOut(brackets));
+    standingsBox.innerHTML = standingsTable(monthly, seedMonth, tierOf, knockedOut(brackets, cup.forfeits));
     let rank = 1;
     tiersBox.innerHTML = tiers.map((t, i) => {
         const from = rank; rank += t.playerIds.length;
@@ -113,9 +113,9 @@ async function renderMonth(monthKey) {
     renderKnockoutHistory(monthKey, cup, history);
 }
 
-// Everyone who has lost a series this month (a bye is not a loss).
-function knockedOut(brackets) {
-    const out = new Set();
+// Everyone who has lost a series this month (a bye is not a loss), and anyone who forfeits.
+function knockedOut(brackets, forfeits = []) {
+    const out = new Set((forfeits || []).map(Number));
     brackets.forEach(b => b.rounds.flat().forEach(m => {
         if (m.bye || !m.winner) return;
         m.slots.forEach(s => { if (s && s.playerId !== m.winner.playerId) out.add(s.playerId); });
@@ -187,10 +187,13 @@ function matchBox(bracket, match, isFinal = false, ended = false) {
     }
     const wager = match.series?.wager ? `<div class="ko-wager">2x wager</div>` : "";
     const notPlayed = ended && !match.winner ? `<div class="ko-byelabel">${match.series ? "Not finished" : "Not played"}</div>` : "";
+    // A forfeit: shown as soon as the player who gives up is in the match, before the opponent is known.
+    const quitter = match.forfeit ?? slots.find(s => s && (bracket.forfeits || []).includes(s.playerId))?.playerId;
+    const forfeit = quitter != null && !match.series ? `<div class="ko-byelabel">${escapeHtml(getPlayerName(quitter))} forfeits</div>` : "";
     const placeholder = side => !match.round ? "" : (ended ? "—" : feederLabel(bracket, match, side));
     return `<div class="ko-match${isFinal ? " ko-final" : ""}">
         ${slotRow(slots[0], match, placeholder(0))}
-        ${slotRow(slots[1], match, placeholder(1))}${wager}${notPlayed}</div>`;
+        ${slotRow(slots[1], match, placeholder(1))}${wager}${forfeit || notPlayed}</div>`;
 }
 
 function roundLabel(round, total, monthKey) {

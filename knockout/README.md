@@ -38,6 +38,10 @@ month's file only needs the series that have been played.
   Elo as normal. (A map in `history/` with a `"cup"` field counts too.)
 - Optional `tiers`: `[[ids], [ids], ...]` overrides the automatic tiers for
   the month, for example when someone is away.
+- Optional `forfeits`: `[ids]`, players who give up their next match this
+  month. As soon as their opponent is known, the opponent goes through
+  (no maps, so no Elo). December 2026: Hazza and Toji swapped tiers and
+  Toji (11) forfeits.
 
 The Elo side (1.5x for captains and the +20 tier-winner bonus) is not
 applied by the site. It belongs in the CODStats Elo engine; the numbers are

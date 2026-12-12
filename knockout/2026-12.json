@@ -13,7 +13,7 @@
         6,
         7,
         8,
-        11
+        10
       ],
       "round": 0,
       "final": false,
@@ -79,6 +79,79 @@
         "map-3b0372045c74ecd4476c8ad4456b248357e08a7bed9f9b330279012e6d07c0d6"
       ],
       "complete": false
+    },
+    {
+      "id": "2026-12-6-10",
+      "captains": [
+        6,
+        10
+      ],
+      "tier": 1,
+      "tierPlayers": [
+        6,
+        7,
+        8,
+        10
+      ],
+      "round": 0,
+      "final": false,
+      "format": "2x Bo5",
+      "wager": false,
+      "score": [
+        3,
+        6
+      ],
+      "sets": [
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "dates": [
+        "2026-12-12"
+      ],
+      "mapIds": [
+        "map-c61e8d7d6295709c00ceba4b4f32a6e30dc35ef8dbfc737a65cee4e7b95c85c5",
+        "map-87434e4118e8394b787777e730a0b9ee61e5b576786fb79cf0dfbf3f71f9e66f",
+        "map-8d98b3bec28f6d1318fb3e7d169d816ae3b75d475ab8134e860cedbea4c9923a",
+        "map-7d5bfdab21de455ed9807015cf2167bd0853653267a862f67709ef7c4c4402b2",
+        "map-6a822762d5e9c64e65c0db2004ba7940551b69498da0947d0ab8555773a80e19",
+        "map-74d301e73b3f382e9f4cee196d4619308b1cadf0ae595096e9fe21e8c0514360",
+        "map-832162b8305de4cefdd9a586571c1b4573a758470f68bc13de1d4e7be0d86de6",
+        "map-07f52e19b905faafd12aa9ab92152f763920e0bc00919c7f89ce97c356902a63",
+        "map-d7988cc112f14c379c89054d9f93ec04f9884a1cd782b6e2fee9abd606136e22"
+      ],
+      "complete": true,
+      "winner": 10,
+      "decidedBy": "sets",
+      "captainElo": {
+        "6": {
+          "seriesTotal": -9.536090581521194,
+          "extra": -4.768045290760597,
+          "bonus": 0,
+          "multiplier": 1.5
+        },
+        "10": {
+          "seriesTotal": 9.477343874327403,
+          "extra": 4.738671937163701,
+          "bonus": 0,
+          "multiplier": 1.5
+        }
+      },
+      "balance": {
+        "1": 0.004895558932815902,
+        "7": 0.0027197549626755014,
+        "16": 0.004895558932815902,
+        "2": 0.004895558932815902,
+        "8": 0.0027197549626755014,
+        "12": 0.004895558932815902,
+        "3": 0.0021758039701404008,
+        "4": 0.0021758039701404008
+      }
     }
   ],
   "tiers": [
@@ -94,17 +167,21 @@
       6,
       7,
       8,
-      11
+      10
     ],
     [
-      10,
+      11,
       12,
       16,
       17,
       13
     ]
   ],
-  "updatedAt": "2026-12-07T21:01:24.932884Z",
+  "updatedAt": "2026-12-12T02:40:21.823037Z",
+  "forfeits": [
+    11
+  ],
+  "note": "12 Dec 2026 (Altaie): Hazza and Toji swapped tiers for December only. Toji is away for the month and forfeits his Challenger match.",
   "eloModel": {
     "version": "model-tr-v2",
     "captainMultiplier": 1.5,

@@ -75,16 +75,19 @@ const samePair = (a, b) => a.length === 2 && b.length === 2 &&
 // series: [{ captains: [idA, idB], winner: id, score?: [a, b], format?, multiplier? }]
 // Returns { size, rounds: [[match...]...], champion } where a match is
 // { round, index, slots: [{ seed, playerId } | null, ...], bye, series, winner }.
-export function buildBracket(playerIds, series = []) {
+// forfeits: players who give up their next match this month (the month file's
+// "forfeits"). Once their opponent is known, the opponent goes through.
+export function buildBracket(playerIds, series = [], forfeits = []) {
     const n = playerIds.length;
-    if (!n) return { size: 0, rounds: [], champion: null };
+    const gaveUp = new Set((forfeits || []).map(Number));
+    if (!n) return { size: 0, rounds: [], champion: null, forfeits: [...gaveUp] };
     let size = 1;
     while (size < n) size *= 2;
     const entry = seed => seed <= n ? { seed, playerId: Number(playerIds[seed - 1]) } : null;
 
     const rounds = [];
     let current = seedOrder(size).map(entry);
-    if (size === 1) return { size, rounds: [], champion: current[0] };
+    if (size === 1) return { size, rounds: [], champion: current[0], forfeits: [...gaveUp] };
 
     for (let round = 0; current.length > 1; round += 1) {
         const matches = [];
@@ -92,7 +95,7 @@ export function buildBracket(playerIds, series = []) {
         for (let i = 0; i < current.length; i += 2) {
             const slots = [current[i], current[i + 1]];
             const present = slots.filter(Boolean);
-            const match = { round, index: i / 2, slots, bye: false, series: null, winner: null };
+            const match = { round, index: i / 2, slots, bye: false, series: null, winner: null, forfeit: null };
             if (present.length === 1 && round === 0) {
                 // A seed with no opponent in the first round goes straight through.
                 match.bye = true;
@@ -102,6 +105,11 @@ export function buildBracket(playerIds, series = []) {
                 match.series = series.find(s => samePair((s.captains || []).map(Number), pair)) || null;
                 const winnerId = Number(match.series?.winner);
                 match.winner = present.find(s => s.playerId === winnerId) || null;
+                const quit = present.filter(s => gaveUp.has(s.playerId));
+                if (!match.winner && quit.length === 1) {
+                    match.forfeit = quit[0].playerId;
+                    match.winner = present.find(s => s !== quit[0]);
+                }
             }
             matches.push(match);
             next.push(match.winner);
@@ -109,7 +117,7 @@ export function buildBracket(playerIds, series = []) {
         rounds.push(matches);
         current = next;
     }
-    return { size, rounds, champion: current[0] || null };
+    return { size, rounds, champion: current[0] || null, forfeits: [...gaveUp] };
 }
 
 // Multiplier on a captain's series total Elo change (always 1.5: the wager was dropped).

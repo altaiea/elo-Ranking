@@ -197,6 +197,44 @@
         "map-e40cce1403e90c9fd80883694851a038c756d8e3f8e2fc52b3562ea9fc1a1f58"
       ],
       "complete": false
+    },
+    {
+      "id": "2026-12-12-16",
+      "captains": [
+        12,
+        16
+      ],
+      "tier": 2,
+      "tierPlayers": [
+        11,
+        12,
+        16,
+        17,
+        13
+      ],
+      "round": 1,
+      "final": false,
+      "format": "2x Bo5",
+      "wager": false,
+      "score": [
+        0,
+        3
+      ],
+      "sets": [
+        [
+          0,
+          3
+        ]
+      ],
+      "dates": [
+        "2026-12-14"
+      ],
+      "mapIds": [
+        "map-991cefd5d85739fa7789064897154707106fe7ded5deba96e8af5d2e8107f061",
+        "map-ce8e5ad98c7dda6597affcfe57ed0c2e223a220476849f1a1f9fbd9acc937375",
+        "map-761792dec78bcb46f81410a4051ba6fe8fea446dab784d3368cd7ac342db1d3c"
+      ],
+      "complete": false
     }
   ],
   "tiers": [
@@ -222,7 +260,7 @@
       13
     ]
   ],
-  "updatedAt": "2026-12-14T03:59:47.813607Z",
+  "updatedAt": "2026-12-15T01:10:18.280973Z",
   "forfeits": [
     11
   ],

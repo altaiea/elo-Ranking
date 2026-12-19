@@ -59,17 +59,22 @@
       "format": "2x Bo5",
       "wager": false,
       "score": [
-        2,
+        5,
         3
       ],
       "sets": [
         [
           2,
           3
+        ],
+        [
+          3,
+          0
         ]
       ],
       "dates": [
-        "2026-12-07"
+        "2026-12-07",
+        "2026-12-17"
       ],
       "mapIds": [
         "map-3651eab6eec242c949f5263923abff56eafd43131e015a1b86bee1edf7a42a5c",
@@ -78,7 +83,116 @@
         "map-878cb6488c805cc364ea62a3879e92015f3205d2de8e96a13c8637d0cedb2b54",
         "map-3b0372045c74ecd4476c8ad4456b248357e08a7bed9f9b330279012e6d07c0d6"
       ],
-      "complete": false
+      "complete": true,
+      "forfeit": {
+        "by": 9,
+        "set": 2,
+        "date": "2026-12-17",
+        "afterMap": "map-df94a672cf970b2dcbde85c18f46457ebbc73386715bb0e40d03da6c09885f15",
+        "lineups": {
+          "5": [
+            3,
+            5,
+            6,
+            11
+          ],
+          "9": [
+            2,
+            7,
+            9,
+            16
+          ]
+        },
+        "maps": [
+          {
+            "gameMode": "Hardpoint",
+            "winner": 5,
+            "score": [
+              250,
+              193
+            ]
+          },
+          {
+            "gameMode": "SND",
+            "winner": 5,
+            "score": [
+              6,
+              3
+            ]
+          },
+          {
+            "gameMode": "Overload",
+            "winner": 5,
+            "score": [
+              5,
+              2
+            ]
+          }
+        ],
+        "note": "Dated 17 Dec 2026 (recorded 19 Dec, Altaie): Parvez forfeited set 2 after set 1 was played. Recorded as a 3-0 to Nagi with typical margins (medians since 20 Sep). Elo as though set 1's line-ups played it, captains only; then the usual Cup finish. Nagi wins the series by forfeit."
+      },
+      "winner": 5,
+      "decidedBy": "forfeit",
+      "captainElo": {
+        "5": {
+          "seriesTotal": -4.945009014708376,
+          "extra": -2.472504507354188,
+          "bonus": 0,
+          "multiplier": 1.5
+        },
+        "9": {
+          "seriesTotal": 4.37791824881333,
+          "extra": 2.188959124406665,
+          "bonus": 0,
+          "multiplier": 1.5
+        }
+      },
+      "balance": {
+        "3": 0.04725756382458712,
+        "6": 0.04725756382458712,
+        "11": 0.04725756382458712,
+        "2": 0.04725756382458712,
+        "7": 0.04725756382458712,
+        "16": 0.04725756382458712
+      },
+      "forfeitMaps": [
+        {
+          "mapId": "2026-12-5-9-forfeit-1",
+          "gameMode": "Hardpoint",
+          "score": [
+            250,
+            193
+          ],
+          "changes": {
+            "5": 0.8643489215794489,
+            "9": -0.8142417472217858
+          }
+        },
+        {
+          "mapId": "2026-12-5-9-forfeit-2",
+          "gameMode": "SND",
+          "score": [
+            6,
+            3
+          ],
+          "changes": {
+            "5": 1.9994845863973296,
+            "9": -1.8905328481134802
+          }
+        },
+        {
+          "mapId": "2026-12-5-9-forfeit-3",
+          "gameMode": "Overload",
+          "score": [
+            5,
+            2
+          ],
+          "changes": {
+            "5": 0.77706784085035,
+            "9": -0.7389257680356422
+          }
+        }
+      ]
     },
     {
       "id": "2026-12-6-10",
@@ -244,27 +358,99 @@
       "decidedBy": "sets",
       "captainElo": {
         "3": {
-          "seriesTotal": 5.304816120477199,
-          "extra": 2.6524080602385993,
+          "seriesTotal": 5.23755586133143,
+          "extra": 2.618777930665715,
           "bonus": 0,
           "multiplier": 1.5
         },
         "4": {
-          "seriesTotal": -6.014652502067747,
-          "extra": -3.0073262510338736,
+          "seriesTotal": -5.942847260270582,
+          "extra": -2.971423630135291,
           "bonus": 0,
           "multiplier": 1.5
         }
       },
       "balance": {
-        "2": 0.059153031799212386,
-        "9": 0.059153031799212386,
-        "10": 0.059153031799212386,
-        "5": 0.03286279544400688,
-        "7": 0.03286279544400688,
-        "16": 0.059153031799212386,
-        "1": 0.026290236355205505,
-        "6": 0.026290236355205505
+        "2": 0.05877428324492939,
+        "9": 0.05877428324492939,
+        "10": 0.05877428324492939,
+        "5": 0.03265237958051633,
+        "7": 0.03265237958051633,
+        "16": 0.05877428324492939,
+        "1": 0.026121903664413065,
+        "6": 0.026121903664413065
+      }
+    },
+    {
+      "id": "2026-12-1-5",
+      "captains": [
+        1,
+        5
+      ],
+      "tier": 0,
+      "tierPlayers": [
+        1,
+        2,
+        3,
+        5,
+        9,
+        4
+      ],
+      "round": 1,
+      "final": false,
+      "format": "2x Bo5",
+      "wager": false,
+      "score": [
+        6,
+        2
+      ],
+      "sets": [
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "dates": [
+        "2026-12-18"
+      ],
+      "mapIds": [
+        "map-780f8984afe0d18210c7f64b66c31d5e1ae4e29f4bd6618bb04c989640353c4b",
+        "map-8c335c11757a6d13c18db0cb104b05bd38dd81813dcc90cdb314882c74a3f215",
+        "map-2e9c61e5ef36b73d6d54954646e1d12f744cafcf7aec08e3a41d895684945f46",
+        "map-1f19aba772a01be1b925946989cda8664f3addf33fbaee07880e85970cab9cf8",
+        "map-f01ced6e2403e6b9a517ec5f1468bbcc2e0429e88064548d2a4c2f00403dbd9e",
+        "map-684de77cf1bf2d92f0e7ce935957817aef50019b2b1e1e09937b3afa43745d86",
+        "map-4fad9b661b4000bc69a2773484c4187f0654abb45079e95f3f2e9305f74300e5",
+        "map-8c41b3932d3ca5c0f05007745dd8ad9b387ae32c7a886c5f3b1c54fb76773cdc"
+      ],
+      "complete": true,
+      "winner": 1,
+      "decidedBy": "sets",
+      "captainElo": {
+        "1": {
+          "seriesTotal": 4.680734352632726,
+          "extra": 2.340367176316363,
+          "bonus": 0,
+          "multiplier": 1.5
+        },
+        "5": {
+          "seriesTotal": -4.456791327855171,
+          "extra": -2.2283956639275857,
+          "bonus": 0,
+          "multiplier": 1.5
+        }
+      },
+      "balance": {
+        "2": -0.018661918731462872,
+        "8": -0.018661918731462872,
+        "16": -0.018661918731462872,
+        "3": -0.018661918731462872,
+        "7": -0.018661918731462872,
+        "10": -0.018661918731462872
       }
     }
   ],
@@ -291,7 +477,7 @@
       13
     ]
   ],
-  "updatedAt": "2026-12-18T14:56:33.425031Z",
+  "updatedAt": "2026-12-19T15:43:24.385022Z",
   "forfeits": [
     11
   ],

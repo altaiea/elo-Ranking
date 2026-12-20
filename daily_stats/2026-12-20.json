@@ -1,7 +1,7 @@
 {
   "players": {
     "1": {
-      "elo": 1227.5571670055929,
+      "elo": 1227.5391967122137,
       "lifetimeKills": 24398,
       "lifetimeDeaths": 15274,
       "mapKills": 0,
@@ -37,23 +37,23 @@
       "overloadLifetimeDamage": 755500.0,
       "overloadLifetimeTeamDamage": 2612400.0,
       "modeElo": {
-        "Hardpoint": 1228.4453099647244,
-        "SND": 1223.0417752291248,
-        "Overload": 1232.222023514382
+        "Hardpoint": 1228.4252074457795,
+        "SND": 1223.0257819272424,
+        "Overload": 1232.2049469849746
       },
       "skill": {
-        "uncertainty": 25.294761392778202,
+        "uncertainty": 25.29470115686393,
         "maps": 773,
-        "cupPoints": 3.5177262137632503,
+        "cupPoints": 3.369326904484762,
         "modeUncertainty": {
-          "Hardpoint": 28.619885733758665,
-          "SND": 28.778637057630522,
-          "Overload": 29.949676923890685
+          "Hardpoint": 28.619724627093902,
+          "SND": 28.77863432534812,
+          "Overload": 29.949818721756515
         }
       }
     },
     "2": {
-      "elo": 1215.223184741404,
+      "elo": 1217.7565733831107,
       "lifetimeKills": 21010,
       "lifetimeDeaths": 13114,
       "mapKills": 0,
@@ -89,23 +89,23 @@
       "overloadLifetimeDamage": 674800.0,
       "overloadLifetimeTeamDamage": 2286000.0,
       "modeElo": {
-        "Hardpoint": 1202.6965170987553,
-        "SND": 1244.25755257436,
-        "Overload": 1196.7070381002532
+        "Hardpoint": 1205.2404269794756,
+        "SND": 1246.7781403102385,
+        "Overload": 1199.2401719639613
       },
       "skill": {
-        "uncertainty": 25.451600321082168,
+        "uncertainty": 25.451538489484278,
         "maps": 663,
-        "cupPoints": -1.7770080909274761,
+        "cupPoints": 0.7180627686185139,
         "modeUncertainty": {
-          "Hardpoint": 29.11721360727309,
-          "SND": 29.076474245142908,
-          "Overload": 30.397247072307394
+          "Hardpoint": 29.117031389754466,
+          "SND": 29.076477502760127,
+          "Overload": 30.397416903273687
         }
       }
     },
     "3": {
-      "elo": 1220.1830099516983,
+      "elo": 1218.5352925748143,
       "lifetimeKills": 23994,
       "lifetimeDeaths": 13364,
       "mapKills": 0,
@@ -141,18 +141,18 @@
       "overloadLifetimeDamage": 780800.0,
       "overloadLifetimeTeamDamage": 2557300.0,
       "modeElo": {
-        "Hardpoint": 1227.2466120679649,
-        "SND": 1203.0286630945782,
-        "Overload": 1231.6913355002112
+        "Hardpoint": 1225.5889156469807,
+        "SND": 1201.3929629398913,
+        "Overload": 1230.0440289673159
       },
       "skill": {
-        "uncertainty": 25.186629383657415,
+        "uncertainty": 25.186566907456196,
         "maps": 755,
-        "cupPoints": 6.1672028530429115,
+        "cupPoints": 4.562527849167853,
         "modeUncertainty": {
-          "Hardpoint": 28.5449953376759,
-          "SND": 28.65224999025941,
-          "Overload": 29.914492508704672
+          "Hardpoint": 28.54483091450154,
+          "SND": 28.652245008172716,
+          "Overload": 29.91463672807661
         }
       }
     },
@@ -209,7 +209,7 @@
       }
     },
     "5": {
-      "elo": 1181.3044889448618,
+      "elo": 1181.0189050645022,
       "lifetimeKills": 21525,
       "lifetimeDeaths": 13235,
       "mapKills": 0,
@@ -245,18 +245,18 @@
       "overloadLifetimeDamage": 651600.0,
       "overloadLifetimeTeamDamage": 2313400.0,
       "modeElo": {
-        "Hardpoint": 1197.1288704301369,
-        "SND": 1147.7431165980267,
-        "Overload": 1200.443111548137
+        "Hardpoint": 1196.845047928965,
+        "SND": 1147.4555153747965,
+        "Overload": 1200.1573135414833
       },
       "skill": {
-        "uncertainty": 25.432317794963794,
+        "uncertainty": 25.432257536956914,
         "maps": 693,
-        "cupPoints": -5.989212153773357,
+        "cupPoints": -6.1376114630518455,
         "modeUncertainty": {
-          "Hardpoint": 28.943143888472704,
-          "SND": 29.111234185516132,
-          "Overload": 30.24364348422414
+          "Hardpoint": 28.942970811696235,
+          "SND": 29.111238064144406,
+          "Overload": 30.2438023629715
         }
       }
     },
@@ -313,7 +313,7 @@
       }
     },
     "7": {
-      "elo": 988.0052624152596,
+      "elo": 987.9957418052201,
       "lifetimeKills": 11629,
       "lifetimeDeaths": 10065,
       "mapKills": 0,
@@ -349,18 +349,18 @@
       "overloadLifetimeDamage": 364900.0,
       "overloadLifetimeTeamDamage": 1632600.0,
       "modeElo": {
-        "Hardpoint": 992.7077128150745,
-        "SND": 983.8766161241022,
-        "Overload": 985.718357288932
+        "Hardpoint": 992.6964013932363,
+        "SND": 983.8691296372175,
+        "Overload": 985.7090774813421
       },
       "skill": {
-        "uncertainty": 26.21225849319357,
+        "uncertainty": 26.21220405839041,
         "maps": 491,
-        "cupPoints": -0.39032688842413493,
+        "cupPoints": -0.5387261977026234,
         "modeUncertainty": {
-          "Hardpoint": 30.309893919991893,
-          "SND": 30.187752834206755,
-          "Overload": 31.39543596144569
+          "Hardpoint": 30.309686021743055,
+          "SND": 30.18777853978598,
+          "Overload": 31.395650425307913
         }
       }
     },
@@ -417,7 +417,7 @@
       }
     },
     "9": {
-      "elo": 1091.4525015128168,
+      "elo": 1091.1697340230032,
       "lifetimeKills": 18878,
       "lifetimeDeaths": 14856,
       "mapKills": 0,
@@ -453,23 +453,23 @@
       "overloadLifetimeDamage": 580100.0,
       "overloadLifetimeTeamDamage": 2368700.0,
       "modeElo": {
-        "Hardpoint": 1100.1983681108488,
-        "SND": 1090.5366264022525,
-        "Overload": 1077.9722157131362
+        "Hardpoint": 1099.9173018920173,
+        "SND": 1090.252175027448,
+        "Overload": 1077.6888803711502
       },
       "skill": {
-        "uncertainty": 25.265806356776743,
+        "uncertainty": 25.26574428968635,
         "maps": 724,
-        "cupPoints": 8.131053930207873,
+        "cupPoints": 7.9826546209293845,
         "modeUncertainty": {
-          "Hardpoint": 28.70362583241287,
-          "SND": 28.80730749102569,
-          "Overload": 30.07335827445327
+          "Hardpoint": 28.703456596819578,
+          "SND": 28.807305501351177,
+          "Overload": 30.073511017571715
         }
       }
     },
     "10": {
-      "elo": 921.165582782052,
+      "elo": 920.877292333804,
       "lifetimeKills": 12661,
       "lifetimeDeaths": 11580,
       "mapKills": 0,
@@ -505,18 +505,18 @@
       "overloadLifetimeDamage": 388100.0,
       "overloadLifetimeTeamDamage": 1870900.0,
       "modeElo": {
-        "Hardpoint": 904.5386914809991,
-        "SND": 930.5933091689058,
-        "Overload": 936.3058377977129
+        "Hardpoint": 904.252067493606,
+        "SND": 930.3028111654108,
+        "Overload": 936.0177526061557
       },
       "skill": {
-        "uncertainty": 25.845141795463533,
+        "uncertainty": 25.84508444611772,
         "maps": 566,
-        "cupPoints": 31.164515997282905,
+        "cupPoints": 31.016116688004416,
         "modeUncertainty": {
-          "Hardpoint": 29.68136486733214,
-          "SND": 29.79447009477073,
-          "Overload": 30.89309654654311
+          "Hardpoint": 29.681171748497643,
+          "SND": 29.79448785825855,
+          "Overload": 30.893288079393464
         }
       }
     },
@@ -781,7 +781,7 @@
       }
     },
     "16": {
-      "elo": 929.1218249527774,
+      "elo": 929.1202864097944,
       "lifetimeKills": 9175,
       "lifetimeDeaths": 7673,
       "mapKills": 0,
@@ -817,18 +817,18 @@
       "overloadLifetimeDamage": 305200.0,
       "overloadLifetimeTeamDamage": 1436000.0,
       "modeElo": {
-        "Hardpoint": 941.707823972657,
-        "SND": 924.5326898957783,
-        "Overload": 914.1856424505055
+        "Hardpoint": 941.7045371611006,
+        "SND": 924.5338327048829,
+        "Overload": 914.1833899968867
       },
       "skill": {
-        "uncertainty": 27.956444520301243,
+        "uncertainty": 27.956420199601006,
         "maps": 389,
-        "cupPoints": -10.740147316903128,
+        "cupPoints": -10.888546626181617,
         "modeUncertainty": {
-          "Hardpoint": 32.439375822943745,
-          "SND": 32.29852680674562,
-          "Overload": 33.26918408066471
+          "Hardpoint": 32.43915353477057,
+          "SND": 32.29859966494564,
+          "Overload": 33.2694672319547
         }
       }
     },

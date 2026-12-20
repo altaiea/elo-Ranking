@@ -473,17 +473,17 @@
       "format": "2x Bo5",
       "wager": false,
       "score": [
-        4,
-        1
+        5,
+        5
       ],
       "sets": [
         [
           3,
-          0
+          2
         ],
         [
-          1,
-          1
+          2,
+          3
         ]
       ],
       "dates": [
@@ -492,11 +492,40 @@
       "mapIds": [
         "map-bf855cc5c74c41fbcec3e5647d65ffdc2eaeb9b98d4988250dbe32d99a6e55f4",
         "map-8aab8fcbc52fd90f1f2e7e05d525726bb54aa683856362dd86af1debb252b27e",
-        "map-5ab4813a9f632911a8e3fc543fb9a9b2adb34d1498257d4442a77214d66215ee",
         "map-9b3c3b3362f527926a367fc2de921406f867296f7f130a06534f70b71693b8c3",
-        "map-51bb966cbcbc6923cfc4a65a71feaa7171c16129ef0169962372ad4cf52c0bd9"
+        "map-ed36162c5df029b141b1f93539f658a8508ef0d5815c77ae7b795a8001aac8d8",
+        "map-5ab4813a9f632911a8e3fc543fb9a9b2adb34d1498257d4442a77214d66215ee",
+        "map-51bb966cbcbc6923cfc4a65a71feaa7171c16129ef0169962372ad4cf52c0bd9",
+        "map-263f27ec1d69537d78d986cc158634b52571311a59e9a0641159a94c17c53b52",
+        "map-b6cf26c7a1c1126f39465f457acd5051f8a5fe940ce4111dd463a10f86c2307e",
+        "map-7678a5d8d102b33b160318d4639b4b5fdd3c0ebb5a5bcaed1387d35ccd3e4d22",
+        "map-79b9a7ad2787e3ae991c51ebedc787023d072ed19cf50d666d1de63c5c0dbad7"
       ],
-      "complete": false
+      "complete": true,
+      "winner": 2,
+      "decidedBy": "mode aggregates",
+      "captainElo": {
+        "2": {
+          "seriesTotal": 4.99014171909198,
+          "extra": 2.49507085954599,
+          "bonus": 0,
+          "multiplier": 1.5
+        },
+        "3": {
+          "seriesTotal": -3.2093500077501176,
+          "extra": -1.6046750038750588,
+          "bonus": 0,
+          "multiplier": 1.5
+        }
+      },
+      "balance": {
+        "5": -0.14839930927848854,
+        "9": -0.14839930927848854,
+        "10": -0.14839930927848854,
+        "1": -0.14839930927848854,
+        "7": -0.14839930927848854,
+        "16": -0.14839930927848854
+      }
     }
   ],
   "tiers": [
@@ -522,7 +551,7 @@
       13
     ]
   ],
-  "updatedAt": "2026-12-20T03:41:13.583088Z",
+  "updatedAt": "2026-12-20T04:34:50.904306Z",
   "forfeits": [
     11
   ],

@@ -83,9 +83,9 @@ export function backgroundFor(id) {
 
 /* ---------------------------
    MEDIA WARMING
-   A player's art and intro are fetched ahead of the click: when the pointer
-   hovers or a finger touches their card, and slowly in the background on fast
-   connections, so videos start without buffering.
+   A player's art and intro are fetched ahead of the click, for the card in
+   the middle of the hand (js/locker.js). Until 22 Dec 2026 all 17 were fetched
+   in the background on every visit, about 3 MB.
 ---------------------------- */
 const warmed = new Set();
 
@@ -104,12 +104,6 @@ export function warmPlayerMedia(id) {
         video.src = intro;
         video.load();
     }
-}
-
-export function warmAllInBackground() {
-    const c = navigator.connection || {};
-    if (c.saveData || (c.effectiveType && c.effectiveType !== "4g")) return;
-    CARD_PLAYER_IDS.forEach((id, i) => setTimeout(() => warmPlayerMedia(id), 2500 * (i + 1)));
 }
 
 function waitForImage(src) {
@@ -417,4 +411,5 @@ export function setupPlayerModal(playersGetter) {
     getPlayers = playersGetter;
     const modal = document.getElementById("playerModal");
     modal.addEventListener("click", e => { if (e.target === modal) closePlayerModal(); });
+    document.getElementById("cardClose").addEventListener("click", closePlayerModal);
 }

@@ -5,9 +5,9 @@
    published map with Model TR (TrueSkill + 25% kill share, score margin from
    20 Sep 2026), so every calculation here is a Model TR one.
 ====================================================== */
-import { getPlayerName } from "./config.js";
+import { getPlayerName, modeLabel } from "./config.js";
 import { loadHistoryDay, loadHistoryIndex } from "./data.js";
-import { formatElo, formatHistoryDate, formatSignedElo } from "./ui.js";
+import { formatElo, formatHistoryDate, formatSignedElo, loadFailed } from "./ui.js";
 
 function formatTraceValue(value) {
     if (value === null || value === undefined) return "—";
@@ -39,8 +39,17 @@ const shortDay = (t, withMonth) =>
     `${new Date(t).getUTCDate()}${withMonth ? " " + new Date(t).toLocaleDateString(undefined, { month: "short", timeZone: "UTC" }) : ""}`;
 
 let openWeeks = null;   // which weeks are expanded; the newest starts open
+let opened = false;     // the list is built the first time the page is opened
+let listScroll = 0;     // where the list was when a day was opened, for the way back
+let dayAsked = 0;       // only the last day clicked opens
 
-export async function renderHistoryList() {
+export function openHistory() {
+    if (opened) return;
+    opened = true;
+    renderHistoryList();
+}
+
+async function renderHistoryList() {
     const listEl = document.getElementById("historyList");
     const viewerEl = document.getElementById("historyViewer");
 
@@ -54,7 +63,7 @@ export async function renderHistoryList() {
         entries = (await loadHistoryIndex()).slice().reverse();   // newest first
     } catch (error) {
         console.error("Could not load map history:", error);
-        listEl.replaceChildren(createHistoryMessage("No match history found"));
+        listEl.replaceChildren(loadFailed("The match history could not be loaded.", renderHistoryList));
         return;
     }
     listEl.innerHTML = "";
@@ -111,12 +120,15 @@ export async function renderHistoryList() {
 
             row.append(date, count);
             row.addEventListener("click", async () => {
+                const ask = ++dayAsked, label = count.textContent;
                 count.textContent = "Loading…";
                 try {
-                    renderHistoryDay(await loadHistoryDay(entry), entry);
+                    const day = await loadHistoryDay(entry);
+                    count.textContent = label;
+                    if (ask === dayAsked) renderHistoryDay(day, entry);
                 } catch (error) {
                     console.error("Error loading history day:", error);
-                    count.textContent = "Could not load";
+                    count.textContent = "Could not load. Try again";
                 }
             });
             dayBox.appendChild(row);
@@ -128,6 +140,7 @@ function renderHistoryDay(day, entry) {
     const listEl = document.getElementById("historyList");
     const viewerEl = document.getElementById("historyViewer");
 
+    listScroll = scrollY;
     listEl.style.display = "none";
     viewerEl.style.display = "block";
     viewerEl.innerHTML = "";
@@ -136,13 +149,14 @@ function renderHistoryDay(day, entry) {
     backBtn.className = "history-back-btn";
     backBtn.type = "button";
     backBtn.textContent = "← Back to History";
-    backBtn.addEventListener("click", renderHistoryList);
+    backBtn.addEventListener("click", () => renderHistoryList().then(() => scrollTo(0, listScroll)));
     viewerEl.appendChild(backBtn);
 
     const title = document.createElement("h2");
     title.className = "history-day-title";
     title.textContent = formatHistoryDate(day?.date || entry?.date);
     viewerEl.appendChild(title);
+    scrollTo(0, 0);
 
     const maps = Array.isArray(day?.maps) ? day.maps : [];
     if (!maps.length) {
@@ -163,11 +177,13 @@ function buildMapHistoryCard(map, index) {
     const info = document.createElement("div");
     const mode = document.createElement("div");
     mode.className = "history-map-mode";
-    mode.textContent = `${map?.gameMode || map?.game?.gameMode || "Map"} · Map ${index + 1}`;
+    // The map's name is known when the video parser read it off the screen.
+    mode.textContent = [modeLabel(map?.gameMode || map?.game?.gameMode || "Map"), map?.extras?.map].filter(Boolean).join(" · ");
+    mode.title = map?.source || map?.game?.source || "";        // the video or photo it came from
 
     const source = document.createElement("div");
     source.className = "history-map-source";
-    source.textContent = map?.source || map?.game?.source || "";
+    source.textContent = `Map ${index + 1}`;
     info.append(mode, source);
 
     const scoreBox = document.createElement("div");
@@ -210,7 +226,7 @@ function buildHistoryTeam(label, players, eloByPlayer, won) {
                 <th>Elo Before</th>
                 <th>Change</th>
                 <th>Elo After</th>
-                <th>Calculation</th>
+                <th>Details</th>
             </tr>
         </thead>
         <tbody></tbody>
@@ -253,7 +269,8 @@ function buildHistoryTeam(label, players, eloByPlayer, won) {
             const button = document.createElement("button");
             button.type = "button";
             button.className = "history-calc-btn";
-            button.textContent = "View calculation";
+            button.textContent = "View";
+            button.setAttribute("aria-label", `${getPlayerName(playerId)}: view the calculation`);
             actionCell.appendChild(button);
 
             const detailsRow = document.createElement("tr");
@@ -261,13 +278,14 @@ function buildHistoryTeam(label, players, eloByPlayer, won) {
             detailsRow.style.display = "none";
             const detailsCell = document.createElement("td");
             detailsCell.colSpan = 8;
-            detailsCell.appendChild(buildCalculationTrace(trace));
             detailsRow.appendChild(detailsCell);
 
             button.addEventListener("click", () => {
                 const opening = detailsRow.style.display === "none";
+                // built when first asked for: a 20-map day has 160 of these
+                if (!detailsCell.firstChild) detailsCell.appendChild(buildCalculationTrace(trace));
                 detailsRow.style.display = opening ? "table-row" : "none";
-                button.textContent = opening ? "Hide calculation" : "View calculation";
+                button.textContent = opening ? "Hide" : "View";
             });
 
             row.appendChild(actionCell);

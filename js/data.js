@@ -279,7 +279,8 @@ export async function loadPlayersQuick() {
         console.warn("Daily opening Elo unavailable; hiding daily comparison arrows:", error);
         return null;
     });
-    const current = await fetchJson("current_stats.json");
+    // index.html already asked for the stats while the scripts were downloading (the game does not).
+    const current = await (globalThis.siteStats || Promise.reject()).catch(() => fetchJson("current_stats.json"));
     const raw = current.players || {};
     return {
         players: buildPlayers(raw, null),

@@ -8,9 +8,22 @@
     <title>Elo Leaderboard</title>
     <meta name="robots" content="noindex, nofollow">
 
-    <link rel="preload" href="wings.webp" as="image">
+    <!-- the stats are asked for straight away, while the scripts are still downloading (js/data.js picks this up) -->
+    <script>
+        window.siteStats = fetch("current_stats.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)));
+        window.siteStats.catch(() => {});
+        // The loading screen must never hang: if a file fails, or nothing has happened after 20 seconds, offer a reload.
+        function bootFailed() {
+            const box = document.getElementById("bootLoader");
+            if (!box || box.classList.contains("done") || box.querySelector("button")) return;
+            box.innerHTML = '<div class="bl-title">COULD NOT LOAD</div><button type="button" onclick="location.reload()">Try again</button>';
+        }
+        setTimeout(bootFailed, 20000);
+    </script>
+    <link rel="preload" href="fonts/BlackOpsOne-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <!-- every script file, so the browser downloads them all at once instead of one import at a time.
-         Add a line here when you add a new file to js/. -->
+         Add a line here when you add a new file to js/. (The Knockout files are not listed: js/main.js fetches
+         them once the first page is up.) -->
     <link rel="modulepreload" href="js/main.js">
     <link rel="modulepreload" href="js/config.js">
     <link rel="modulepreload" href="js/data.js">
@@ -22,22 +35,14 @@
     <link rel="modulepreload" href="js/playerCard.js">
     <link rel="modulepreload" href="js/streaks.js">
     <link rel="modulepreload" href="js/modeModal.js">
-    <link rel="modulepreload" href="js/knockoutMvp.js">
-    <link rel="modulepreload" href="js/knockoutData.js">
     <link rel="modulepreload" href="js/history.js">
     <link rel="modulepreload" href="js/duoNetwork.js">
     <link rel="modulepreload" href="js/monthly.js">
     <link rel="modulepreload" href="js/matchSetup.js">
     <link rel="modulepreload" href="js/maps.js">
     <link rel="modulepreload" href="js/layout.js">
-    <link rel="modulepreload" href="js/knockout.js">
-    <link rel="modulepreload" href="js/knockoutRules.js">
-    <link rel="modulepreload" href="js/knockoutCardsView.js">
-    <link rel="modulepreload" href="js/knockoutCards.js">
-    <link rel="modulepreload" href="js/knockoutPanels.js">
-    <link rel="modulepreload" href="js/knockoutRulesView.js">
-    <link rel="modulepreload" href="js/knockoutHistoryView.js">
     <link rel="modulepreload" href="js/cardHand.js">
+    <link rel="modulepreload" href="js/cardNumbers.js">
     <link rel="modulepreload" href="js/locker.js">
     <link rel="modulepreload" href="js/headToHeadPicker.js">
     <link rel="modulepreload" href="js/cardTape.js">
@@ -56,6 +61,7 @@
 #bootLoader .bl-title{font:800 22px/1 sans-serif;letter-spacing:.2em}
 #bootLoader .bl-bar{width:320px;max-width:70vw;height:6px;border-radius:3px;background:#221d15;overflow:hidden}
 #bootLoader .bl-fill{height:100%;width:0;background:#f2c14e;box-shadow:0 0 12px #f2c14e;transition:width .25s}
+#bootLoader button{font:800 14px/1 sans-serif;padding:14px 24px;border:0;border-radius:8px;background:#f2c14e;color:#120e07;cursor:pointer}
 #bootLoader .bl-pct{font:700 13px/1 sans-serif;letter-spacing:.12em;color:#8a929e}
 </style>
 </head>
@@ -269,6 +275,7 @@
      MAIN PLAYER MODAL
 ============================ -->
 <div id="playerModal" class="modal">
+    <button type="button" class="card-close" id="cardClose" aria-label="Close">×</button>
 
 
     <div class="modal-content">
@@ -345,7 +352,7 @@
 
 
 
-<script type="module" src="script.js"></script>
+<script type="module" src="script.js" onerror="bootFailed()"></script>
 </body>
 </html>
 

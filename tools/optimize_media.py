@@ -4,6 +4,7 @@ The originals in cards/ (N_back.png, N_back.webp, N_intro.mp4) are kept as the
 master copies. This script writes smaller copies into cards/web/:
 
     N_thumb.webp   300 px wide, for the Cards carousel and team line-ups
+    N_mini.webp    132 px wide, for the leaderboard rows and the Head-to-Head picker
     N_card.webp    at most 840 x 1200, for the big card in the player popup
     N_intro.mp4    same picture, re-encoded with no audio track (the site always
                    plays it muted) and "faststart" so it can play while it downloads
@@ -46,6 +47,7 @@ def card_art(player_id: int) -> None:
     with Image.open(source) as image:
         image.load()
         save_webp(resized(image, 300, 430), OUT / f"{player_id}_thumb.webp", 80)
+        save_webp(resized(image, 132, 200), OUT / f"{player_id}_mini.webp", 80)
         save_webp(resized(image, 840, 1200), OUT / f"{player_id}_card.webp", 84)
 
 

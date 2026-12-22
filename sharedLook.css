@@ -46,11 +46,11 @@ select#monthlyMonthSelect { background: #0b0906; color: var(--text); border: 1px
 .monthly-player-row:hover td { background: rgba(var(--gold-rgb), .045); }
 .monthly-player-row[aria-expanded="true"] td { background: rgba(var(--gold-rgb), .12); }
 .monthly-table .monthly-rank { color: #fff !important; font-weight: 900; border-left: 3px solid transparent; }
-.monthly-table tbody tr:nth-child(1) .monthly-rank { border-left-color: var(--gold); }
-.monthly-table tbody tr:nth-child(3) .monthly-rank { border-left-color: #d9dee3; }
-.monthly-table tbody tr:nth-child(5) .monthly-rank { border-left-color: #d08a4a; }
+.monthly-table tr[data-place="1"] .monthly-rank { border-left-color: var(--gold); }
+.monthly-table tr[data-place="2"] .monthly-rank { border-left-color: #d9dee3; }
+.monthly-table tr[data-place="3"] .monthly-rank { border-left-color: #d08a4a; }
 .monthly-table .monthly-player-name { color: var(--gold); }
-.monthly-table .monthly-first-count { color: #3ddc68 !important; }
+.monthly-table .monthly-first-count { color: #fff !important; font-size: 16px; }
 .monthly-provisional { color: var(--muted); }
 .monthly-breakdown-row td { background: rgba(0, 0, 0, .35); text-align: left; padding: 10px 24px 16px; }
 .monthly-position-breakdown { margin: 0 auto; }
@@ -69,7 +69,7 @@ select#monthlyMonthSelect { background: #0b0906; color: var(--text); border: 1px
 }
 .history-week-head:hover, .history-entry:hover { background: rgba(var(--gold-rgb), .045); color: #fff; }
 .history-week.open > .history-week-head { background: rgba(var(--gold-rgb), .12); }
-.history-week-chev { color: var(--muted); font-size: 12px; }
+.history-week-chev { color: var(--gold); font-size: 20px; line-height: 1; }
 .history-week-title { color: var(--gold); font-size: 15px; font-weight: 700; }
 .history-entry-date { flex: 1; font-size: 15px; font-weight: 700; }
 .history-week-meta, .history-entry-count { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: 1; }
@@ -359,3 +359,31 @@ html { -webkit-tap-highlight-color: transparent; }
 .is-phone .mp-close { width: 44px; height: 44px; }
 .is-phone .ms-link { padding: 12px 4px; }
 .phone-bar .fx-close::after { content: ""; position: absolute; inset: -16px; }   /* the line-up's close card: a bigger tap area */
+/* ---------- 22 Dec 2026 tidy-up ---------- */
+/* "could not be loaded" with a Try again button (js/ui.js loadFailed) */
+.load-failed { padding: 44px 16px; text-align: center; color: var(--muted); }
+.load-failed p { margin: 0 0 16px; font-size: 15px; }
+/* the card pop-up's close button */
+.card-close { position: fixed; top: 18px; right: 22px; z-index: 5; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 8px;
+    background: rgba(10, 9, 6, .85); color: var(--text); font: 700 20px/1 "Segoe UI", sans-serif; cursor: pointer; }
+.card-close:hover { color: var(--gold); border-color: var(--gold); }
+.is-phone .card-close { zoom: var(--ui-zoom); top: 12px; right: 12px; }
+/* all 17 cards of the Head-to-Head picker in one row */
+html:not(.is-phone) .fight-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 62px); justify-content: space-between; overflow: visible; }
+html:not(.is-phone) .fight-strip button { width: auto; }
+/* phones: these were drawn at desktop size, so they came out tiny */
+.is-phone .lb-mode-elo { zoom: var(--ui-zoom); }
+.is-phone .comparison-empty, .is-phone .comparison-score { zoom: var(--ui-zoom); }
+.is-phone .comparison-card-name { font-size: calc(14px * var(--ui-zoom)); }
+.is-phone .comparison-vs-card { font-size: calc(18px * var(--ui-zoom)); }
+.is-phone .readout > div:first-child, .is-phone .readout-stats { flex: 0 0 100%; }
+.is-phone .readout-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.phone-bar .lineup-name { font-size: 18px; }
+.phone-bar .lineup-cap { font-size: 16px; }
+
+/* ---------- rating numbers on the small cards (js/cardNumbers.js) ---------- */
+.cn { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.cn text { font-family: "Black Ops One", sans-serif; font-weight: 400; text-anchor: middle; }
+.fight-strip button { position: relative; }
+.fight-mini { position: relative; flex: none; display: block; width: 44px; height: 66px; }
+.ms-chip:not(.on) .cn { opacity: .75; }

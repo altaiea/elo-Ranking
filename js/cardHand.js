@@ -5,6 +5,7 @@
 // the finger, a flick carries on, and a spring settles on the nearest card.
 // Up/down swipes are left to the page, so a phone can still scroll.
 
+import { cardNumbers } from "./cardNumbers.js";
 import { CARD_PLAYER_IDS, cardAssets } from "./config.js";
 import { totalLosses, totalWins } from "./data.js";
 
@@ -33,7 +34,9 @@ export function createCardHand(root, { onSelect = () => {}, onOpen = () => {}, o
         card.className = "hand-card";
         card.dataset.i = i;
         card.dataset.id = id;
-        card.innerHTML = `<img src="${cardAssets.thumb(id)}" alt="" draggable="false" decoding="async">`;
+        // lazy: nothing downloads until the hand is on screen; the small picture stands in meanwhile
+        card.style.background = `url("${cardAssets.mini(id)}") center / cover`;
+        card.innerHTML = `<img src="${cardAssets.thumb(id)}" alt="" draggable="false" decoding="async" loading="lazy">`;
         track.append(card);
         return card;
     });
@@ -143,6 +146,11 @@ export function createCardHand(root, { onSelect = () => {}, onOpen = () => {}, o
     draw();
 
     return {
+        // writes each player's ratings on their card, once the stats are in
+        setPlayers: list => cards.forEach((card, i) => {
+            card.querySelector(".cn")?.remove();
+            card.insertAdjacentHTML("beforeend", cardNumbers(list.find(p => p.id === ids[i])));
+        }),
         draw,                                   // call when the hand becomes visible
         selected: () => ids[selected],
         goTo(id, { open = false } = {}) {
@@ -163,7 +171,7 @@ export function showPlayerReadout(el, p) {
         <div><div class="readout-rank">Rank ${p.currentRank}</div><div class="readout-name">${p.name}</div></div>
         <div class="readout-stats">
             ${stat(Math.round(p.elo), "Elo")}
-            ${stat(`${totalWins(p)}-${totalLosses(p)}`, "W/L")}
+            ${stat(`${totalWins(p)}-${totalLosses(p)}`, "Record")}
             ${stat(kdOf(p).toFixed(2), "K/D")}
             ${stat(kdOf(p, "hp").toFixed(2), "HP K/D")}
             ${stat(kdOf(p, "snd").toFixed(2), "S&amp;D K/D")}

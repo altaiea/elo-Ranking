@@ -6,6 +6,7 @@
    On phones the site keeps its 1100px desktop canvas, so this page sizes
    itself to the phone's real width and zooms up to fill it.
 ====================================================== */
+import { cardNumbers } from "./cardNumbers.js";
 import { cardAssets, INACTIVE_PLAYER_IDS } from "./config.js";
 import { playerHasActivity } from "./data.js";
 import { bestSplit } from "./ratings.js";
@@ -31,10 +32,11 @@ const countOf = team => [...picked.values()].filter(t => t === team).length;
 ---------------------------- */
 export function fitPhone() {
     const page = $("teamsPage"), box = $("matchSetup");
-    if (!page || !box) return;
+    if (!page || !box || page.style.display === "none") return;             // hidden: sized when it opens (js/main.js)
+    const phone = document.documentElement.classList.contains("is-phone");   // only when the phone layout is on (js/layout.js)
+    if (!phone && !box.classList.contains("ms-phone")) return;               // a computer: nothing to fit
     const cs = getComputedStyle(page);
     const sw = screen.width, avail = (page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) || document.body.clientWidth;
-    const phone = document.documentElement.classList.contains("is-phone");   // only when the phone layout is on (js/layout.js)
     box.classList.toggle("ms-phone", phone);
     box.style.width = phone ? sw + "px" : "";
     box.style.zoom = phone ? String(avail / sw) : "";
@@ -56,6 +58,7 @@ function renderPlayers() {
         const tag = t ? `<i class="ms-tag">${t === "X" ? "✓" : t}</i>` : "";
         return `<button type="button" class="ms-chip${cls}" data-id="${p.id}" aria-pressed="${!!t}">
             <img src="${cardAssets.thumb(p.id)}" alt="" loading="lazy" decoding="async">
+            ${cardNumbers(p)}
             ${tag}
             <span class="ms-name">${p.name}</span>
             <span class="ms-elo">${Math.round(p.elo)}</span>
@@ -93,6 +96,7 @@ function togglePlayer(id) {
         picked.set(id, addTo);
         if (countOf(addTo) === TEAM_SIZE && countOf(addTo === "A" ? "B" : "A") < TEAM_SIZE) addTo = addTo === "A" ? "B" : "A";
     }
+    if (picked.size >= TEAM_SIZE) preloadLineupGame();      // a match is on its way: fetch the cutscene (2 to 4 MB) now
     renderPlayers();
 }
 
@@ -129,11 +133,13 @@ function build() {
 /* ---------------------------
    MAPS: your map cards and reveal, one output, Bo5 / Bo7 / Bo9 switch
 ---------------------------- */
+let rolling = 0;
 function rollMaps() {
+    clearTimeout(rolling);          // pressed twice: only the last roll counts
     const loader = $("mapLoading"), out = $("mapSeriesOut");
     loader.style.display = "block";
     out.innerHTML = "";
-    setTimeout(() => { loader.style.display = "none"; renderMapSet(seriesCount, out); }, 600);
+    rolling = setTimeout(() => { loader.style.display = "none"; renderMapSet(seriesCount, out); }, 600);
 }
 
 /* ---------------------------
@@ -161,7 +167,7 @@ export function setupMatchSetup() {
     $("msRoll").addEventListener("click", rollMaps);
     fitPhone();
     addEventListener("resize", fitPhone);
-    document.querySelector('[data-tab="teamsPage"]').addEventListener("click", () => { requestAnimationFrame(fitPhone); preloadLineupGame(); });
+    document.querySelector('[data-tab="teamsPage"]').addEventListener("click", () => requestAnimationFrame(fitPhone));
 }
 
 export function showMatchSetup(list) {

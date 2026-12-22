@@ -644,7 +644,7 @@ input:checked + .small-slider:before { transform: translateX(18px); }
     pointer-events: none;
 }
 .map-card.has-picture > * { position: relative; }
-.map-card.has-picture span { margin-bottom: 0; font-size: 0.66rem; letter-spacing: 0.3px; white-space: nowrap; color: #bff8ff; }
+.map-card.has-picture span { margin-bottom: 0; font-size: 0.66rem; letter-spacing: 0.3px; white-space: nowrap; color: #f2c14e; }
 .map-card-name { font-size: 1.15rem; font-weight: 800; letter-spacing: 1px; color: #fff; }
 
 
@@ -1544,7 +1544,7 @@ html { -webkit-text-size-adjust: 100%; }
 .popup-card:has(.lineup-wrap) .popup-close { top: 6px; right: 10px; }
 
 /* ---- Cinematic table scene ---- */
-.lineup-wings { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; box-shadow: 0 3px 12px rgba(0,0,0,.75); }
+.lineup-card .lineup-wings { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; box-shadow: 0 3px 12px rgba(0,0,0,.75); }
 .popup-card.lineup-cine { overflow: hidden !important; }
 /* the line-up scales down evenly to fit a short window: js/lineup.js fitLineup sets --fit */
 .popup-card:has(.lineup-wrap) { max-height: none; transform: translate(-50%, -50%) scale(var(--fit, 1)); }

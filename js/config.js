@@ -63,6 +63,7 @@ export const DATE_BOX_RIGHT_SIDE = new Set([]);
 // Web-sized copies made by tools/optimize_media.py. The originals stay in cards/.
 export const cardAssets = {
     thumb: id => `cards/web/${id}_thumb.webp`,
+    mini: id => `cards/web/${id}_mini.webp`,       // for small pictures: leaderboard rows, the Head-to-Head picker
     art: id => `cards/web/${id}_card.webp`,
     intro: id => INTROS_ENABLED && INTRO_PLAYER_IDS.has(Number(id)) ? `cards/web/${id}_intro.mp4` : null,
     streakFire: tier => `cards/streak/fire_${tier}.webp`,
@@ -104,5 +105,8 @@ export const MODES = [
     { name: "Search & Destroy", prefix: "snd", marginScale: 6, unitLabel: "AVG ROUNDS / MAP" },
     { name: "Overload", prefix: "overload", marginScale: 8, unitLabel: "AVG GOALS / MAP" }
 ];
+
+// How each mode is written on the site. The stats files call Search & Destroy "SND".
+export const modeLabel = name => name === "SND" ? "S&D" : name;
 
 export const modeByPrefix = prefix => MODES.find(m => m.prefix === prefix);

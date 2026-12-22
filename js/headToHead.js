@@ -77,6 +77,7 @@ function loadPairRecords() {
         render();
     }).catch(error => {
         console.warn("Head-to-head map record unavailable:", error);
+        pairLoading = null;          // try again the next time the page is opened
     });
     return pairLoading;
 }
@@ -120,6 +121,7 @@ function loadExtraAverages() {
         render();
     }).catch(error => {
         console.warn("Head-to-head extra stats unavailable:", error);
+        extraLoading = null;
     });
     return extraLoading;
 }
@@ -308,10 +310,14 @@ export function setupComparisons() {
         document.getElementById(id).addEventListener("change", render));
 }
 
-export function showComparisons(list) {
-    players = list;
+// The history behind the per-map averages and the map wins is read when the page is first opened.
+export function openComparisons() {
     loadExtraAverages();
     loadPairRecords();
+}
+
+export function showComparisons(list) {
+    players = list;
     const sorted = list.slice().sort((x, y) => x.name.localeCompare(y.name));
     ["comparePlayerA", "comparePlayerB"].forEach(id => {
         const select = document.getElementById(id);

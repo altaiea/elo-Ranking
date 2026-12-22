@@ -27,6 +27,7 @@ export function generateMapSet(count) {
     });
 }
 
+const MODE_TITLES = { hardpoint: "Hardpoint", snd: "S&amp;D", overload: "Overload" };
 const pictureUrl = name => `url('maps/${name.toLowerCase()}.webp')`;
 
 export function renderMapSet(count, output) {
@@ -36,7 +37,7 @@ export function renderMapSet(count, output) {
         const style = hasPicture ? ` style="background-image: ${pictureUrl(entry.map)}"` : "";
         return `
             <div class="map-card${hasPicture ? " has-picture" : ""}"${style}>
-                <span>MAP ${i + 1} — ${entry.mode.toUpperCase()}</span>
+                <span>MAP ${i + 1} — ${MODE_TITLES[entry.mode] || entry.mode}</span>
                 <strong class="map-card-name">${entry.map}</strong>
             </div>`;
     }).join("");

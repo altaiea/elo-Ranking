@@ -22,10 +22,10 @@ The CODStats app depends on them:
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The markup for every tab. Lists every `js/` file as a `modulepreload` so they all download at once: add a line there when you add a file |
+| `index.html` | The markup for every tab. Asks for `current_stats.json` straight away, and lists the `js/` files as `modulepreload` so they download together: add a line there when you add a file (not for the Knockout, which `js/main.js` fetches after the first page is up) |
 | `script.js` | Three lines that load `js/main.js` |
-| `js/main.js` | Start-up: loading screen, wires every tab, then quietly loads card pictures |
-| `js/tabs.js` | The four menu groups (Ranks, Match Day, Players, Knockout) and the switch under the title. Remembers the open page in the address bar (`…/#cards`) |
+| `js/main.js` | Start-up: loading screen, wires every tab, then fetches the Knockout files |
+| `js/tabs.js` | The four menu groups (Ranks, Match Day, Players, Knockout) and the switch under the title. Remembers the open page in the address bar (`…/#cards`), so Back goes to the page before |
 | `js/layout.js` | The side menu (a bar along the bottom on phones) and the phone layout: every page's content zoomed back up to a readable size |
 | `js/config.js` | Player names, inactive players, card and map files, game modes. **Edit this when someone joins** |
 | `js/data.js` | Reads `current_stats.json`, `history/` and `data/rebuilt-days.json`. No page code |
@@ -38,12 +38,13 @@ The CODStats app depends on them:
 | --- | --- |
 | `js/leaderboard.js` | Podium and tiles, daily arrows, the mode ratings and ± shown when you click an Elo |
 | `js/locker.js` | The hand of cards at the top of Ranks (the Locker room) and on the Cards page |
+| `js/cardNumbers.js` | The rating numbers on every small card (leaderboard, Cards hand, pickers, line-ups) |
 | `js/cardHand.js` | How a hand of cards moves: drag, flick, settle on a card |
 | `js/monthly.js` | Monthly rankings from May 2026. Also used for Captain's Cup seeding |
 | `js/monthWinner.js` | Last month's number one, who wears the wings |
 | `js/history.js` | History: days by week, every map, each player's Model TR calculation |
 | `js/duoNetwork.js` | The duo network pop-up (the icon beside the Ranks title): data, sliders, side panel |
-| `js/duoNetwork3d.js` | The 3D globe of the duo network, loaded in the background |
+| `js/duoNetwork3d.js` | The 3D globe of the duo network, built when DUOS is pointed at or tapped |
 | `vendor/three-duo.min.js` | three.js cut down to the parts the globe uses. Not hand-written: don't edit |
 
 ## Players
@@ -63,7 +64,7 @@ The CODStats app depends on them:
 | --- | --- |
 | `js/matchSetup.js` | The Match Day page: tap players, auto or manual teams, Bo5 / Bo7 / Bo9 |
 | `js/lineup.js` | The line-up pop-up: card deal, chemistry lines, each team's numbers; scales to fit the window |
-| `js/lineupGame.js` | The cutscene before the line-up: the filmed intro, then 3D cards dealt onto the filmed table and the camera's climb into the line-up. Loaded in the background when Match Day opens |
+| `js/lineupGame.js` | The cutscene before the line-up: the filmed intro, then 3D cards dealt onto the filmed table and the camera's climb into the line-up. Loaded in the background once four players are picked |
 | `lineup_intro.mp4`, `lineup_intro_av1.mp4` | The cutscene's filmed intro (H.264 for every device; the smaller AV1 copy where the device decodes it in hardware) |
 | `lineup_plate.webp`, `lineup_plate_clean.webp` | The intro's last frame in HD, and the same with the deck painted out, laid over the 3D table |
 | `vendor/three-lineup.min.js` | three.js r187 cut down to the parts the cutscene uses. Not hand-written: don't edit |
@@ -120,8 +121,8 @@ Never edit these by hand: the next Export rewrites them.
 
 ## Pictures, videos and tools
 
-- `cards/web/`: the card pictures and intro videos the site loads (`N_thumb.webp`,
-  `N_card.webp`, `N_intro.mp4`).
+- `cards/web/`: the card pictures and intro videos the site loads (`N_mini.webp`,
+  `N_thumb.webp`, `N_card.webp`, `N_intro.mp4`). `python tools/optimize_media.py` makes them.
 - `cards/`: the full-size originals (`N_back.png`, `N_back.webp`, `N_intro.mp4`) and the
   streak fire. Visitors never download the originals.
 - `maps/`, `headers/`, `fonts/`, `knockout/hooded-warrior.webp`: map pictures, page header

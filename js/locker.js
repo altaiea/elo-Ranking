@@ -6,19 +6,26 @@
 // hand and the row lights up; click a row and the hand turns to that player.
 
 import { createCardHand, showPlayerReadout } from "./cardHand.js";
-import { openPlayerModal } from "./playerCard.js";
+import { openPlayerModal, warmPlayerMedia } from "./playerCard.js";
 import { lastMonthWinner } from "./monthWinner.js";
 
 let players = [];
 let cardsHand = null;
 const byId = id => players.find(p => p.id === Number(id));
 
+// The big picture of the card in the middle is fetched once the hand has rested on it, so it opens at once.
+let warmTimer = 0;
+function warmSoon(id) {
+    clearTimeout(warmTimer);
+    warmTimer = setTimeout(() => { if (document.getElementById("cardsPage").offsetParent) warmPlayerMedia(id); }, 350);
+}
+
 // onCompare(id) runs when a Compare button is pressed.
 export function setupLocker({ onCompare, showCards }) {
     cardsHand = createCardHand(document.getElementById("cardsHand"), {
         openOnArrive: true,                     // on the Cards page a tap on any card opens it
         onOpen: openPlayerModal,
-        onSelect: id => showPlayerReadout(document.getElementById("cardsReadout"), byId(id))
+        onSelect: id => { showPlayerReadout(document.getElementById("cardsReadout"), byId(id)); warmSoon(id); }
     });
 
     const openFromRanks = id => {
@@ -53,6 +60,7 @@ function giveWingsToLastMonthsWinner() {
 
 export function showLocker(list) {
     players = list;
+    cardsHand.setPlayers(players);
     giveWingsToLastMonthsWinner();
     showPlayerReadout(document.getElementById("cardsReadout"), byId(cardsHand.selected()));
 }
@@ -60,4 +68,5 @@ export function showLocker(list) {
 // A hidden hand has no width to lay itself out in, so redraw when its page opens.
 export function redrawHands() {
     cardsHand.draw();
+    warmSoon(cardsHand.selected());
 }

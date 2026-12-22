@@ -6,14 +6,15 @@
    This file owns the data, the pop-up, the sliders and the side panel.
    The 3D drawing itself is js/duoNetwork3d.js.
 
-   How it opens instantly: a moment after the site loads, warmUp() quietly
-   reads the history, downloads the 3D code and builds the whole pop-up while
-   it is still hidden. Clicking DUOS then only has to show it.
+   Opening it: on a computer the 3D code is downloaded a moment after the site
+   loads, and pointing at DUOS builds the pop-up while it is still hidden
+   (warmUp). On a phone everything waits for the tap. Until 22 Dec 2026 it was
+   built on every visit, which froze the page for a moment just after it loaded.
 ====================================================== */
 import { getPlayerName } from "./config.js";
 import { loadAllHistory } from "./data.js";
 
-const MODE_SHORT = { Hardpoint: "HP", SND: "SND", Overload: "OVL" };
+const MODE_SHORT = { Hardpoint: "HP", SND: "S&amp;D", Overload: "OVL" };
 
 /* ---------- colours ---------- */
 // With nobody picked, the network is two polished metals: duos that win at least
@@ -325,10 +326,11 @@ function mount() {
     box.querySelector(".duo-wait-close").addEventListener("click", close);
     icon.addEventListener("click", open);
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !box.hidden) close(); });
-    // get everything ready in the background once the page itself has settled
+    // only the download, and only on a computer: building the globe is heavy, so it waits until it is wanted
     const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1200));
-    const start = () => idle(() => warmUp(), { timeout: 3000 });
-    if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
+    const start = () => idle(() => { import("./duoNetwork3d.js").catch(() => {}); }, { timeout: 3000 });
+    if (matchMedia("(hover: hover)").matches) { if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true }); }
     icon.addEventListener("pointerenter", warmUp, { once: true });
 }
 export const setupDuoNetwork = mount;
+export const closeDuoNetwork = () => { if (box && !box.hidden) close(); };

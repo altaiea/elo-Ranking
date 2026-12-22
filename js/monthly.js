@@ -11,7 +11,7 @@
 ====================================================== */
 import { getPlayerName } from "./config.js";
 import { loadAllHistory, loadHistoryIndex, loadRebuiltDays } from "./data.js";
-import { formatElo, monthKeyOf, monthLabel, ordinal } from "./ui.js";
+import { formatElo, loadFailed, monthKeyOf, monthLabel, ordinal } from "./ui.js";
 
 export const MIN_MAPS_FOR_RANKING = 10;
 
@@ -233,7 +233,10 @@ function positionBreakdown(record, maxPosition) {
     return lines.join("") || "No counted positions.";
 }
 
+const setIntro = text => { const p = document.getElementById("monthlyIntro"); if (p) p.textContent = text; };
+
 async function renderMonth(monthKey) {
+    setIntro(`Ranked by average leaderboard spot across your maps. ${MIN_MAPS_FOR_RANKING} maps to qualify.`);
     const content = document.getElementById("monthlyRankingsBody");
     if (!content) return;
     content.classList.remove("monthly-empty");
@@ -250,12 +253,12 @@ async function renderMonth(monthKey) {
         const average = monthly.rule === "average";
         const more = r => MIN_MAPS_FOR_RANKING - r.mapsPlayed;
         content.innerHTML = `
-            <div class="monthly-summary"><span class="monthly-report-status">${status}</span> · ${average ? "Ranked by average spot" : "Ranked by maps in 1st, then 2nd, then 3rd"} · ${monthly.mapCount} map${monthly.mapCount === 1 ? "" : "s"}${rebuilt ? (monthKey === "2026-09" ? " · maps before 20 Sep rebuilt from the stats snapshots" : " · rebuilt from the stats snapshots") : ""}</div>
+            <div class="monthly-summary"><span class="monthly-report-status">${status}</span> · ${monthly.mapCount} map${monthly.mapCount === 1 ? "" : "s"}${rebuilt ? (monthKey === "2026-09" ? " · maps before 20 Sep rebuilt from the stats snapshots" : " · rebuilt from the stats snapshots") : ""}</div>
             <div class="monthly-table-wrap">
                 <table class="monthly-table">
-                    <thead><tr><th>Rank</th><th>Player</th><th>${average ? "Avg spot" : "Maps in 1st"}</th><th>W/L</th><th>Peak Elo</th></tr></thead>
+                    <thead><tr><th>Rank</th><th>Player</th><th>${average ? "Avg spot" : "Maps in 1st"}</th><th>Record</th><th>Peak Elo</th></tr></thead>
                     <tbody>
-                        ${monthly.records.map(record => `<tr class="monthly-player-row" data-monthly-player="${record.playerId}" tabindex="0" role="button" aria-expanded="false">
+                        ${monthly.records.map(record => `<tr class="monthly-player-row" data-place="${record.monthlyRank ?? ""}" data-monthly-player="${record.playerId}" tabindex="0" role="button" aria-expanded="false">
                                 <td class="monthly-rank">${record.qualified ? record.monthlyRank : '<span class="monthly-provisional">Provisional</span>'}</td>
                                 <td class="monthly-player-name">${record.name}</td>
                                 <td class="monthly-first-count">${average ? formatSpot(record.averagePosition) : Number(record.positionCounts[1] || 0)}</td>
@@ -283,14 +286,15 @@ async function renderMonth(monthKey) {
             });
         });
     } catch (error) {
-        content.textContent = `Monthly rankings could not be loaded: ${String(error.message || error)}`;
-        content.classList.add("monthly-empty");
+        console.error("Monthly rankings:", error);
+        content.replaceChildren(loadFailed(`${monthLabel(monthKey)} could not be loaded.`, () => renderMonth(monthKey)));
     }
 }
 
 const SEASON_PREFIX = "season-";
 
 async function renderSeason(year) {
+    setIntro("Every month's finish earns points, added up over the year. A month you did not qualify in scores 0.");
     const content = document.getElementById("monthlyRankingsBody");
     if (!content) return;
     content.classList.remove("monthly-empty");
@@ -305,12 +309,12 @@ async function renderSeason(year) {
         const status = String(year) === currentMonth.slice(0, 4) ? "In progress" : "Final";
         const shortMonth = month => new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1).toLocaleDateString(undefined, { month: "short" });
         content.innerHTML = `
-            <div class="monthly-summary"><span class="monthly-report-status">${status}</span> · Points for each monthly finish: ${SEASON_POINTS.join(", ")} (1st to 15th) · Not qualified scores 0</div>
+            <div class="monthly-summary"><span class="monthly-report-status">${status}</span> · Points for 1st to 15th: ${SEASON_POINTS.join(", ")}</div>
             <div class="monthly-table-wrap">
                 <table class="monthly-table">
                     <thead><tr><th>Rank</th><th>Player</th><th>Points</th>${season.months.map(m => `<th>${shortMonth(m)}</th>`).join("")}<th>Avg spot</th></tr></thead>
                     <tbody>
-                        ${season.records.map(r => `<tr class="monthly-player-row">
+                        ${season.records.map(r => `<tr class="season-row" data-place="${r.seasonRank}">
                                 <td class="monthly-rank">${r.seasonRank}</td>
                                 <td class="monthly-player-name">${r.name}</td>
                                 <td class="monthly-first-count">${r.points}</td>
@@ -321,8 +325,8 @@ async function renderSeason(year) {
                 </table>
             </div>`;
     } catch (error) {
-        content.textContent = `The season could not be loaded: ${String(error.message || error)}`;
-        content.classList.add("monthly-empty");
+        console.error("Season:", error);
+        content.replaceChildren(loadFailed(`The ${year} season could not be loaded.`, () => renderSeason(year)));
     }
 }
 
@@ -346,7 +350,7 @@ export async function showMonthlyRankings() {
         root.innerHTML = `
             <div class="monthly-rankings-popup">
                 <div class="monthly-popup-header">
-                    <p>Ranked by average leaderboard spot across your maps. ${MIN_MAPS_FOR_RANKING} maps to qualify.</p>
+                    <p id="monthlyIntro"></p>
                     <label class="monthly-month-label">Month
                         <select id="monthlyMonthSelect">${seasons.map(year => `<option value="${SEASON_PREFIX}${year}">${year} Season${year === currentMonth.slice(0, 4) ? " · In progress" : " · Final"}</option>`).join("")}${selectable.map(month => `<option value="${month}" ${month === selected ? "selected" : ""}>${monthLabel(month)}${month === currentMonth ? " · In progress" : " · Final"}</option>`).join("")}</select>
                     </label>
@@ -361,7 +365,7 @@ export async function showMonthlyRankings() {
         renderMonth(selected);
     } catch (error) {
         shown = false;      // try again the next time the page is opened
-        root.innerHTML = `<div class="monthly-empty">Monthly rankings could not be loaded.</div>`;
+        root.replaceChildren(loadFailed("Monthly rankings could not be loaded.", showMonthlyRankings));
         console.error("Could not open monthly rankings:", error);
     }
 }

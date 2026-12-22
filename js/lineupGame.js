@@ -15,13 +15,13 @@ import * as T from "../vendor/three-lineup.min.js";
 ---------------------------- */
 const texCache = new Map(), texReady = new Map();   // texReady: the ones already loaded, to use without waiting
 const tex = src => texReady.get(src) || null;
-function loadTexture(src) {
+function loadTexture(src, paint) {
     if (!texCache.has(src)) {
         texCache.set(src, new Promise((resolve, reject) => {
             const img = new Image();
             img.decoding = "async";
             img.onload = () => {
-                const t = src === PLATE || src === PLATE_CLEAN ? new T.Texture(img) : crispTexture(img);
+                const t = src === PLATE || src === PLATE_CLEAN ? new T.Texture(img) : crispTexture(img, paint);
                 t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16; t.needsUpdate = true;   // 16: sharp at the low camera angle
                 texReady.set(src, t); resolve(t);
             };
@@ -47,12 +47,14 @@ function sharpen(c, a) {
     }
     im.data.set(d); g.putImageData(im, 0, 0);
 }
-function crispTexture(img) {
+// paint(g, w, h) draws on the full-size picture first (a card's rating numbers), so the smaller copies carry it too.
+function crispTexture(img, paint) {
     const levels = []; let prev = img, w = img.naturalWidth, h = img.naturalHeight;
     for (let i = 0; ; i++) {
         const c = document.createElement("canvas"); c.width = Math.max(1, w >> i); c.height = Math.max(1, h >> i);
         const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
         g.drawImage(prev, 0, 0, c.width, c.height);
+        if (i === 0 && paint) paint(g, c.width, c.height);
         levels.push(c); prev = c;
         if (c.width === 1 && c.height === 1) break;
     }
@@ -62,7 +64,8 @@ function crispTexture(img) {
     return t;
 }
 // everything the scene needs before it can start: the card faces and the two copies of the video's last frame
-export function prepareGame(srcs) { return Promise.all(srcs.concat(PLATE, PLATE_CLEAN).map(loadTexture)); }
+// paint: Map of picture -> what to draw on it
+export function prepareGame(srcs, paint = new Map()) { return Promise.all(srcs.concat(PLATE, PLATE_CLEAN).map(src => loadTexture(src, paint.get(src)))); }
 
 
 /* ---------------------------

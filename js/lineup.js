@@ -3,6 +3,7 @@
    The line-up popup (mini cards joined by lines coloured by chemistry) and
    its card-deal reveal. The player picker lives in matchSetup.js.
 ====================================================== */
+import { cardNumbers, paintCardNumbers } from "./cardNumbers.js";
 import { cardAssets } from "./config.js";
 import { loadAllHistory } from "./data.js";
 import { buildChemistry, chemBand, chemKey, teamStats } from "./ratings.js";
@@ -45,6 +46,7 @@ function teamLineupBlock(label, team, avg, prob, cls) {
     const cards = team.map((p, i) => `
         <div class="lineup-card" data-pid="${p.id}" style="left:${LINEUP_SPOTS[i][0]}%; top:${LINEUP_SPOTS[i][1]}%;">
             <img src="${cardAssets.thumb(p.id)}" alt="${p.name}" title="${p.name}" decoding="async">
+            ${cardNumbers(p)}
             <img class="lineup-wings" src="${cardAssets.wingsThumb}" alt="">
             <span class="lineup-name">${p.name}</span>
         </div>`).join("");
@@ -65,10 +67,12 @@ function teamLineupBlock(label, team, avg, prob, cls) {
 }
 
 function teamLineupHtml(teamA, teamB, t) {
+    // the favourite is lit only when the percentages shown differ: at 50% each there is none
+    const a = Math.round(t.probA * 100), b = Math.round(t.probB * 100);
     return `
         <div class="lineup-wrap">
-            ${teamLineupBlock("Team A", teamA, t.avgA, t.probA, t.probA >= t.probB ? "lineup-fav" : "")}
-            ${teamLineupBlock("Team B", teamB, t.avgB, t.probB, t.probB > t.probA ? "lineup-fav" : "")}
+            ${teamLineupBlock("Team A", teamA, t.avgA, t.probA, a > b ? "lineup-fav" : "")}
+            ${teamLineupBlock("Team B", teamB, t.avgB, t.probB, b > a ? "lineup-fav" : "")}
         </div>`;
 }
 
@@ -415,7 +419,7 @@ function playLineupFx() {
 const GAME_WAIT = 2500;       // ms to wait for the video and 3D scene before falling back to the CSS line-up
 let game = null, introUrl = null;
 
-// Load the 3D scene and the whole intro video early (when Match Day opens) so both can start the moment the line-up opens.
+// Load the 3D scene and the whole intro video early (once four players are picked) so both can start the moment the line-up opens.
 export function preloadLineupGame() {
     if (game || reduceMotion()) return;
     game = import("./lineupGame.js")
@@ -428,6 +432,7 @@ function startGame(pop, teamA, teamB, done) {
     pop.classList.add("lineup-cine");
     const cover = document.createElement("div"); cover.className = "fx-cover"; pop.appendChild(cover);
     const faces = [...teamA, ...teamB].map(p => cardAssets.art(p.id)).concat(cardAssets.wingsThumb);   // full-size art: the 3D cards are seen at an angle
+    const paint = new Map([...teamA, ...teamB].map(p => [cardAssets.art(p.id), (g, w, h) => paintCardNumbers(g, w, h, p)]));   // the ratings on each face
     let settled = false;
     const go = mod => {
         if (settled) return; settled = true;
@@ -438,7 +443,7 @@ function startGame(pop, teamA, teamB, done) {
         done(ms || playLineupFx());
     };
     setTimeout(() => go(null), GAME_WAIT);
-    game.then(m => m && m.prepareGame(faces).then(() => go(m))).catch(() => go(null));
+    game.then(m => m && m.prepareGame(faces, paint).then(() => go(m))).catch(() => go(null));
 }
 
 function playGameFx(mod, cover) {

@@ -5,6 +5,7 @@
 // js/headToHead.js reads stay in the page (hidden) and hold the choice, so
 // the comparison itself is unchanged.
 
+import { cardNumbers } from "./cardNumbers.js";
 import { CARD_PLAYER_IDS, cardAssets } from "./config.js";
 
 let players = [];
@@ -17,7 +18,7 @@ function draw() {
     const slotHtml = (slot, number) => {
         const p = byId(selectFor(slot).value);
         return `<button type="button" class="fight-slot ${slot === "B" ? "b" : "a"}${nextSlot === slot ? " on" : ""}" data-slot="${slot}">
-            ${p ? `<img src="${cardAssets.thumb(p.id)}" alt="">` : ""}
+            ${p ? `<span class="fight-mini"><img src="${cardAssets.mini(p.id)}" alt="">${cardNumbers(p)}</span>` : ""}
             <span><small>PLAYER ${number}</small><b>${p ? p.name : "Pick a card"}</b></span>
         </button>`;
     };
@@ -25,7 +26,7 @@ function draw() {
     root().innerHTML = `
         <div class="fight-vs">${slotHtml("A", 1)}<span class="fight-vs-mark">VS</span>${slotHtml("B", 2)}</div>
         <div class="fight-strip">${CARD_PLAYER_IDS.filter(byId).map(id =>
-            `<button type="button" data-id="${id}" class="${id === a ? "a" : id === b ? "b" : ""}" aria-label="${byId(id).name}"><img src="${cardAssets.thumb(id)}" alt="" loading="lazy"></button>`).join("")}</div>`;
+            `<button type="button" data-id="${id}" class="${id === a ? "a" : id === b ? "b" : ""}" aria-label="${byId(id).name}"><img src="${cardAssets.mini(id)}" alt="" loading="lazy">${cardNumbers(byId(id))}</button>`).join("")}</div>`;
 }
 
 // Puts a player on one side and refreshes the comparison.
@@ -50,7 +51,13 @@ export function setupFightNight() {
         if (slot) { nextSlot = slot.dataset.slot; draw(); }
         if (card) {
             const other = nextSlot === "A" ? "B" : "A";
-            if (selectFor(other).value === card.dataset.id) return;   // already on the other side
+            if (selectFor(other).value === card.dataset.id) {          // already on the other side: swap the two
+                const mine = selectFor(nextSlot).value;
+                setFighter(other, "");
+                setFighter(nextSlot, card.dataset.id);
+                if (mine) setFighter(other, mine); else { nextSlot = other; draw(); }
+                return;
+            }
             const filling = nextSlot;
             nextSlot = other;
             setFighter(filling, card.dataset.id);

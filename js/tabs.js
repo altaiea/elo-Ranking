@@ -4,7 +4,7 @@
 // The menu has four groups. Ranks and Players hold more than one page, so a
 // gold switch under the title moves between them. The address bar remembers
 // the open page (…/#cards), so a refresh or a shared link (or the game) lands
-// on the same page.
+// on the same page, and the Back button goes to the page before.
 
 const TABS = {
     leaderboardPage: { group: "ranks", label: "Leaderboard", hash: "leaderboard" },
@@ -56,7 +56,8 @@ export function setupTabs(onShow) {
         }
         if (head) { head.dataset.tab = target; head.dataset.group = group; }
         if (updateHash) {
-            try { history.replaceState(null, "", `#${TABS[target].hash}`); } catch (_) {}
+            try { history.pushState(null, "", `#${TABS[target].hash}`); } catch (_) {}
+            scrollTo(0, 0);
         }
         onShow(target);
     }
@@ -71,7 +72,7 @@ export function setupTabs(onShow) {
         const h = location.hash.slice(1);
         return OLD_HASHES[h] || Object.keys(TABS).find(id => TABS[id].hash === h);
     };
-    window.addEventListener("hashchange", () => { const id = fromHash(); if (id) show(id, { updateHash: false }); });
+    window.addEventListener("hashchange", () => show(fromHash() || "leaderboardPage", { updateHash: false }));
     show(fromHash() || "leaderboardPage", { updateHash: false });
     return show;
 }

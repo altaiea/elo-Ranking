@@ -13,7 +13,7 @@ import { getPlayerName } from "./config.js";
 import { loadAllHistory, loadHistoryIndex, loadRebuiltDays } from "./data.js";
 import { formatElo, monthKeyOf, monthLabel, ordinal } from "./ui.js";
 
-const MIN_MAPS_FOR_RANKING = 10;
+export const MIN_MAPS_FOR_RANKING = 10;
 
 // Season points for a monthly finish (1st to 15th); lower finishes and unqualified months score 0.
 const SEASON_POINTS = [25, 20, 16, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];

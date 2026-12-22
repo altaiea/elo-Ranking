@@ -12,7 +12,7 @@ import { getPlayerName } from "./config.js";
 import { createEmptyPlayerStats, loadAllHistory } from "./data.js";
 import { buildMonthlyRankings } from "./monthly.js";
 import { loadAllKnockoutMonths } from "./knockoutData.js";
-import { buildTiers, previousMonthKey, tierKey, tierName } from "./knockoutRules.js";
+import { KNOCKOUT_RULES, buildTiers, effectiveTierOf, previousMonthKey, tierKey, tierName } from "./knockoutRules.js";
 
 // Rebuilds the card fields of current_stats.json from history maps, using the
 // Elo engine's own rules: margin T = score difference / cap (Hardpoint 200,
@@ -62,7 +62,7 @@ export function tiersForMonth(history, monthKey, override) {
         return override.map((ids, index) => ({ index, key: tierKey(index), name: tierName(index), playerIds: ids.map(Number) }));
     }
     const ranked = buildMonthlyRankings(history, previousMonthKey(monthKey)).records.filter(r => r.qualified);
-    return buildTiers(ranked.map(r => r.playerId));
+    return buildTiers(ranked.map(r => r.playerId), KNOCKOUT_RULES, monthKey);
 }
 
 let poolPromise = null;
@@ -84,7 +84,7 @@ export function loadKnockoutCardPool() {
                 const monthMaps = maps.filter(m => ids.has(String(m.mapId)) || String(m.date || "").startsWith(file.month));
                 if (!monthMaps.length) continue;
                 const tiers = tiersForMonth(history, file.month, file.tiers);
-                const tierOf = new Map(tiers.flatMap(t => t.playerIds.map(id => [id, t])));
+                const tierOf = effectiveTierOf(tiers, file.series, file.forfeits, file.month);
                 monthMaps.forEach(m => ["A", "B"].forEach(k => ((m.game?.teams || {})[k] || []).forEach(pl => {
                     const id = Number(pl.playerId);
                     placed.set(id, { month: file.month, tier: tierOf.get(id) || null });

@@ -34,6 +34,7 @@
     <link rel="modulepreload" href="js/knockoutRules.js">
     <link rel="modulepreload" href="js/knockoutCardsView.js">
     <link rel="modulepreload" href="js/knockoutCards.js">
+    <link rel="modulepreload" href="js/knockoutPanels.js">
     <link rel="modulepreload" href="js/knockoutRulesView.js">
     <link rel="modulepreload" href="js/knockoutHistoryView.js">
     <link rel="modulepreload" href="js/cardHand.js">
@@ -48,6 +49,7 @@
     <link rel="stylesheet" href="locker.css">
     <link rel="stylesheet" href="sharedLook.css">
     <link rel="stylesheet" href="duoNetwork.css">
+    <link rel="stylesheet" href="knockout.css">
 <style>
 #bootLoader{position:fixed;inset:0;z-index:2147483000;background:#0d0b08;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8edf3;font-family:sans-serif;transition:opacity .45s}
 #bootLoader.done{opacity:0;pointer-events:none}
@@ -238,26 +240,26 @@
 ============================ -->
 <div id="knockoutPage" class="tab-page">
     <section class="ko-poster">
-        <div class="ko-art" aria-hidden="true"></div>
-        <div class="ko-top">
+        <header class="ko-head">
+            <div class="ko-art" aria-hidden="true"></div>
             <div class="ko-title">
-                <div class="ko-kicker">4V4 · Captain's Cup</div>
-                <h2 class="ko-h"><span id="koMonthName">November 2026</span><em>Knockout stage</em></h2>
-                <p class="ko-q">Who's the best 9-map captain in each tier?</p>
-                <p class="ko-small" id="koSeededFrom"></p>
-                <label class="ko-month">Month <select id="koMonthSelect"></select></label>
+                <h2>Captain's Cup <span id="koMonthName"></span></h2>
+                <p id="koStatus" role="status"></p>
             </div>
-            <aside class="ko-standings" id="koStandings" aria-label="Monthly rankings used for the seeds"></aside>
+            <label class="ko-month">Month <select id="koMonthSelect"></select></label>
+        </header>
+        <div class="sub-tabs ko-tabs" role="tablist" aria-label="Knockout sections">
+            <button type="button" role="tab" id="koBracketButton" aria-controls="koBracket" aria-selected="true" class="on">Bracket</button>
+            <button type="button" role="tab" id="koHistoryButton" aria-controls="koHistory" aria-selected="false" tabindex="-1">Results</button>
+            <button type="button" role="tab" id="koStandingsButton" aria-controls="koStandings" aria-selected="false" tabindex="-1">Seeds</button>
+            <button type="button" role="tab" id="koCardsButton" aria-controls="koCards" aria-selected="false" tabindex="-1">Cards</button>
+            <button type="button" role="tab" id="koRulesButton" aria-controls="koRules" aria-selected="false" tabindex="-1">Rules</button>
         </div>
-        <div class="ko-cards-bar">
-            <button type="button" id="koCardsButton" class="ko-cards-btn" aria-expanded="false" aria-controls="koCards">Knock-out Cards</button>
-            <button type="button" id="koRulesButton" class="ko-cards-btn ko-rules-btn" aria-expanded="false" aria-controls="koRules">Rules</button>
-            <button type="button" id="koHistoryButton" class="ko-cards-btn ko-rules-btn" aria-expanded="false" aria-controls="koHistory">History</button>
-        </div>
-        <div id="koRules" class="ko-rules-panel" hidden></div>
-        <div id="koHistory" class="ko-rules-panel ko-history-panel" hidden></div>
-        <div id="koCards" class="ko-cards" hidden></div>
-        <div id="koTiers"></div>
+        <div id="koBracket" role="tabpanel" aria-labelledby="koBracketButton"><div id="koNext"></div><div id="koTiers"></div></div>
+        <div id="koHistory" role="tabpanel" aria-labelledby="koHistoryButton" hidden></div>
+        <div id="koStandings" role="tabpanel" aria-labelledby="koStandingsButton" hidden></div>
+        <div id="koCards" role="tabpanel" aria-labelledby="koCardsButton" hidden></div>
+        <div id="koRules" role="tabpanel" aria-labelledby="koRulesButton" hidden></div>
     </section>
 </div>
 

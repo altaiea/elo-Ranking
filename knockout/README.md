@@ -38,6 +38,13 @@ month's file only needs the series that have been played.
   Elo as normal. (A map in `history/` with a `"cup"` field counts too.)
 - Optional `tiers`: `[[ids], [ids], ...]` overrides the automatic tiers for
   the month, for example when someone is away.
+- From January 2027 (`qualifierFrom` in `js/knockoutRules.js`): `tiers[0]` is
+  still ranks 1-6, but ranks 5 and 6 play a Qualifier first. Its series has
+  `"stage": "Qualifier"` and `tier` 0. The winner joins Premier as seed 5
+  (seeds 1-3 get byes, 4 plays 5), the loser joins Swing (`tiers[1]`, ranks
+  7-9) as seed 4. `tiers[2]` is everyone else. A later series' `tierPlayers`
+  is the bracket it was played in (Premier: ranks 1-4 and the Qualifier
+  winner; Swing: ranks 7-9 and the Qualifier loser).
 - Optional `forfeits`: `[ids]`, players who give up their next match this
   month. As soon as their opponent is known, the opponent goes through
   (no maps, so no Elo). December 2026: Hazza and Toji swapped tiers and

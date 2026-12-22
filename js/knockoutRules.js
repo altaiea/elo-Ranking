@@ -6,9 +6,15 @@
 //
 // How a month works:
 //   - Tiers come from the PREVIOUS month's final Monthly Rankings (qualified
-//     players only): Premier is ranks 1-6, then tiers of 4 (Swing, Challenger,
-//     ...). One to three players left over join the last tier, which then gets
-//     byes for its top seeds.
+//     players only).
+//   - From January 2027: ranks 5 and 6 play a Qualifier. Premier is ranks 1-4
+//     plus the Qualifier winner (seed 5, so seeds 1-3 get byes and 4 plays 5).
+//     Swing is ranks 7-9 plus the Qualifier loser (seed 4). Everyone else is
+//     one bottom tier (Challenger). The month's tiers[0] stays ranks 1-6;
+//     buildDraws() turns the tiers into the brackets.
+//   - Up to December 2026: Premier was ranks 1-6, then tiers of 4 (Swing,
+//     Challenger, ...). One to three players left over joined the last tier,
+//     which then got byes for its top seeds.
 //   - Each tier is a tennis-seeded knockout: seeds 1 and 2 sit in opposite
 //     halves, so they can only meet in the final.
 //   - Every round before the final is played as 2x Bo5, 1x Bo7 or 1x Bo9
@@ -30,7 +36,9 @@ export const KNOCKOUT_RULES = {
     earlyRoundFormats: ["2x Bo5", "1x Bo7", "1x Bo9"],
     preferredEarlyFormat: "1x Bo9",
     finalFormat: "1x Bo9",
-    earlyRoundsDeadlineDay: 21   // end of week 3; the final is played from the 22nd
+    earlyRoundsDeadlineDay: 21,  // end of week 3; the final is played from the 22nd
+    qualifierFrom: "2027-01",    // from this month on, ranks 5 and 6 play a Qualifier
+    swingSize: 3                 // Swing before the Qualifier loser joins
 };
 
 export const tierName = index => KNOCKOUT_RULES.tierNames[index] || `Tier ${index + 1}`;
@@ -43,11 +51,25 @@ export function previousMonthKey(monthKey) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
+// Does this month use the Qualifier draw? (January 2027 on, with a full Premier of 6.)
+export function isQualifierMonth(monthKey, tiers = null, rules = KNOCKOUT_RULES) {
+    if (!monthKey || String(monthKey) < rules.qualifierFrom) return false;
+    if (!tiers) return true;
+    const premier = tiers[0]?.playerIds || tiers[0] || [];
+    return premier.length === rules.premierSize;
+}
+
 // rankedIds: player ids in final monthly-ranking order (qualified players only).
-// Returns [{ index, key, name, playerIds }].
-export function buildTiers(rankedIds, rules = KNOCKOUT_RULES) {
+// monthKey: the cup month (decides the Qualifier format). Returns [{ index, key, name, playerIds }].
+export function buildTiers(rankedIds, rules = KNOCKOUT_RULES, monthKey = null) {
     const ids = rankedIds.map(Number);
     const groups = [];
+    if (isQualifierMonth(monthKey, null, rules) && ids.length >= rules.premierSize) {
+        const swingEnd = rules.premierSize + rules.swingSize;
+        [ids.slice(0, rules.premierSize), ids.slice(rules.premierSize, swingEnd), ids.slice(swingEnd)]
+            .filter(g => g.length).forEach(g => groups.push(g));
+        return groups.map((playerIds, index) => ({ index, key: tierKey(index), name: tierName(index), playerIds }));
+    }
     if (ids.length) groups.push(ids.slice(0, rules.premierSize));
     for (let i = rules.premierSize; i < ids.length; i += rules.tierSize) groups.push(ids.slice(i, i + rules.tierSize));
     // A short last group (1-3 players) joins the tier above it, unless that is Premier.
@@ -77,13 +99,19 @@ const samePair = (a, b) => a.length === 2 && b.length === 2 &&
 // { round, index, slots: [{ seed, playerId } | null, ...], bye, series, winner }.
 // forfeits: players who give up their next match this month (the month file's
 // "forfeits"). Once their opponent is known, the opponent goes through.
+// A playerIds entry may be { tbd: "Qualifier winner" }: seeded, but not known yet.
+// Its slot is { seed, playerId: null, tbd } and its match waits.
 export function buildBracket(playerIds, series = [], forfeits = []) {
     const n = playerIds.length;
     const gaveUp = new Set((forfeits || []).map(Number));
     if (!n) return { size: 0, rounds: [], champion: null, forfeits: [...gaveUp] };
     let size = 1;
     while (size < n) size *= 2;
-    const entry = seed => seed <= n ? { seed, playerId: Number(playerIds[seed - 1]) } : null;
+    const entry = seed => {
+        if (seed > n) return null;
+        const p = playerIds[seed - 1];
+        return p && typeof p === "object" ? { seed, playerId: null, tbd: p.tbd } : { seed, playerId: Number(p) };
+    };
 
     const rounds = [];
     let current = seedOrder(size).map(entry);
@@ -100,7 +128,7 @@ export function buildBracket(playerIds, series = [], forfeits = []) {
                 // A seed with no opponent in the first round goes straight through.
                 match.bye = true;
                 match.winner = present[0];
-            } else if (present.length === 2) {
+            } else if (present.length === 2 && present.every(s => s.playerId != null)) {
                 const pair = present.map(s => s.playerId);
                 match.series = series.find(s => samePair((s.captains || []).map(Number), pair)) || null;
                 const winnerId = Number(match.series?.winner);
@@ -123,4 +151,47 @@ export function buildBracket(playerIds, series = [], forfeits = []) {
 // Multiplier on a captain's series total Elo change (always 1.5: the wager was dropped).
 export function captainMultiplier(seriesEntry, rules = KNOCKOUT_RULES) {
     return seriesEntry?.wager ? rules.wagerMultiplier : rules.captainMultiplier;
+}
+
+// The month's Qualifier (ranks 5 v 6): { winner, loser } as player ids, or nulls while undecided.
+export function qualifierResult(tiers, series = [], forfeits = []) {
+    const pair = (tiers[0]?.playerIds || tiers[0] || []).slice(4, 6).map(Number);
+    const winner = buildBracket(pair, series, forfeits).champion?.playerId ?? null;
+    if (winner == null) return { pair, winner: null, loser: null };
+    return { pair, winner, loser: pair.find(id => id !== winner) };
+}
+
+// Every bracket of a cup month, in page order:
+// [{ index, key, name, qualifier, playerIds, tierPlayers, bracket }].
+// tiers: [{ index, key, name, playerIds }] as buildTiers gives them.
+// Up to December 2026 that is one bracket per tier. Qualifier months add the
+// Qualifier first, then Premier = seeds 1-4 + its winner, Swing = 7-9 + its loser.
+export function buildDraws(tiers, series = [], forfeits = [], monthKey = null) {
+    const draw = (tier, name, playerIds, qualifier = false) => ({
+        index: tier.index, key: qualifier ? "qualifier" : tier.key, name, qualifier, playerIds,
+        tierPlayers: playerIds.filter(p => typeof p !== "object").map(Number),
+        bracket: buildBracket(playerIds, series, forfeits)
+    });
+    if (!isQualifierMonth(monthKey, tiers)) return tiers.map(t => draw(t, t.name, t.playerIds));
+    const { pair, winner, loser } = qualifierResult(tiers, series, forfeits);
+    const premier = tiers[0];
+    const swing = tiers[1] || { index: 1, key: tierKey(1), name: tierName(1), playerIds: [] };
+    return [
+        draw(premier, "Qualifier", pair, true),
+        draw(premier, premier.name, [...premier.playerIds.slice(0, 4), winner ?? { tbd: "Qualifier winner" }]),
+        draw(swing, swing.name, [...swing.playerIds, loser ?? { tbd: "Qualifier loser" }]),
+        ...tiers.slice(2).map(t => draw(t, t.name, t.playerIds))
+    ];
+}
+
+// Where everyone plays this month: Map id -> tier. While the Qualifier is
+// undecided, ranks 5 and 6 are in Premier; then the loser moves to Swing.
+export function effectiveTierOf(tiers, series = [], forfeits = [], monthKey = null) {
+    const out = new Map();
+    tiers.forEach(t => t.playerIds.forEach(id => out.set(Number(id), t)));
+    if (isQualifierMonth(monthKey, tiers)) {
+        const { loser } = qualifierResult(tiers, series, forfeits);
+        if (loser != null) out.set(loser, tiers[1] || { index: 1, key: tierKey(1), name: tierName(1), playerIds: [] });
+    }
+    return out;
 }

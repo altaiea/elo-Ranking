@@ -280,16 +280,7 @@ select#monthlyMonthSelect { background: #0b0906; color: var(--text); border: 1px
 .is-phone .history-scoreboard th:nth-child(5), .is-phone .history-scoreboard th:nth-child(7) { width: 13%; }
 .is-phone .history-scoreboard th:nth-child(6) { width: 11%; }
 .is-phone .history-scoreboard th:last-child { width: auto; }
-.is-phone .history-table-wrap, .is-phone .ko-tier { overflow-x: visible; }
-/* Knockout brackets on phones: five columns side by side squeezed the names to a letter. On a phone the
-   two halves of the draw sit side by side round by round (first round, then semi-finals), with the final
-   and the MVP across the full width underneath, so every name has room. */
-.is-phone .ko-bracket { min-width: 0 !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 18px 14px; }
-.is-phone .ko-col[data-round="0"] { order: 0; }
-.is-phone .ko-col[data-round="1"] { order: 1; }
-.is-phone .ko-col[data-round="2"] { order: 2; }
-.is-phone .ko-centre { order: 9; grid-column: 1 / -1; width: min(100%, 360px); justify-self: center; }
-.is-phone .ko-left .ko-match::after, .is-phone .ko-right .ko-match::before { display: none; }
+.is-phone .history-table-wrap { overflow-x: visible; }
 
 /* ---------- Clicks (Nov 2026, round 2) ---------- */
 /* No blue tap flash anywhere when something is tapped. */
@@ -364,7 +355,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .is-phone .history-back-btn { padding: 12px 16px; }
 .is-phone .history-calc-btn { padding: 10px 4px; width: 100%; box-sizing: border-box; letter-spacing: .02em; }
 .is-phone #historyViewer summary { padding: 10px 0; }
-.is-phone select#monthlyMonthSelect, .is-phone .ko-month select { padding: 11px 10px; }
+.is-phone select#monthlyMonthSelect { padding: 11px 10px; }
 .is-phone .mp-close { width: 44px; height: 44px; }
 .is-phone .ms-link { padding: 12px 4px; }
 .phone-bar .fx-close::after { content: ""; position: absolute; inset: -16px; }   /* the line-up's close card: a bigger tap area */

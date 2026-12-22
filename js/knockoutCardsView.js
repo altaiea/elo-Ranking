@@ -1,5 +1,5 @@
 /* ======================================================
-   KNOCK-OUT CARDS (button on the Knockout tab)
+   KNOCK-OUT CARDS (Cards section of the Knockout tab)
    A card per player built from Captain's Cup maps only, with "KO" in the
    bottom right and the tier and month they fought in at the bottom left.
    It copies the existing card face (the same artwork and rating maths)
@@ -52,7 +52,6 @@ async function render() {
 // Opens the Knock-out Cards panel; with a player id, scrolls to their card.
 export async function openKnockoutCards(playerId = null) {
     const box = document.getElementById("koCards");
-    const button = document.getElementById("koCardsButton");
     showKnockoutPanel("koCards");
     try {
         if (!rendered) await render();
@@ -61,17 +60,8 @@ export async function openKnockoutCards(playerId = null) {
         return;
     }
     box.querySelectorAll(".ko-card-wrap.ko-picked").forEach(el => el.classList.remove("ko-picked"));
-    const target = playerId === null ? box : box.querySelector(`[data-ko-card="${Number(playerId)}"]`);
-    if (target && target !== box) target.classList.add("ko-picked");
-    (target || box).scrollIntoView({ behavior: "smooth", block: "center" });
-}
-
-export function setupKnockoutCardsButton() {
-    const box = document.getElementById("koCards");
-    const button = document.getElementById("koCardsButton");
-    button.addEventListener("click", () => {
-        if (!box.hidden) {
-            showKnockoutPanel(null);
-        } else openKnockoutCards();
-    });
+    const target = playerId === null ? null : box.querySelector(`[data-ko-card="${Number(playerId)}"]`);
+    if (!target) return;
+    target.classList.add("ko-picked");
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
 }

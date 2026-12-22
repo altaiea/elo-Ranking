@@ -73,13 +73,13 @@ The CODStats app depends on them:
 
 | File | What it does |
 | --- | --- |
-| `js/knockout.js` | The Knockout tab: tiers, brackets, seeding table |
+| `js/knockout.js` | The Knockout tab: matches still to play, brackets, Seeds table (styles in `knockout.css`) |
 | `js/knockoutRules.js` | Cup rules and bracket maths (tiers, seeding, 1.5x / 2x, +20). No page code |
 | `js/knockoutData.js` | Reads `knockout/` |
-| `js/knockoutPanels.js` | Opens one of the Cards, Rules and History panels at a time |
+| `js/knockoutPanels.js` | Switches between Bracket, Results, Seeds, Cards and Rules |
 | `js/knockoutCardsView.js`, `js/knockoutCards.js` | The KO cards and their Cup-only stats |
-| `js/knockoutRulesView.js` | The Rules panel, written from the numbers in `knockoutRules.js` |
-| `js/knockoutHistoryView.js` | Every Cup series of the month, with match ratings and the MVP |
+| `js/knockoutRulesView.js` | The Rules section, written from the numbers in `knockoutRules.js` |
+| `js/knockoutHistoryView.js` | The Results section: every Cup series of the month, with match ratings and the MVP |
 | `js/knockoutMvp.js` | The carry and match rating behind the series MVP. No page code |
 
 ## Styles

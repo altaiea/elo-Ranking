@@ -47,8 +47,12 @@ month's file only needs the series that have been played.
   winner; Swing: ranks 7-9 and the Qualifier loser).
 - Optional `forfeits`: `[ids]`, players who give up their next match this
   month. As soon as their opponent is known, the opponent goes through
-  (no maps, so no Elo). December 2026: Hazza and Toji swapped tiers and
-  Toji (11) forfeits.
+  (no maps, so no Elo). If both players of a match forfeit, nobody goes
+  through, and whoever would have met the winner goes straight through too.
+  December 2026: Hazza and Toji swapped tiers, and Toji (11), Hamz (17) and
+  Safy (13) forfeited, so Nabeel v Sion decides Challenger.
+- `decider` (on a series): true when it was not the final but decided the tier
+  because everybody on the other side had forfeited. Its winner gets the +20.
 
 The Elo side (1.5x for captains and the +20 tier-winner bonus) is not
 applied by the site. It belongs in the CODStats Elo engine; the numbers are

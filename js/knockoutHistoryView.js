@@ -7,7 +7,7 @@
    Knock-out Cards count). The winner is always on the left.
 ====================================================== */
 import { getPlayerName } from "./config.js";
-import { escapeHtml, formatHistoryDate, showPopup } from "./ui.js";
+import { escapeHtml, formatHistoryDate, monthLabel, showPopup } from "./ui.js";
 import { tierName } from "./knockoutRules.js";
 import { mapMatchRatings, seriesRatings } from "./knockoutMvp.js";
 import { showKnockoutPanel } from "./knockoutPanels.js";
@@ -24,6 +24,7 @@ const ratingTag = value => `<b class="koh-r10 ${ratingBand(value)}">${value.toFi
 function roundName(series) {
     if (series.stage) return series.stage;      // "Qualifier" (from January 2027)
     if (series.final) return "Final";
+    if (series.decider) return "Decider";        // everybody on the other side had forfeited
     const size = Array.isArray(series.tierPlayers) ? series.tierPlayers.length : 0;
     let total = 0;
     while ((1 << total) < size) total += 1;
@@ -124,7 +125,7 @@ function seriesBlock(series, mapsById, seriesIndex) {
     const tier = Number(series.tier) || 0;
     return `<details class="koh-series" data-koh-series="${seriesKey(captains)}" style="--c:var(--ko-tier-${tier <= 2 ? tier : "x"})">
         <summary>
-            <span class="koh-where"><b>${escapeHtml(tierName(tier))}</b> ${escapeHtml(roundName(series))}</span>
+            <span class="koh-where"><span class="ko-chip">${escapeHtml(tierName(tier))}</span>${escapeHtml(roundName(series))}</span>
             <span class="koh-versus"><span class="${winner === null ? "" : "koh-win"}">${name(sides[0])}</span><span class="koh-sscore">${score[0] ?? "–"}–${score[1] ?? "–"}</span><span class="${winner === null ? "" : "koh-out"}">${name(sides[1])}</span></span>
             <span class="koh-note">${escapeHtml(winner === null ? `${seriesNote({ format: series.format })} · not finished` : seriesNote(series, sides[0]))}</span>
         </summary>
@@ -150,7 +151,9 @@ export function renderKnockoutHistory(monthKey, cup, history) {
         .sort((a, b) => lastDate(b).localeCompare(lastDate(a)));
     mapsByIdNow = mapsById;
     panel.innerHTML = seriesNow.length
-        ? seriesNow.map((s, i) => seriesBlock(s, mapsById, i)).join("")
+        ? `<div class="ko-board"><div class="ko-board-head"><h3>${monthLabel(monthKey)}</h3><span>Newest first</span></div>
+            <div class="koh-cols" aria-hidden="true"><span>Tier</span><span>Result</span><span>How</span></div>
+            ${seriesNow.map((s, i) => seriesBlock(s, mapsById, i)).join("")}</div>`
         : `<div class="ko-empty">No series played this month yet.</div>`;
 }
 

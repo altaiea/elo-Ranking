@@ -99,8 +99,12 @@ const samePair = (a, b) => a.length === 2 && b.length === 2 &&
 // { round, index, slots: [{ seed, playerId } | null, ...], bye, series, winner }.
 // forfeits: players who give up their next match this month (the month file's
 // "forfeits"). Once their opponent is known, the opponent goes through.
+// If both players of a match give up it is void: nobody goes through, and whoever
+// would have met the winner goes straight through too (match.walkover).
 // A playerIds entry may be { tbd: "Qualifier winner" }: seeded, but not known yet.
 // Its slot is { seed, playerId: null, tbd } and its match waits.
+const NOBODY = { seed: null, playerId: null, nobody: true };      // the place left by a void match
+
 export function buildBracket(playerIds, series = [], forfeits = []) {
     const n = playerIds.length;
     const gaveUp = new Set((forfeits || []).map(Number));
@@ -122,12 +126,17 @@ export function buildBracket(playerIds, series = [], forfeits = []) {
         const next = [];
         for (let i = 0; i < current.length; i += 2) {
             const slots = [current[i], current[i + 1]];
-            const present = slots.filter(Boolean);
-            const match = { round, index: i / 2, slots, bye: false, series: null, winner: null, forfeit: null };
+            const present = slots.filter(s => s && !s.nobody);
+            const match = { round, index: i / 2, slots, bye: false, series: null, winner: null, forfeit: null, walkover: false, void: false };
             if (present.length === 1 && round === 0) {
                 // A seed with no opponent in the first round goes straight through.
                 match.bye = true;
                 match.winner = present[0];
+            } else if (slots.some(s => s?.nobody)) {
+                match.walkover = true;
+                const other = slots.find(s => !s?.nobody);         // undefined: both sides are empty for good
+                if (other === undefined || (other && gaveUp.has(other.playerId))) match.void = true;
+                else if (other?.playerId != null) match.winner = other;
             } else if (present.length === 2 && present.every(s => s.playerId != null)) {
                 const pair = present.map(s => s.playerId);
                 match.series = series.find(s => samePair((s.captains || []).map(Number), pair)) || null;
@@ -138,14 +147,15 @@ export function buildBracket(playerIds, series = [], forfeits = []) {
                     match.forfeit = quit[0].playerId;
                     match.winner = present.find(s => s !== quit[0]);
                 }
+                match.void = !match.winner && quit.length === 2;
             }
             matches.push(match);
-            next.push(match.winner);
+            next.push(match.void ? NOBODY : match.winner);
         }
         rounds.push(matches);
         current = next;
     }
-    return { size, rounds, champion: current[0] || null, forfeits: [...gaveUp] };
+    return { size, rounds, champion: current[0]?.nobody ? null : current[0] || null, forfeits: [...gaveUp] };
 }
 
 // Multiplier on a captain's series total Elo change (always 1.5: the wager was dropped).

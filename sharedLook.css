@@ -382,8 +382,11 @@ html:not(.is-phone) .fight-strip button { width: auto; }
 .phone-bar .lineup-cap { font-size: 16px; }
 
 /* ---------- rating numbers on the small cards (js/cardNumbers.js) ---------- */
-.cn { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-.cn text { font-family: "Black Ops One", sans-serif; font-weight: 400; text-anchor: middle; }
+/* --frame: the border drawn round the picture. The numbers cover the picture only, so they stay centred in the orbs. */
+.cn { --frame: 0px; position: absolute; left: var(--frame); top: var(--frame); width: calc(100% - 2 * var(--frame)); height: calc(100% - 2 * var(--frame)); pointer-events: none; }
+.lb-pod-card .cn, .hand-card .cn { --frame: 2px; }
+.lb-t-card .cn { --frame: 1px; }
+.cn text { font-family: "Black Ops One", sans-serif; font-weight: 400; text-anchor: middle; text-rendering: geometricPrecision; }
 .fight-strip button { position: relative; }
 .fight-mini { position: relative; flex: none; display: block; width: 44px; height: 66px; }
 .ms-chip:not(.on) .cn { opacity: .75; }

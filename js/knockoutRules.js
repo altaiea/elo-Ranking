@@ -164,18 +164,21 @@ export function captainMultiplier(seriesEntry, rules = KNOCKOUT_RULES) {
 }
 
 // The month's Qualifier (ranks 5 v 6): { winner, loser } as player ids, or nulls while undecided.
+// isVoid: both forfeited, so nobody joins Premier or Swing from it.
 export function qualifierResult(tiers, series = [], forfeits = []) {
     const pair = (tiers[0]?.playerIds || tiers[0] || []).slice(4, 6).map(Number);
-    const winner = buildBracket(pair, series, forfeits).champion?.playerId ?? null;
-    if (winner == null) return { pair, winner: null, loser: null };
-    return { pair, winner, loser: pair.find(id => id !== winner) };
+    const bracket = buildBracket(pair, series, forfeits);
+    const winner = bracket.champion?.playerId ?? null;
+    if (winner == null) return { pair, winner: null, loser: null, isVoid: bracket.rounds[0][0].void };
+    return { pair, winner, loser: pair.find(id => id !== winner), isVoid: false };
 }
 
 // Every bracket of a cup month, in page order:
 // [{ index, key, name, qualifier, playerIds, tierPlayers, bracket }].
 // tiers: [{ index, key, name, playerIds }] as buildTiers gives them.
 // Up to December 2026 that is one bracket per tier. Qualifier months add the
-// Qualifier first, then Premier = seeds 1-4 + its winner, Swing = 7-9 + its loser.
+// Qualifier first, then Premier = seeds 1-4 + its winner, Swing = 7-9 + its loser
+// (nobody joins them when both Qualifier players forfeit).
 export function buildDraws(tiers, series = [], forfeits = [], monthKey = null) {
     const draw = (tier, name, playerIds, qualifier = false) => ({
         index: tier.index, key: qualifier ? "qualifier" : tier.key, name, qualifier, playerIds,
@@ -183,13 +186,14 @@ export function buildDraws(tiers, series = [], forfeits = [], monthKey = null) {
         bracket: buildBracket(playerIds, series, forfeits)
     });
     if (!isQualifierMonth(monthKey, tiers)) return tiers.map(t => draw(t, t.name, t.playerIds));
-    const { pair, winner, loser } = qualifierResult(tiers, series, forfeits);
+    const { pair, winner, loser, isVoid } = qualifierResult(tiers, series, forfeits);
+    const joins = (id, tbd) => isVoid ? [] : [id ?? { tbd }];
     const premier = tiers[0];
     const swing = tiers[1] || { index: 1, key: tierKey(1), name: tierName(1), playerIds: [] };
     return [
         draw(premier, "Qualifier", pair, true),
-        draw(premier, premier.name, [...premier.playerIds.slice(0, 4), winner ?? { tbd: "Qualifier winner" }]),
-        draw(swing, swing.name, [...swing.playerIds, loser ?? { tbd: "Qualifier loser" }]),
+        draw(premier, premier.name, [...premier.playerIds.slice(0, 4), ...joins(winner, "Qualifier winner")]),
+        draw(swing, swing.name, [...swing.playerIds, ...joins(loser, "Qualifier loser")]),
         ...tiers.slice(2).map(t => draw(t, t.name, t.playerIds))
     ];
 }

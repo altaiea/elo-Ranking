@@ -32,9 +32,9 @@ export function renderKnockoutRules(qualifier, month) {
         ["Forfeits", "Your opponent goes through. If you both forfeit, nobody does."],
         ["Elo", `Every map counts as normal. Captains get ${R.captainMultiplier}x their series total, win or lose, and each tier's winner gets +${R.tierWinnerBonus}. The other players cover the extra, so no Elo is created.`],
         ["Series MVP", "The best average rating in the series, even on the losing team. Ratings never change Elo."],
-        ["Cards", "Knock-out Cards count Cup maps only."]
+        ["Cards", "Knock-out Cards count that month's Cup maps only, so they start again every month."]
     ].filter(Boolean);
     document.getElementById("koRules").innerHTML = `<div class="ko-board">
         <div class="ko-board-head"><h3>Cup rules</h3><span>${month}</span></div>
-        <ul class="ko-short">${rules.map(([label, text]) => `<li><b>${label}</b><div>${text}</div></li>`).join("")}</ul></div>`;
+        <ul class="ko-short">${rules.map(([label, text], i) => `<li style="--i:${i}"><b>${label}</b><div>${text}</div></li>`).join("")}</ul></div>`;
 }

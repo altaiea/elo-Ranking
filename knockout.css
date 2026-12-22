@@ -4,9 +4,11 @@
    narrow windows and zoom. Phones draw the page about 520px wide and shrink
    it (js/layout.js), so the narrow layout below uses bigger text.
 ====================================================== */
-.ko-poster {
+.ko-poster, .koh-popup {
     --ko-gold: #f2c14e; --ko-gold-deep: #b8862b; --ko-line: #3a3122; --ko-muted: #b0a794; --ko-text: #f1ead9;
     --ko-tier-0: #f2c14e; --ko-tier-1: #d9dee3; --ko-tier-2: #d99a5e; --ko-tier-x: #b0a794;
+}
+.ko-poster {
     container-type: inline-size; container-name: ko;
     max-width: 1180px; margin: 0 auto; padding: 0 26px 30px; box-sizing: border-box; overflow: hidden;
     border: 1px solid var(--ko-line); border-radius: 12px; background: #0b0906; color: var(--ko-text);
@@ -32,7 +34,9 @@
 .ko-month { position: relative; display: flex; align-items: center; gap: 10px; color: var(--ko-text); }
 .ko-month select { padding: 9px 12px; border: 1px solid var(--ko-line); border-radius: 6px; background: #15120d; color: var(--ko-text); font-size: 15px; }
 .sub-tabs.ko-tabs { display: flex; zoom: 1; margin: 0 0 24px; }
-.sub-tabs.ko-tabs button { flex: 1; padding: 11px 8px; }
+.sub-tabs.ko-tabs button { flex: 1; padding: 11px 8px; position: relative; isolation: isolate; }
+.sub-tabs.ko-tabs button.on { background: none; }
+.sub-tabs.ko-tabs button.on::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 5px; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); transform-origin: left; }
 
 /* The board every section uses: gold title, small capitals on the right, the tier's colour down the left */
 .ko-board { min-width: 0; padding: 16px 18px; box-sizing: border-box; border: 1px solid var(--ko-line); border-radius: 10px; background: rgba(10,8,5,.88); }
@@ -40,6 +44,7 @@
 .ko-board-head h3 { margin: 0; color: var(--c, var(--ko-gold)); font-size: 20px; font-weight: 800; text-align: left; }
 .ko-board-head > span { color: var(--ko-muted); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
 .ko-chip { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--c); color: #0d0b08; font-size: 12px; font-weight: 800; letter-spacing: .06em; line-height: 1.5; text-transform: uppercase; white-space: nowrap; }
+.ko-table .ko-chip, .koh-where .ko-chip, .ko-rule-tier .ko-chip { min-width: 108px; box-sizing: border-box; text-align: center; }
 .ko-chip-off { background: #2b261e; color: var(--ko-muted); }
 
 /* Still to play: the two captains' cards, face to face */
@@ -107,7 +112,7 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
 
 /* Seeds: the rankings board. Knocked-out players get a thin crimson X (also on
    the brackets), drawn in SVG so the lines stay the same width at any size. */
-.ko-seeds { max-width: 640px; margin: 0 auto; }
+.ko-seeds { max-width: 780px; margin: 0 auto; }
 .ko-poster .ko-table { margin-bottom: 12px; font-size: 16px; }
 .ko-poster .ko-table thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 .ko-poster .ko-table th, .ko-poster .ko-table td { padding: 5px 10px; }
@@ -133,9 +138,8 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
 .koh-series[open] > summary::after, .koh-map[open] > summary::after { margin-top: -2px; transform: rotate(225deg); }
 .koh-series > summary:hover, .koh-map > summary:hover { background: rgba(242, 193, 78, .08); }
 .koh-where { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ko-text); }
-.koh-versus { display: flex; align-items: baseline; gap: 12px; font-size: 17px; font-weight: 700; }
-.koh-versus .koh-win { color: #fff; font-weight: 800; }
-.koh-versus .koh-out { color: #9b927f; font-weight: 500; }
+.koh-versus { display: flex; align-items: baseline; gap: 12px; font-size: 16px; font-weight: 700; }
+.koh-versus .koh-out { color: #857d6e; }
 .koh-sscore { color: var(--ko-gold); font-weight: 800; white-space: nowrap; }
 .koh-note { font-size: 14px; color: var(--ko-muted); }
 .koh-body { padding: 4px 16px 18px; }
@@ -144,9 +148,10 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
 .koh-table td, .koh-table thead th:not(:first-child) { width: 72px; text-align: right !important; }
 .koh-tag { margin-left: 8px; font-style: normal; font-size: 12px; font-weight: 500; color: var(--ko-muted); }
 .koh-tag-mvp { padding: 1px 9px; border-radius: 999px; background: var(--ko-gold); color: #120e07; font-weight: 800; }
-.koh-maps { display: grid; gap: 6px; }
-.koh-map { border-radius: 6px; background: #1a160f; }
-.koh-map > summary, .koh-missing { position: relative; display: grid; grid-template-columns: 24px 150px 110px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 44px 9px 12px; border-radius: 6px; }
+.koh-maps { border-top: 1px solid var(--ko-line); }
+.koh-map { border-bottom: 1px solid #2a241a; }
+.koh-forfeit { margin-top: 10px; }
+.koh-map > summary, .koh-missing { position: relative; display: grid; grid-template-columns: 24px 150px 110px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 44px 9px 10px; }
 .koh-missing { grid-template-columns: 24px 1fr; color: var(--ko-muted); }
 .koh-n { color: var(--ko-muted); }
 .koh-mode { font-weight: 700; }
@@ -156,6 +161,7 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
 .koh-score b.koh-win { color: #fff; font-weight: 800; }
 .koh-score i { font-style: normal; }
 .koh-mapwin { color: var(--ko-muted); font-size: 14px; }
+.koh-missing > :last-child { grid-column: 2 / -1; }
 .koh-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 4px 12px 12px; }
 .koh-teams .koh-cap > * { color: #fff; font-weight: 800; }
 
@@ -168,7 +174,7 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
 
 .ko-rule-tier { display: block; margin-bottom: 6px; }
 .ko-rule-tier:last-child { margin-bottom: 0; }
-.ko-rule-tier .ko-chip { min-width: 84px; margin-right: 8px; text-align: center; }
+.ko-rule-tier .ko-chip { margin-right: 8px; }
 
 /* Medium: less room between rounds */
 @container ko (max-width: 900px) {
@@ -180,11 +186,12 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
 @container ko (max-width: 640px) {
     .ko-head { flex-direction: column; align-items: flex-start; }
     .ko-art { right: -40px; opacity: .35; }
-    #koStatus, .ko-short li,     .ko-month, .ko-month select { font-size: 18px; }
+    #koStatus, .ko-short li, .ko-month, .ko-month select { font-size: 18px; }
     .sub-tabs.ko-tabs button { padding: 14px 2px; font-size: 15px; letter-spacing: .02em; }
     .ko-small, .ko-ranks, .ko-prize, .ko-state, .ko-round span, .ko-link, .koh-where, .koh-note, .koh-mapwin { font-size: 17px; }
     .ko-link { padding: 8px 0; }
     .ko-h3, .koh-subhead h4 { font-size: 21px; }
+    .ko-table .ko-chip, .koh-where .ko-chip, .ko-rule-tier .ko-chip { min-width: 124px; }
     .ko-nextlist { grid-template-columns: minmax(0, 1fr); }
     .ko-nextlist .ko-board-head h3 { font-size: 18px; }
     .ko-vs-mid, .ko-vs-score { font-size: 28px; }
@@ -214,20 +221,26 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
     .ko-chip { font-size: 14px; }
     .koh-table td, .koh-table thead th:not(:first-child) { width: 58px; }
     .koh-tag { font-size: 14px; }
+    .ko-poster .koh-players th { white-space: normal; }
+    .koh-players .koh-tag:not(.koh-tag-mvp) { display: block; margin-left: 0; }
+    .ko-poster .koh-players th, .ko-poster .koh-players td { padding: 7px 4px; }
+    .ko-board-head .ko-prize-won { font-size: 16px; }
     .koh-series > summary { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .koh-versus { font-size: 21px; }
-    .koh-map > summary { grid-template-columns: 20px minmax(0, 1fr) 100px 120px; gap: 8px; font-size: 17px; }
+    .koh-map > summary, .koh-missing { grid-template-columns: 22px 86px 92px minmax(0, 1fr); gap: 6px; padding: 9px 34px 9px 4px; font-size: 17px; }
+    .koh-map > summary > * { white-space: nowrap; }
+    .koh-mode small { display: block; }
     .koh-teams { grid-template-columns: minmax(0, 1fr); }
     .ko-short li { grid-template-columns: minmax(0, 1fr); gap: 0; }
     }
 
 /* ---------- Knock-out Cards ---------- */
 #koCards { display: grid; gap: 18px; }
-.ko-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px 14px; justify-items: center; }
+.ko-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(253px, 1fr)); gap: 30px 10px; justify-items: center; }
 .ko-card-wrap { display: grid; justify-items: center; gap: 6px; border-radius: 12px; padding: 6px; transition: box-shadow .3s; }
 .ko-card-wrap.ko-picked { box-shadow: 0 0 0 2px var(--ko-gold), 0 0 30px rgba(242,193,78,.35); }
-.ko-card-stage { position: relative; width: 280px; height: 400px; }
-.ko-card-stage > .container { margin: 0; width: 321px; transform: scale(.8); transform-origin: top left; }
+.ko-card-stage { position: relative; width: 241px; height: 375px; }
+.ko-card-stage > .container { margin: 0; width: 321px; transform: scale(.75); transform-origin: top left; }
 .ko-card-stage .card { transition: none; }
 .ko-card-stage .card-layer, .ko-card-stage .card-back-video { display: none !important; }
 /* Tier tab (bottom left) and KO tab (bottom right) mirror each other on the
@@ -245,7 +258,7 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
 .ko-card-wrap[data-ko-tier="1"] { --ko-edge: #00eaff; }
 .ko-card-wrap[data-ko-tier="2"] .ko-card-tier { background: #4ee08a; }
 .ko-card-ko > span { color: var(--ko-gold); padding: 6px 10px 6px 18px; clip-path: polygon(0 0, 100% 0, 100% 100%, 11px 100%); }
-.ko-card-meta { font-size: 12px; color: var(--ko-muted); margin-top: 12px; }
+.ko-card-meta { font-size: 13px; color: var(--ko-muted); margin-top: 12px; }
 
 /* ---------- Ratings, and the "How ratings work" popup ---------- */
 .koh-r10 { font-weight: 700; color: #d9d1bf; }
@@ -253,23 +266,22 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
 .koh-r10.koh-r-good { color: #fff; }
 .koh-r10.koh-r-low { color: #9b927f; }
 .koh-scale { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
-.koh-scale span { padding: 3px 9px; border-radius: 999px; border: 1px solid #3a3122; color: #cfc7b4; font-size: 12.5px; }
+.koh-scale span { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--ko-line); color: var(--ko-muted); font-size: 13px; }
 .koh-scale b { color: #f2c14e; }
-.popup-card.koh-popup { width: 640px; max-width: 94vw; box-sizing: border-box; }
-.koh-explain h2 { color: #f2c14e; letter-spacing: .14em; text-transform: uppercase; }
-.koh-lead { color: #e9e2d0; margin: 0 0 12px; }
-.koh-steps { display: grid; gap: 8px; margin-bottom: 12px; }
-.koh-steps div { border-left: 2px solid #f2c14e; padding: 2px 0 2px 10px; display: grid; gap: 2px; }
-.koh-steps b { color: #f2c14e; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
-.koh-steps span, .koh-foot { color: #cfc7b4; font-size: 13.5px; line-height: 1.45; }
-.koh-foot { margin: 0 0 14px; }
-.koh-explain h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #a59c88; }
-.koh-plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.koh-plist li { display: grid; grid-template-columns: 16px 1fr auto 28px; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 5px; background: rgba(255,255,255,.04); font-size: 13px; }
-.koh-plist li.koh-top { outline: 1px solid #f2c14e; }
-.koh-plist span { color: #857d6e; text-align: right; }
-.koh-plist b { color: #f1ead9; text-transform: uppercase; letter-spacing: .03em; }
-.koh-plist small { color: #857d6e; }
+.popup-card.koh-popup { width: 640px; max-width: 94vw; box-sizing: border-box; border-color: var(--ko-line); border-radius: 10px; background: #0b0906; box-shadow: 0 18px 60px #000; color: var(--ko-text); font-size: 15px; line-height: 1.45; }
+/* Phones draw the page wide and zoom it, so the popup is zoomed to match */
+.is-phone .popup-card.koh-popup { zoom: var(--ui-zoom); width: calc(94vw / var(--ui-zoom)); max-width: none; max-height: calc(84vh / var(--ui-zoom)); padding: 18px; }
+.koh-explain h2 { margin: 0 0 8px; color: var(--ko-gold); font-size: 20px; font-weight: 800; letter-spacing: 0; text-transform: none; text-align: left; }
+.koh-lead { margin: 0 0 12px; }
+.koh-explain .ko-short li { font-size: 15px; grid-template-columns: 90px minmax(0, 1fr); }
+.koh-foot { margin: 8px 0 18px; color: var(--ko-muted); font-size: 14px; }
+.koh-explain h3 { margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--ko-line); color: #fff; font-size: 16px; font-weight: 700; }
+.koh-plist { list-style: none; margin: 0; padding: 0; }
+.koh-plist li { display: grid; grid-template-columns: 20px 1fr auto 40px; gap: 10px; align-items: baseline; padding: 8px 10px; border-bottom: 1px solid #2a241a; }
+.koh-plist li:last-child { border-bottom: 0; }
+.koh-plist span, .koh-plist small { color: var(--ko-muted); }
+.koh-plist small { font-size: 14px; }
+.koh-plist .koh-r10 { text-align: right; }
 
 /* Captain's Cup MVP badge on the card: gold trophy and a count */
 .back .mvp-badge {
@@ -284,3 +296,64 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
 .back .mvp-badge[hidden] { display: none; }
 .back .mvp-badge svg { width: 19px; height: 19px; filter: drop-shadow(0 0 3px rgba(242, 193, 78, .5)); }
 .back .mvp-badge b { color: #fff; font: 900 15px/1 "Segoe UI", sans-serif; letter-spacing: .02em; text-shadow: 0 1px 2px #000; }
+
+/* ======================================================
+   MOTION
+   Plays once each time a section opens or the month changes, and is over in
+   about a second. Nothing here runs when the device asks for less motion.
+   Only up-and-down moves on boards and tables: sideways ones would upset the
+   phone fit, which measures how wide they are (js/layout.js).
+   --i is a row's or card's place in its list.
+====================================================== */
+@media (prefers-reduced-motion: no-preference) {
+    .ko-poster { --ease: cubic-bezier(.2,.7,.2,1); }
+
+    /* A slow gold glow behind the warrior */
+    .ko-head::before { content: ""; position: absolute; right: 190px; top: -60px; width: 280px; height: 260px; background: radial-gradient(closest-side, rgba(242,193,78,.34), transparent); pointer-events: none; animation: koBreathe 7s ease-in-out infinite; }
+
+    @container ko (max-width: 640px) { .ko-head::before { right: -30px; } }
+
+    /* Boards, rows and cards rise in, one after the other */
+    .ko-tier, .ko-nextlist > li, .ko-seeds, #koRules > .ko-board, #koHistory > .ko-board, #koCards > .ko-board { animation: koRise .5s var(--ease) var(--d, 0s) backwards; }
+    .ko-nextlist > li:nth-child(2), .ko-tier:nth-child(2) { --d: .09s; }
+    .ko-nextlist > li:nth-child(3), .ko-tier:nth-child(3) { --d: .18s; }
+    .ko-nextlist > li:nth-child(n+4), .ko-tier:nth-child(n+4) { --d: .27s; }
+    .ko-seeds tbody tr, .koh-series, .ko-short li { animation: koRise .4s var(--ease) calc(.08s + min(var(--i, 0), 16) * .03s) backwards; }
+    .ko-card-wrap { animation: koRise .55s var(--ease) calc(min(var(--i, 0), 10) * .06s) backwards; }
+    details[open] > .koh-body, .koh-map[open] > .koh-teams { animation: koRise .35s var(--ease) backwards; }
+    .koh-series > summary::after, .koh-map > summary::after { transition: transform .25s var(--ease), margin-top .25s; }
+
+    /* Still to play: the captains step in from each side, then VS lands */
+    .ko-vs-card { transition: translate .25s var(--ease); }
+    .ko-vs-card:hover { translate: 0 -5px; }
+    .ko-vs-card > .container { animation: koFromLeft .6s var(--ease) calc(var(--d, 0s) + .1s) backwards; }
+    .ko-vs-card:last-child > .container { animation-name: koFromRight; }
+    .ko-vs-mid { animation: koLand .45s cubic-bezier(.2,1.5,.4,1) calc(var(--d, 0s) + .45s) backwards; }
+
+    /* A streak of light across a card: once when the captains meet, and on hover */
+    .ko-vs-card::after, .ko-card-stage::after { content: ""; position: absolute; z-index: 20; pointer-events: none; border-radius: 6px; mix-blend-mode: screen; opacity: 0;
+        background: linear-gradient(112deg, transparent 42%, rgba(255,244,214,.5) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat; }
+    .ko-vs-card::after { inset: 0 calc(14px * var(--s)) calc(5px * var(--s)); animation: koStreak .9s ease-in-out calc(var(--d, 0s) + .75s); }
+    .ko-card-stage::after { inset: 0; }
+    .ko-vs-card:hover::after, .ko-card-stage:hover::after { animation: koStreakAgain .8s ease-in-out; }
+
+    /* Brackets: each round in turn, the lines draw towards the final, then the losers are crossed out */
+    .ko-cell { --t: calc(var(--d, 0s) + var(--col) * .2s); animation: koFade .4s ease-out calc(var(--t) - .1s) backwards; }
+    .ko-cell[class*="ko-join-"]::after { animation: koDraw .25s ease-in calc(var(--t) + .2s) backwards; }
+    .ko-fed::before { animation: koDraw .15s ease-out calc(var(--t) + .1s) backwards; }
+    .ko-outrow::after { animation: koDraw .4s ease-in-out calc(var(--t, calc(.3s + var(--i, 0) * .03s)) + .5s) backwards; }
+
+    /* A tier that has been won: the winner's label catches the light */
+    .ko-board-head .ko-prize-won { position: relative; overflow: hidden; }
+    .ko-prize-won::after { content: ""; position: absolute; inset: 0; opacity: 0; background: linear-gradient(112deg, transparent 40%, rgba(255,255,255,.75) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat; animation: koStreak 1s ease-in-out calc(var(--d, 0s) + 1s); }
+
+    @keyframes koRise { from { opacity: 0; translate: 0 12px; } }
+    @keyframes koFade { from { opacity: 0; } }
+    @keyframes koFromLeft { from { opacity: 0; translate: -18px 0; } }
+    @keyframes koFromRight { from { opacity: 0; translate: 18px 0; } }
+    @keyframes koLand { from { opacity: 0; scale: 1.7; } }
+    @keyframes koDraw { from { clip-path: inset(-3px 100% -3px 0); } to { clip-path: inset(-3px -3px -3px 0); } }
+    @keyframes koStreak { from { opacity: 1; background-position: 130% 0; } to { opacity: 1; background-position: -30% 0; } }
+    @keyframes koStreakAgain { from { opacity: 1; background-position: 130% 0; } to { opacity: 1; background-position: -30% 0; } }
+    @keyframes koBreathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+}

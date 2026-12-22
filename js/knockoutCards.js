@@ -1,18 +1,21 @@
 // ===============================
 // KNOCKOUT CARD STATS
 // ===============================
-// The Knockout card counts Captain's Cup maps only. Every one of those maps
+// The Knockout card counts one month's Captain's Cup maps only, so every card
+// starts again with each new Cup. Every one of those maps
 // still counts towards the overall card and Elo as normal; this is an extra
 // view on top, built beside the existing code rather than inside it.
 // A map counts when a series in knockout/YYYY-MM.json lists its mapId
-// (series.mapIds), or when the history marks it with a "cup" field.
+// (series.mapIds), or when the history marks it with a "cup" field for that month.
 // No page code, so the Three.js game can import it too.
 
 import { getPlayerName } from "./config.js";
 import { createEmptyPlayerStats, loadAllHistory } from "./data.js";
 import { buildMonthlyRankings } from "./monthly.js";
-import { loadAllKnockoutMonths } from "./knockoutData.js";
+import { loadKnockoutMonth } from "./knockoutData.js";
+import { seriesMvpCounts } from "./knockoutMvp.js";
 import { KNOCKOUT_RULES, buildTiers, effectiveTierOf, previousMonthKey, tierKey, tierName } from "./knockoutRules.js";
+import { buildModeStreaks } from "./streaks.js";
 
 // Rebuilds the card fields of current_stats.json from history maps, using the
 // Elo engine's own rules: margin T = score difference / cap (Hardpoint 200,
@@ -65,36 +68,30 @@ export function tiersForMonth(history, monthKey, override) {
     return buildTiers(ranked.map(r => r.playerId), KNOCKOUT_RULES, monthKey);
 }
 
-let poolPromise = null;
+const cupMonthOf = map => map.cup && (map.cup.month || String(map.date || "").slice(0, 7));
 
-// { players: [...card stats with .tier and .month], byId: Map, mapCount }
-// .tier / .month are the most recent cup month the player captained or played in.
-export function loadKnockoutCardPool() {
-    if (!poolPromise) {
-        poolPromise = (async () => {
-            const [history, months] = await Promise.all([loadAllHistory(), loadAllKnockoutMonths()]);
-            const cupMapIds = new Set(months.flatMap(f => f.series.flatMap(s => (s.mapIds || []).map(String))));
-            const maps = history.flatMap(day => day.maps || []).filter(m => m && (m.cup || cupMapIds.has(String(m.mapId))));
-            const stats = statsFromMaps(maps);
+async function buildPool(monthKey) {
+    const [history, file] = await Promise.all([loadAllHistory(), loadKnockoutMonth(monthKey)]);
+    const ids = new Set(file.series.flatMap(s => (s.mapIds || []).map(String)));
+    const maps = history.flatMap(day => day.maps || []).filter(m => m && (ids.has(String(m.mapId)) || cupMonthOf(m) === monthKey));
+    if (!maps.length) return { players: [], byId: new Map(), mapCount: 0 };
 
-            // Where each player last fought: their tier in the latest month with cup maps.
-            const placed = new Map();
-            for (const file of months) {
-                const ids = new Set(file.series.flatMap(s => (s.mapIds || []).map(String)));
-                const monthMaps = maps.filter(m => ids.has(String(m.mapId)) || String(m.date || "").startsWith(file.month));
-                if (!monthMaps.length) continue;
-                const tiers = tiersForMonth(history, file.month, file.tiers);
-                const tierOf = effectiveTierOf(tiers, file.series, file.forfeits, file.month);
-                monthMaps.forEach(m => ["A", "B"].forEach(k => ((m.game?.teams || {})[k] || []).forEach(pl => {
-                    const id = Number(pl.playerId);
-                    placed.set(id, { month: file.month, tier: tierOf.get(id) || null });
-                })));
-            }
+    const tierOf = effectiveTierOf(tiersForMonth(history, monthKey, file.tiers), file.series, file.forfeits, monthKey);
+    const mvps = seriesMvpCounts(file.series, new Map(maps.map(m => [m.mapId, m])));
+    const streaks = buildModeStreaks([{ maps }]);
+    const players = [...statsFromMaps(maps).values()].map(p => ({
+        ...p, name: getPlayerName(p.id), month: monthKey, tier: tierOf.get(p.id) || null,
+        mvps: mvps.get(p.id) || 0, streaks: streaks.get(p.id) || null
+    }));
+    players.sort((a, b) => (a.tier?.index ?? 99) - (b.tier?.index ?? 99) || b.mapsPlayed - a.mapsPlayed);
+    return { players, byId: new Map(players.map(p => [p.id, p])), mapCount: new Set(maps.map(m => m.mapId)).size };
+}
 
-            const players = [...stats.values()].map(p => ({ ...p, name: getPlayerName(p.id), ...(placed.get(p.id) || {}) }));
-            players.sort((a, b) => (a.tier?.index ?? 99) - (b.tier?.index ?? 99) || b.mapsPlayed - a.mapsPlayed);
-            return { players, byId: new Map(players.map(p => [p.id, p])), mapCount: new Set(maps.map(m => m.mapId)).size };
-        })().catch(error => { poolPromise = null; throw error; });
-    }
-    return poolPromise;
+const pools = new Map();
+
+// One month's cards: { players: [...card stats with .tier, .mvps and .streaks], byId: Map, mapCount }
+// Nobody has a card until their first Cup map of that month. Cached for the page's lifetime.
+export function loadKnockoutCardPool(monthKey) {
+    if (!pools.has(monthKey)) pools.set(monthKey, buildPool(monthKey).catch(error => { pools.delete(monthKey); throw error; }));
+    return pools.get(monthKey);
 }

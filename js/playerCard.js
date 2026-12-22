@@ -12,7 +12,6 @@ import { cardRatings, ratingTierClass } from "./ratings.js";
 import { reduceMotion, setRatingColor } from "./ui.js";
 import { hideCardTape, showCardTape } from "./cardTape.js";
 import { openModeModal } from "./modeModal.js";
-import { loadMvpCounts } from "./knockoutMvp.js";
 import { loadModeStreaks, streakTier } from "./streaks.js";
 import { lastMonthWinner } from "./monthWinner.js";
 
@@ -25,8 +24,8 @@ const TROPHY_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGra
 
 // Shows "trophy xN" on a card once the player has won a Cup series MVP.
 // It sits in the top corner opposite the rating banner. Only the Knock-out
-// Cards show it (fillCard's mvpBadge option); every other card has none.
-function updateMvpBadge(card, p, right) {
+// Cards show it (fillCard's cup option), counting that month's series; every other card has none.
+function updateMvpBadge(card, n, right) {
     let badge = card.querySelector(".mvp-badge");
     if (!badge) {
         badge = document.createElement("div");
@@ -34,15 +33,9 @@ function updateMvpBadge(card, p, right) {
         card.querySelector(".back").appendChild(badge);
     }
     badge.classList.toggle("mvp-badge-left", right);
-    badge.hidden = true;
-    card.dataset.mvpFor = String(p.id);
-    loadMvpCounts().then(counts => {
-        if (card.dataset.mvpFor !== String(p.id)) return;     // another player was opened meanwhile
-        const n = counts.get(Number(p.id)) || 0;
-        badge.hidden = n === 0;
-        badge.title = n ? `Captain's Cup series MVP ×${n}` : "";
-        badge.innerHTML = n ? `${trophySvg()}<b>×${n}</b>` : "";
-    });
+    badge.hidden = !n;
+    badge.title = n ? `Captain's Cup series MVP ×${n}` : "";
+    badge.innerHTML = n ? `${trophySvg()}<b>×${n}</b>` : "";
     return badge;
 }
 
@@ -51,11 +44,11 @@ function updateMvpBadge(card, p, right) {
 // see-through over the orb glass so the orb still shows.
 const STREAK_ORBS = [["hp", "streak-hp", "Hardpoint"], ["overload", "streak-overload", "Overload"], ["snd", "streak-snd", "Search & Destroy"]];
 
-function updateStreakFire(card, p) {
+function updateStreakFire(card, p, cup) {
     const back = card.querySelector(".back");
     card.dataset.streakFor = String(p.id);
     back.querySelectorAll(".streak-fire").forEach(el => el.remove());
-    loadModeStreaks().then(streaks => {
+    (cup ? Promise.resolve(new Map([[Number(p.id), p.streaks]])) : loadModeStreaks()).then(streaks => {
         if (card.dataset.streakFor !== String(p.id)) return;     // another player was opened meanwhile
         back.querySelectorAll(".streak-fire").forEach(el => el.remove());
         const rec = streaks.get(Number(p.id));
@@ -266,8 +259,15 @@ function elasticFlip(card) {
    Fills the shared card markup (#playerModal .container) for one player.
    Used by the popup, the Head-to-Head cards and the Knock-out Cards.
 ---------------------------- */
-export function fillCard(card, p, players, { clickableModes = false, mvpBadge = false } = {}) {
+// cup: a Knock-out Card. p is one month's Cup stats with its own .mvps and .streaks (js/knockoutCards.js);
+// a mode not played that month shows a dash and stays out of the overall rating.
+export function fillCard(card, p, players, { clickableModes = false, cup = false } = {}) {
     const ratings = cardRatings(p, players);
+    const unplayed = mode => cup && mode.wins + mode.losses === 0;
+    if (cup) {
+        const played = [ratings.hp, ratings.overload, ratings.snd].filter(mode => !unplayed(mode));
+        ratings.overall = played.length ? Math.round(played.reduce((sum, mode) => sum + mode.rating, 0) / played.length) : "–";
+    }
 
     card.classList.remove(...TIER_CLASSES, ...ADJUST_CLASSES);
     const tier = ratingTierClass(ratings.overall);
@@ -292,22 +292,22 @@ export function fillCard(card, p, players, { clickableModes = false, mvpBadge = 
         [card.querySelector(".col3.row1"), "Search & Destroy", ratings.snd]
     ];
     circles.forEach(([el, name, mode]) => {
-        el.textContent = mode.rating;
-        setRatingColor(el, mode.rating);
-        el.onclick = clickableModes ? () => openModeModal(name, mode, p) : null;
-        el.classList.toggle("mode-click", clickableModes);   // pointer cursor (sharedLook.css)
+        const blank = unplayed(mode), clickable = clickableModes && !blank;
+        el.textContent = blank ? "–" : mode.rating;
+        setRatingColor(el, blank ? NaN : mode.rating);
+        el.onclick = clickable ? () => openModeModal(name, mode, p) : null;
+        el.classList.toggle("mode-click", clickable);   // pointer cursor (sharedLook.css)
     });
 
     card.querySelector(".back").style.backgroundImage = backgroundFor(p.id);
-    updateStreakFire(card, p);
+    updateStreakFire(card, p, cup);
     const statEls = [ratingEl, ...circles.map(([el]) => el)];
-    if (!mvpBadge) {
+    if (!cup) {
         // The trophy belongs to the Knock-out Cards only: drop any copy on this card.
         card.querySelector(".mvp-badge")?.remove();
-        delete card.dataset.mvpFor;
         return statEls;
     }
-    return [...statEls, updateMvpBadge(card, p, right)];
+    return [...statEls, updateMvpBadge(card, p.mvps || 0, right)];
 }
 
 /* ---------------------------

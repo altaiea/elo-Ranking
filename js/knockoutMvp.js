@@ -29,8 +29,6 @@
 // 57-99 scale against every map in history, if a rating is ever wanted.
 
 import { percentile, scaleRating } from "./ratings.js";
-import { loadAllHistory } from "./data.js";
-import { loadAllKnockoutMonths } from "./knockoutData.js";
 
 const KD_WEIGHT = 0.36;       // rules.py KD_WEIGHT
 const KILL_WEIGHT = 2.5;      // rules.py DAMAGE_WEIGHT ("damage" = kills x 100, so its share = kill share)
@@ -149,27 +147,14 @@ export function seriesMvp(series, mapsById) {
     return board.length ? board[0].playerId : null;
 }
 
-// How many series MVPs each player has won, over every Cup month.
+// How many of these series each player was the MVP of: Map id -> count.
 // Only finished series count (a winner is recorded), so a series in
-// progress never hands out an MVP early. Cached for the page's lifetime.
-let countsPromise = null;
-export function loadMvpCounts() {
-    if (!countsPromise) {
-        countsPromise = Promise.all([loadAllHistory(), loadAllKnockoutMonths()]).then(([history, months]) => {
-            const mapsById = new Map();
-            history.forEach(day => (day.maps || []).forEach(m => mapsById.set(m.mapId, m)));
-            const counts = new Map();
-            months.forEach(month => (month.series || []).forEach(series => {
-                if (!series.winner) return;
-                const id = seriesMvp(series, mapsById);
-                if (id !== null) counts.set(id, (counts.get(id) || 0) + 1);
-            }));
-            return counts;
-        }).catch(error => {
-            countsPromise = null;
-            console.warn("MVP counts could not be loaded:", error);
-            return new Map();
-        });
-    }
-    return countsPromise;
+// progress never hands out an MVP early.
+export function seriesMvpCounts(series, mapsById) {
+    const counts = new Map();
+    (series || []).forEach(s => {
+        const id = s.winner ? seriesMvp(s, mapsById) : null;
+        if (id !== null) counts.set(id, (counts.get(id) || 0) + 1);
+    });
+    return counts;
 }

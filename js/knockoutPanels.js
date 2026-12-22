@@ -7,7 +7,19 @@
 
 const panels = ["koBracket", "koHistory", "koStandings", "koCards", "koRules"];
 
+// The gold marker glides from the old tab to the new one (skipped when the device asks for less motion).
+function glideMarker(from, to) {
+    if (!from?.offsetWidth || from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    const zoom = b.width / to.offsetWidth || 1;                 // phones zoom the page
+    to.animate([
+        { transform: `translateX(${(a.left - b.left) / zoom}px) scaleX(${a.width / b.width})` },
+        { transform: "none" }
+    ], { duration: 340, easing: "cubic-bezier(.3,.7,.2,1)", pseudoElement: "::before" });
+}
+
 export function showKnockoutPanel(selected) {
+    glideMarker(panels.map(id => document.getElementById(id + "Button")).find(b => b.classList.contains("on")), document.getElementById(selected + "Button"));
     for (const id of panels) {
         const button = document.getElementById(id + "Button");
         const active = id === selected;

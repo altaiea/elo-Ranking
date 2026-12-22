@@ -34,7 +34,7 @@ month's file only needs the series that have been played.
   both sets for 2x Bo5), not map by map.
 - `dates`: the history days the series' maps were played on.
 - `mapIds`: the `mapId` of every map in the series (from `history/`). These
-  maps make up the Knockout card. They still count for the overall card and
+  maps make up that month's Knockout cards. They still count for the overall card and
   Elo as normal. (A map in `history/` with a `"cup"` field counts too.)
 - Optional `tiers`: `[[ids], [ids], ...]` overrides the automatic tiers for
   the month, for example when someone is away.

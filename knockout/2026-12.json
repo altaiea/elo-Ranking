@@ -231,44 +231,6 @@
       }
     },
     {
-      "id": "2026-12-12-16",
-      "captains": [
-        12,
-        16
-      ],
-      "tier": 2,
-      "tierPlayers": [
-        11,
-        12,
-        16,
-        17,
-        13
-      ],
-      "round": 1,
-      "final": false,
-      "format": "2x Bo5",
-      "wager": false,
-      "score": [
-        0,
-        3
-      ],
-      "sets": [
-        [
-          0,
-          3
-        ]
-      ],
-      "dates": [
-        "2026-12-14"
-      ],
-      "mapIds": [
-        "map-991cefd5d85739fa7789064897154707106fe7ded5deba96e8af5d2e8107f061",
-        "map-ce8e5ad98c7dda6597affcfe57ed0c2e223a220476849f1a1f9fbd9acc937375",
-        "map-761792dec78bcb46f81410a4051ba6fe8fea446dab784d3368cd7ac342db1d3c"
-      ],
-      "complete": false
-    },
-    {
       "id": "2026-12-3-4",
       "captains": [
         3,
@@ -560,6 +522,82 @@
         "4": 0.022389040540185572,
         "9": 0.022389040540185572
       }
+    },
+    {
+      "id": "2026-12-12-16",
+      "captains": [
+        12,
+        16
+      ],
+      "tier": 2,
+      "tierPlayers": [
+        11,
+        12,
+        16,
+        17,
+        13
+      ],
+      "round": 1,
+      "final": false,
+      "format": "2x Bo5",
+      "wager": false,
+      "score": [
+        0,
+        6
+      ],
+      "sets": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dates": [
+        "2026-12-14",
+        "2026-12-24"
+      ],
+      "mapIds": [
+        "map-991cefd5d85739fa7789064897154707106fe7ded5deba96e8af5d2e8107f061",
+        "map-ce8e5ad98c7dda6597affcfe57ed0c2e223a220476849f1a1f9fbd9acc937375",
+        "map-761792dec78bcb46f81410a4051ba6fe8fea446dab784d3368cd7ac342db1d3c",
+        "map-aebdf0574fd7ea5cfc15f6bc4e4401f6ece2a9a47ddefc7910dd65d7f3256ec9",
+        "map-a025d41eb590f9d25e3c210f8b4034cd622d8d8d635c64abd073453bba59cfe6",
+        "map-5cea5171c8be1ef9592021ca5a42fbafb89eaa2d10719cfbc9eb955a49a25be9"
+      ],
+      "complete": true,
+      "decider": true,
+      "winner": 16,
+      "decidedBy": "sets",
+      "captainElo": {
+        "12": {
+          "seriesTotal": -6.201692279956774,
+          "extra": -3.100846139978387,
+          "bonus": 0,
+          "multiplier": 1.5
+        },
+        "16": {
+          "seriesTotal": 6.79941678833211,
+          "extra": 3.399708394166055,
+          "bonus": 20.0,
+          "multiplier": 1.5
+        }
+      },
+      "balance": {
+        "1": -0.024905187848972332,
+        "5": -0.024905187848972332,
+        "8": -0.049810375697944664,
+        "3": -0.049810375697944664,
+        "4": -0.049810375697944664,
+        "10": -0.049810375697944664,
+        "9": -0.024905187848972332,
+        "11": -5.024905187848972,
+        "12": -5.0,
+        "17": -5.0,
+        "13": -5.0
+      }
     }
   ],
   "tiers": [
@@ -585,7 +623,7 @@
       13
     ]
   ],
-  "updatedAt": "2026-12-22T02:43:38.136064Z",
+  "updatedAt": "2026-12-24T21:47:28.630566Z",
   "forfeits": [
     11,
     17,

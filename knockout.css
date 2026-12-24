@@ -73,7 +73,7 @@
 .ko-vs-name > * { grid-area: 1 / 1; }
 .ko-vs-name i, .ko-vs-mid i { font-style: normal; opacity: 0; }       /* what it said before the win */
 .ko-board-head > .ko-vs-prize { color: var(--c); font-size: 14px; font-weight: 800; letter-spacing: 0; text-transform: none; white-space: nowrap; }
-.ko-nextlist:has(.ko-vs-decided) .ko-vs { padding: 14px 0 8px; }       /* room for the crown and the ribbon; every board, so the cards line up */
+.ko-nextlist:has(.ko-vs-decided) .ko-vs { padding: calc(86px * var(--s)) 0 8px; }       /* room for the crown and the ribbon; every board, so the cards line up */
 .ko-vs-score .ko-vs-less { color: var(--ko-muted); }
 .ko-vs-decided .ko-vs-mid { position: relative; z-index: 1; color: var(--c); text-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); }
 .ko-vs-mid i { position: absolute; top: 50%; left: 50%; translate: -50% -50%; }
@@ -92,9 +92,9 @@
 .ko-vs-ribbon { position: absolute; z-index: 5; left: calc(-6px * var(--s)); right: calc(-6px * var(--s)); bottom: calc(-18px * var(--s)); height: calc(52px * var(--s)); display: grid; place-items: center; pointer-events: none;
     background: linear-gradient(180deg, color-mix(in srgb, var(--c) 60%, #fff), var(--c) 45%, color-mix(in srgb, var(--c) 72%, #000)); clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%);
     color: #120e07; font-size: calc(31px * var(--s)); font-weight: 900; letter-spacing: .2em; text-indent: .2em; line-height: 1; }
-.ko-vs-crown { position: absolute; z-index: 6; left: 50%; top: calc(-46px * var(--s)); width: calc(118px * var(--s)); margin-left: calc(-59px * var(--s)); pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.75)); }
-.ko-vs-crown path { fill: var(--c); stroke: #1a130a; stroke-width: 2; stroke-linejoin: round; }
-.ko-vs-crown circle { fill: #fff; stroke: #1a130a; stroke-width: 1.5; }
+/* The crown, worn at an angle on the card's top right corner */
+.ko-vs-crown { position: absolute; z-index: 6; left: calc(215px * var(--s)); bottom: calc(100% - 50px * var(--s)); width: calc(150px * var(--s)); height: auto; rotate: 22deg; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.ko-vs-crown-back { z-index: -1; }
 /* The crimson X of the brackets and Seeds, one stroke at a time */
 .ko-vs-slash { position: absolute; z-index: 4; inset: 5% 6% 7%; pointer-events: none; filter: drop-shadow(0 0 4px rgba(224, 83, 63, .8)); }
 .ko-vs-slash svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -437,6 +437,6 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
     @keyframes koRing { from { opacity: 1; scale: .5; } to { opacity: 0; scale: 2.6; } }
     @keyframes koSpark { 0% { opacity: 0; } 12% { opacity: 1; } to { opacity: 0; translate: var(--dx) var(--dy); scale: .3; } }
     @keyframes koRibbon { from { opacity: 0; scale: 0 1; } }
-    @keyframes koCrown { 0% { opacity: 0; translate: 0 -70px; rotate: -16deg; } 30% { opacity: 1; } 75% { translate: 0 0; rotate: 0deg; } 87% { translate: 0 -7px; rotate: 4deg; } }
+    @keyframes koCrown { 0% { opacity: 0; translate: 14px -70px; rotate: 2deg; } 30% { opacity: 1; } 75% { translate: 0 0; rotate: 22deg; } 87% { translate: 0 -6px; rotate: 17deg; } }
     @keyframes koBreathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 }

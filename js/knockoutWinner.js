@@ -10,9 +10,10 @@ import { escapeHtml } from "./ui.js";
 
 const STAGGER = 2.8;        // seconds between tiers that play at the same time
 const SPARKS = 16;
+const CROWNS = ["premier", "swing", "challenger"];     // knockout/crown-*.webp
 
-// Laid over a captain's card.
-export function winnerCardHtml(won) {
+// Laid over a captain's card. tierIndex picks the crown: purple for Premier, silver for Swing, copper-penny bronze below.
+export function winnerCardHtml(won, tierIndex) {
     if (!won) {
         const stroke = d => `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}"/></svg>`;
         return `<span class="ko-vs-slash" aria-hidden="true">${stroke("M4 3 L96 97")}${stroke("M96 3 L4 97")}</span>`;
@@ -22,8 +23,9 @@ export function winnerCardHtml(won) {
         const x = (i + .5) / SPARKS * 100;
         return `<span class="ko-vs-spark" style="--x:${x.toFixed(0)}%;--w:${2 + i * 7 % 3}px;--dx:${((x - 50) * .9).toFixed(0)}px;--dy:${-(90 + i * 7 % 16 * 9)}px;--life:${(.9 + i * 5 % 8 * .1).toFixed(1)}s;--late:${(i * 7 % 10 * .04).toFixed(2)}s"></span>`;
     }).join("");
-    const crown = `<svg class="ko-vs-crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M6 38 L2 12 L18 23 L32 5 L46 23 L62 12 L58 38 Z"/><circle cx="32" cy="29" r="3.5"/><circle cx="17" cy="31" r="2.6"/><circle cx="47" cy="31" r="2.6"/></svg>`;
-    return `<span class="ko-vs-rays"></span><span class="ko-vs-ring"></span><span class="ko-vs-glow"></span>${sparks}${crown}<span class="ko-vs-ribbon">WINNER</span>`;
+    // The crown is worn on the card's corner: its back half goes behind the card, its front half over it.
+    const crown = half => `<img class="ko-vs-crown ko-vs-crown-${half}" src="knockout/crown-${CROWNS[tierIndex] || CROWNS.at(-1)}-${half}.webp" width="360" height="350" alt="">`;
+    return `<span class="ko-vs-rays"></span><span class="ko-vs-ring"></span><span class="ko-vs-glow"></span>${crown("back")}${sparks}${crown("front")}<span class="ko-vs-ribbon">WINNER</span>`;
 }
 
 // The heading: "Final", then "SION wins".

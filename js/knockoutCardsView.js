@@ -37,7 +37,7 @@ function buildCard(p, pool, clickableModes = true) {
     return container;
 }
 
-// Puts each captain's card into the [data-ko-vs="id"] places of Still to play.
+// Puts each captain's card into the [data-ko-vs="id"] places of the head to heads.
 export async function fillVersusCards(box, monthKey) {
     const pool = await loadKnockoutCardPool(monthKey);
     if (monthKey !== monthNow) return;      // another month was picked meanwhile

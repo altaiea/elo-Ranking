@@ -47,16 +47,17 @@
 .ko-table .ko-chip, .koh-where .ko-chip, .ko-rule-tier .ko-chip { min-width: 108px; box-sizing: border-box; text-align: center; }
 .ko-chip-off { background: #2b261e; color: var(--ko-muted); }
 
-/* Still to play: the two captains' cards, face to face */
+/* Head to heads: the two captains' cards, face to face */
 #koNext:not(:empty) { margin-bottom: 30px; }
 .ko-nextlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
 .ko-nextlist .ko-board { container-type: inline-size; container-name: vs; padding: 14px; }
 .ko-nextlist .ko-board-head { align-items: center; }
 .ko-nextlist .ko-board-head h3 { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 15px; }
-.ko-vs { --s: .4; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.ko-vs { --s: .4; max-width: 620px; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
 .ko-vs-card { position: relative; width: calc(350px * var(--s)); height: calc(505px * var(--s)); display: grid; place-items: center; border-radius: 8px; font-size: 18px; cursor: pointer; }
+.ko-vs-face { position: absolute; inset: 0; display: grid; place-items: center; }
 .ko-vs-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.ko-vs-card > .container { position: absolute; left: 0; top: 0; margin: 0; width: 321px; transform: translateX(calc(14px * var(--s))) scale(var(--s)); transform-origin: top left; pointer-events: none; }
+.ko-vs-face > .container { position: absolute; left: 0; top: 0; margin: 0; width: 321px; transform: translateX(calc(14px * var(--s))) scale(var(--s)); transform-origin: top left; pointer-events: none; }
 .ko-vs-card .card { transition: none; }
 .ko-vs-card .card-layer, .ko-vs-card .card-back-video { display: none !important; }
 .ko-vs-mid { display: grid; justify-items: center; text-align: center; color: var(--ko-gold); font-size: 24px; font-weight: 900; line-height: 1.1; text-shadow: 0 0 14px rgba(242,193,78,.45); }
@@ -64,6 +65,45 @@
 .ko-vs-score { font-size: 21px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 @container vs (min-width: 400px) { .ko-vs { --s: .5; } }
 @container vs (min-width: 500px) { .ko-vs { --s: .6; } .ko-vs-mid, .ko-vs-score { font-size: 34px; } }
+
+/* A tier that has been won: the head to head stays, with its winner declared (js/knockoutWinner.js).
+   This is how it looks at rest; the MOTION section below plays its way here. */
+.ko-vs-decided { position: relative; overflow: clip; }
+.ko-vs-name { display: grid; align-items: center; color: #fff; white-space: nowrap; }
+.ko-vs-name > * { grid-area: 1 / 1; }
+.ko-vs-name i, .ko-vs-mid i { font-style: normal; opacity: 0; }       /* what it said before the win */
+.ko-board-head > .ko-vs-prize { color: var(--c); font-size: 14px; font-weight: 800; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.ko-nextlist:has(.ko-vs-decided) .ko-vs { padding: 14px 0 8px; }       /* room for the crown and the ribbon; every board, so the cards line up */
+.ko-vs-score .ko-vs-less { color: var(--ko-muted); }
+.ko-vs-decided .ko-vs-mid { position: relative; z-index: 1; color: var(--c); text-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); }
+.ko-vs-mid i { position: absolute; top: 50%; left: 50%; translate: -50% -50%; }
+.ko-vs-won { z-index: 2; scale: 1.03; }
+.ko-vs-lost { scale: .93; rotate: var(--tilt); }
+.ko-vs-card { --tilt: -2.5deg; }
+.ko-vs-card:last-child { --tilt: 2.5deg; }
+.ko-vs-lost .ko-vs-face { filter: grayscale(.9) brightness(.5); }
+.ko-vs-glow { position: absolute; z-index: -1; inset: -14%; border-radius: 30%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 85%, transparent) 55%, transparent); opacity: .55; pointer-events: none; }
+.ko-vs-rays { position: absolute; z-index: -2; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; translate: -50% -50%; opacity: .16; pointer-events: none;
+    background: repeating-conic-gradient(var(--c) 0 7deg, transparent 7deg 20deg); -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 88%); mask-image: radial-gradient(closest-side, #000 20%, transparent 88%); }
+.ko-vs-ring, .ko-vs-spark { position: absolute; pointer-events: none; opacity: 0; }
+.ko-vs-ring { left: 50%; top: 50%; width: 100%; aspect-ratio: 1; margin: -50% 0 0 -50%; border-radius: 50%; border: 3px solid var(--c); box-sizing: border-box; }
+.ko-vs-spark { z-index: 4; left: var(--x); bottom: 4%; width: var(--w); height: var(--w); border-radius: 50%; background: #fff6dc; box-shadow: 0 0 6px 2px var(--c); }
+/* The ribbon sits on the card's bottom edge, under the name */
+.ko-vs-ribbon { position: absolute; z-index: 5; left: calc(-6px * var(--s)); right: calc(-6px * var(--s)); bottom: calc(-18px * var(--s)); height: calc(52px * var(--s)); display: grid; place-items: center; pointer-events: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 60%, #fff), var(--c) 45%, color-mix(in srgb, var(--c) 72%, #000)); clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%);
+    color: #120e07; font-size: calc(31px * var(--s)); font-weight: 900; letter-spacing: .2em; text-indent: .2em; line-height: 1; }
+.ko-vs-crown { position: absolute; z-index: 6; left: 50%; top: calc(-46px * var(--s)); width: calc(118px * var(--s)); margin-left: calc(-59px * var(--s)); pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.75)); }
+.ko-vs-crown path { fill: var(--c); stroke: #1a130a; stroke-width: 2; stroke-linejoin: round; }
+.ko-vs-crown circle { fill: #fff; stroke: #1a130a; stroke-width: 1.5; }
+/* The crimson X of the brackets and Seeds, one stroke at a time */
+.ko-vs-slash { position: absolute; z-index: 4; inset: 5% 6% 7%; pointer-events: none; filter: drop-shadow(0 0 4px rgba(224, 83, 63, .8)); }
+.ko-vs-slash svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ko-vs-slash path { fill: none; stroke: #e0533f; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+/* Three head to heads in two columns: Premier takes the top row */
+@container ko (min-width: 696px) and (max-width: 1051px) {
+    .ko-nextlist > li:first-child:nth-last-child(odd):not(:last-child) { grid-column: 1 / -1; }
+}
 
 /* State of a match */
 .ko-state { font-size: 13px; color: var(--ko-muted); }
@@ -195,6 +235,7 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
     .ko-nextlist { grid-template-columns: minmax(0, 1fr); }
     .ko-nextlist .ko-board-head h3 { font-size: 18px; }
     .ko-vs-mid, .ko-vs-score { font-size: 28px; }
+    .ko-board-head > .ko-vs-prize { font-size: 17px; }
     .ko-vs-mid small { font-size: 16px; }
     .ko-bracket { grid-template-columns: minmax(0, 1fr); }
     .ko-round, .ko-cell { grid-column: 1; grid-row: auto; }
@@ -323,11 +364,11 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
     details[open] > .koh-body, .koh-map[open] > .koh-teams { animation: koRise .35s var(--ease) backwards; }
     .koh-series > summary::after, .koh-map > summary::after { transition: transform .25s var(--ease), margin-top .25s; }
 
-    /* Still to play: the captains step in from each side, then VS lands */
+    /* Head to heads: the captains step in from each side, then VS lands */
     .ko-vs-card { transition: translate .25s var(--ease); }
     .ko-vs-card:hover { translate: 0 -5px; }
-    .ko-vs-card > .container { animation: koFromLeft .6s var(--ease) calc(var(--d, 0s) + .1s) backwards; }
-    .ko-vs-card:last-child > .container { animation-name: koFromRight; }
+    .ko-vs-face > .container { animation: koFromLeft .6s var(--ease) calc(var(--d, 0s) + .1s) backwards; }
+    .ko-vs-card:last-child .container { animation-name: koFromRight; }
     .ko-vs-mid { animation: koLand .45s cubic-bezier(.2,1.5,.4,1) calc(var(--d, 0s) + .45s) backwards; }
 
     /* A streak of light across a card: once when the captains meet, and on hover */
@@ -336,6 +377,34 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
     .ko-vs-card::after { inset: 0 calc(14px * var(--s)) calc(5px * var(--s)); animation: koStreak .9s ease-in-out calc(var(--d, 0s) + .75s); }
     .ko-card-stage::after { inset: 0; }
     .ko-vs-card:hover::after, .ko-card-stage:hover::after { animation: koStreakAgain .8s ease-in-out; }
+
+    /* A tier win. Nothing moves until the board is on screen (.ko-play). --t is when the win starts: after the
+       captains have met, and after any other tier playing at the same time (--wait). */
+    .ko-vs-decided { --t: calc(var(--wait, 0s) + 1.3s); }
+    .ko-vs-decided:not(.ko-play) :is(.ko-board-head, .ko-vs) *, .ko-vs-decided:not(.ko-play) .ko-vs-card::after { animation-play-state: paused; }
+    .ko-vs-decided .ko-vs-mid { animation: none; }
+    /* 1. VS gives way to the score */
+    .ko-vs-mid i { animation: koLand .45s cubic-bezier(.2,1.5,.4,1) .45s backwards, koVsOut .2s ease-in var(--t) backwards; }
+    .ko-vs-mid i ~ * { animation: koStamp .4s cubic-bezier(.2,1.4,.4,1) calc(var(--t) + .18s) backwards; }
+    /* 2. Two strokes cross out the other captain, whose card takes the hit */
+    .ko-vs-slash svg { animation: koStroke .16s ease-in calc(var(--t) + .6s) backwards; }
+    .ko-vs-slash svg + svg { animation-delay: calc(var(--t) + .8s); }
+    .ko-vs-lost { animation: koHit .7s var(--ease) calc(var(--t) + .72s) backwards; }
+    .ko-vs-lost .ko-vs-face { animation: koDim .6s ease-out calc(var(--t) + .9s) backwards; }
+    /* 3. The winner surges forward */
+    .ko-vs-won { animation: koSurge .8s var(--ease) calc(var(--t) + 1.3s) backwards; }
+    .ko-vs-glow { animation: koGlowIn .6s ease-out calc(var(--t) + 1.3s) backwards, koGlow 4.5s ease-in-out calc(var(--t) + 2.6s) infinite; }
+    .ko-vs-rays { animation: koRays 1.8s ease-out calc(var(--t) + 1.3s) backwards; }
+    .ko-vs-ring { animation: koRing .8s ease-out calc(var(--t) + 1.35s); }
+    .ko-vs-spark { animation: koSpark var(--life) ease-out calc(var(--t) + 1.35s + var(--late)); }
+    /* 4. The ribbon opens, the heading names the winner, and light runs across the card */
+    .ko-vs-ribbon { animation: koRibbon .4s var(--ease) calc(var(--t) + 1.65s) backwards; }
+    .ko-vs-name i { animation: koGone .25s ease-in calc(var(--t) + 1.55s) backwards; }
+    .ko-vs-name b, .ko-vs-prize { animation: koRise .4s var(--ease) calc(var(--t) + 1.75s) backwards; }
+    /* 5. Last, the crown drops onto the card */
+    .ko-vs-crown { animation: koCrown .55s cubic-bezier(.5,0,.9,.6) calc(var(--t) + 2.05s) backwards; }
+    .ko-vs-won:not(:hover)::after { animation-delay: calc(var(--t) + 2.6s); }
+    .ko-vs-lost::after, .ko-vs-lost:hover::after { animation: none; }
 
     /* Brackets: each round in turn, the lines draw towards the final, then the losers are crossed out */
     .ko-cell { --t: calc(var(--d, 0s) + var(--col) * .2s); animation: koFade .4s ease-out calc(var(--t) - .1s) backwards; }
@@ -355,5 +424,19 @@ button.ko-pname:hover { text-decoration: underline; text-underline-offset: 3px; 
     @keyframes koDraw { from { clip-path: inset(-3px 100% -3px 0); } to { clip-path: inset(-3px -3px -3px 0); } }
     @keyframes koStreak { from { opacity: 1; background-position: 130% 0; } to { opacity: 1; background-position: -30% 0; } }
     @keyframes koStreakAgain { from { opacity: 1; background-position: 130% 0; } to { opacity: 1; background-position: -30% 0; } }
+    @keyframes koVsOut { from { opacity: 1; } to { opacity: 0; scale: .3; } }
+    @keyframes koGone { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes koStamp { from { opacity: 0; scale: 2.4; } }
+    @keyframes koStroke { from { clip-path: inset(-5% -5% 105%); } to { clip-path: inset(-5%); } }
+    @keyframes koHit { 0% { scale: 1; rotate: 0deg; } 18% { scale: .9; rotate: calc(var(--tilt) * 2.4); } 45% { scale: .95; rotate: calc(var(--tilt) * .4); } }
+    @keyframes koDim { from { filter: grayscale(0) brightness(1); } }
+    @keyframes koSurge { 0% { scale: 1; } 30% { scale: 1.12; } }
+    @keyframes koGlowIn { from { opacity: 0; scale: .7; } 40% { opacity: 1; scale: 1.1; } }
+    @keyframes koGlow { 50% { opacity: .3; } }
+    @keyframes koRays { from { opacity: 0; scale: .3; rotate: -50deg; } 25% { opacity: .6; } }
+    @keyframes koRing { from { opacity: 1; scale: .5; } to { opacity: 0; scale: 2.6; } }
+    @keyframes koSpark { 0% { opacity: 0; } 12% { opacity: 1; } to { opacity: 0; translate: var(--dx) var(--dy); scale: .3; } }
+    @keyframes koRibbon { from { opacity: 0; scale: 0 1; } }
+    @keyframes koCrown { 0% { opacity: 0; translate: 0 -70px; rotate: -16deg; } 30% { opacity: 1; } 75% { translate: 0 0; rotate: 0deg; } 87% { translate: 0 -7px; rotate: 4deg; } }
     @keyframes koBreathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 }

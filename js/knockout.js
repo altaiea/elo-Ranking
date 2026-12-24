@@ -1,8 +1,8 @@
 /* ======================================================
    KNOCKOUT TAB (Captain's Cup)
    Each month's tiers come from the previous month's final Monthly Rankings
-   (js/monthly.js). Sections: Bracket (what is still to play, then every tier
-   left to right), Results, Seeds, Cards and Rules (js/knockoutPanels.js).
+   (js/monthly.js). Sections: Bracket (the matches still to play and each tier's
+   winner, then every tier left to right), Results, Seeds, Cards and Rules (js/knockoutPanels.js).
    Results come from knockout/YYYY-MM.json.
    The rules and bracket maths live in js/knockoutRules.js.
 ====================================================== */
@@ -16,6 +16,7 @@ import { fillVersusCards, openKnockoutCards, setKnockoutCardsMonth } from "./kno
 import { renderKnockoutRules } from "./knockoutRulesView.js";
 import { openKnockoutSeries, renderKnockoutHistory, seriesKey, seriesNote, setupKnockoutHistory } from "./knockoutHistoryView.js";
 import { setupKnockoutPanels } from "./knockoutPanels.js";
+import { playTierWins, winnerCardHtml, winnerHeadHtml, winnerMidHtml } from "./knockoutWinner.js";
 
 const tierColour = index => `var(--ko-tier-${index <= 2 ? index : "x"})`;   // Premier gold, Swing silver, Challenger bronze
 const shortMonth = monthKey => {
@@ -84,10 +85,10 @@ async function init() {
         if (player) openKnockoutCards(Number(player.dataset.koPlayer));
     });
     document.getElementById("koNext").addEventListener("keydown", e => {
-        const card = (e.key === "Enter" || e.key === " ") && e.target.closest("[data-ko-vs]");
+        const card = (e.key === "Enter" || e.key === " ") && e.target.closest(".ko-vs-card");
         if (!card) return;
         e.preventDefault();
-        openKnockoutCards(Number(card.dataset.koVs));
+        openKnockoutCards(Number(card.dataset.koPlayer));
     });
     await renderMonth(selected);
 }
@@ -137,7 +138,8 @@ async function renderMonth(monthKey) {
     renderKnockoutHistory(cup, history, stagesOf(draws));
     renderKnockoutRules(month.qualifier, month.label);
     nextBox.innerHTML = nextMatches(draws, month);
-    fillVersusCards(nextBox, monthKey).catch(error => console.error("Could not draw the cards:", error));     // the names stay
+    fillVersusCards(nextBox, monthKey).catch(error => console.error("Could not draw the cards:", error))     // the names stay
+        .then(() => playTierWins(nextBox));
     tiersBox.innerHTML = draws.map(d => tierSection(d, month)).join("");
     seedsBox.innerHTML = seedsTable(monthly, seedMonth, effectiveTierOf(tiers, cup.series, cup.forfeits, monthKey), draws, month, cup.note);
 }
@@ -150,6 +152,8 @@ const isFinal = (draw, match) => !draw.qualifier && match.round === draw.bracket
 // The match that decides a tier: the final, or an earlier one when everybody on the other side forfeited.
 const decides = (draw, match) => !draw.qualifier && !match.void && !match.walkover &&
     draw.bracket.rounds.slice(match.round + 1).every((round, i) => round[match.index >> (i + 1)].walkover);
+// The +20 is paid with a series, so a tier won by forfeit has none.
+const bonusPaid = match => Boolean(match.series && match.winner && match.forfeit == null);
 const toPlay = draw => played(draw).filter(m => !m.void && !m.walkover);     // leaves out matches nobody can play
 const known = match => match.slots.every(s => s && s.playerId != null);
 
@@ -209,24 +213,32 @@ function statusText(draws, month) {
     return done === matches.length ? "Every match has been played." : `${done} of ${matches.length} matches decided. ${dates}`;
 }
 
+// The head to heads above the brackets: every match still to play, and the match that decided each tier
+// that has been won, which stays up with its winner declared (js/knockoutWinner.js).
 function nextMatches(draws, month) {
-    if (month.ended) return "";
-    const open = draws.flatMap(draw => toPlay(draw)
-        .filter(m => known(m) && !m.winner)
+    const shown = draws.flatMap(draw => toPlay(draw)
+        .filter(m => known(m) && (m.winner ? decides(draw, m) : !month.ended))
         .map(match => ({ draw, match, state: matchState(draw, match, month) })));
-    if (!open.length) return "";
+    if (!shown.length) return "";
     const card = ({ draw, match, state }) => {
         const [a, b] = match.slots.map(s => s.playerId);
+        const winner = match.winner?.playerId ?? null;
         const score = match.series ? `<b class="ko-vs-score">${scoreOf(match, a)}–${scoreOf(match, b)}</b><small>so far</small>` : `<b>VS</b>`;
         const when = isFinal(draw, match) ? `${KNOCKOUT_RULES.finalFormat.replace("1x ", "")} · ${finalsText(month.key)}`
             : decides(draw, match) ? `By ${lastDay(month.key)} ${shortMonth(month.key)}` : deadlineText(month.key);       // a decider can wait for finals week
         const stage = draw.qualifier ? "" : matchName(draw, match);
-        const card = id => `<div class="ko-vs-card" role="button" tabindex="0" data-ko-vs="${id}" data-ko-player="${id}" aria-label="Open ${escapeHtml(getPlayerName(id))}'s Knock-out Card"><b>${escapeHtml(getPlayerName(id))}</b></div>`;
-        return `<li class="ko-board" style="--c:${tierColour(draw.index)}">
-            <div class="ko-board-head"><h3><span class="ko-chip">${escapeHtml(draw.name)}</span>${stage}</h3><span class="ko-state ko-${state.kind}">${state.kind === "todo" ? when : escapeHtml([seriesNote({ format: match.series?.format }), state.kind === "late" ? "late" : ""].filter(Boolean).join(" · "))}</span></div>
-            <div class="ko-vs">${card(a)}<div class="ko-vs-mid">${score}</div>${card(b)}</div></li>`;
+        const right = winner === null
+            ? `<span class="ko-state ko-${state.kind}">${state.kind === "todo" ? when : escapeHtml([seriesNote({ format: match.series?.format }), state.kind === "late" ? "late" : ""].filter(Boolean).join(" · "))}</span>`
+            : `<span class="ko-vs-prize">${bonusPaid(match) ? `+${KNOCKOUT_RULES.tierWinnerBonus} Elo` : "By forfeit"}</span>`;
+        const card = id => `<div class="ko-vs-card${winner === null ? "" : winner === id ? " ko-vs-won" : " ko-vs-lost"}" role="button" tabindex="0" data-ko-player="${id}" aria-label="Open ${escapeHtml(getPlayerName(id))}'s Knock-out Card${winner === id ? ", tier winner" : ""}"><div class="ko-vs-face" data-ko-vs="${id}"><b>${escapeHtml(getPlayerName(id))}</b></div>${winner === null ? "" : winnerCardHtml(winner === id)}</div>`;
+        return `<li class="ko-board${winner === null ? "" : " ko-vs-decided"}" style="--c:${tierColour(draw.index)}">
+            <div class="ko-board-head"><h3><span class="ko-chip">${escapeHtml(draw.name)}</span>${winner === null ? stage : winnerHeadHtml(stage, getPlayerName(winner))}</h3>${right}</div>
+            <div class="ko-vs">${card(a)}<div class="ko-vs-mid">${winner === null ? score : winnerMidHtml(match, scoreOf(match, a), scoreOf(match, b))}</div>${card(b)}</div></li>`;
     };
-    return `<h3 class="ko-h3">Still to play</h3><ul class="ko-nextlist">${open.map(card).join("")}</ul>`;
+    const won = shown.filter(({ match }) => match.winner).length;
+    const title = !won ? "Still to play" : won === shown.length ? (won > 1 ? "Tier winners" : "Tier winner")
+        : shown.every(({ draw, match }) => decides(draw, match)) ? "The finals" : "Finals and matches to play";
+    return `<h3 class="ko-h3">${title}</h3><ul class="ko-nextlist">${shown.map(card).join("")}</ul>`;
 }
 
 /* ---------------------------
@@ -246,8 +258,7 @@ function rankText(draw, month) {
 function tierSection(draw, month) {
     const rounds = draw.bracket.rounds;
     const champion = !draw.qualifier && rounds.length && draw.bracket.champion;       // a captain alone in a tier wins nothing
-    // The bonus is paid with a series, so a tier won by forfeit has none.
-    const paid = champion && played(draw).some(m => m.series && m.winner && m.forfeit == null && decides(draw, m));
+    const paid = champion && played(draw).some(m => bonusPaid(m) && decides(draw, m));
     const prize = draw.qualifier || !rounds.length ? ""
         : champion ? `<span class="ko-prize ko-prize-won"><b>${escapeHtml(getPlayerName(champion.playerId))}</b> won the tier ${paid ? `· +${KNOCKOUT_RULES.tierWinnerBonus} Elo` : "by forfeit"}</span>`
         : `<span class="ko-prize">${month.ended || rounds.at(-1)[0].void ? "No winner" : `Winner +${KNOCKOUT_RULES.tierWinnerBonus} Elo`}</span>`;

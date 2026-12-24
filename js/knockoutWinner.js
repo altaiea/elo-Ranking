@@ -12,7 +12,7 @@ const STAGGER = 2.8;        // seconds between tiers that play at the same time
 const SPARKS = 16;
 const CROWNS = ["premier", "swing", "challenger"];     // knockout/crown-*.webp
 
-// Laid over a captain's card. tierIndex picks the crown: purple for Premier, silver for Swing, bronze below.
+// Laid over a captain's card. tierIndex picks the crown: purple for Premier, silver for Swing, copper-penny bronze below.
 export function winnerCardHtml(won, tierIndex) {
     if (!won) {
         const stroke = d => `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}"/></svg>`;

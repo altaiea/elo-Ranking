@@ -1,7 +1,9 @@
 /* ======================================================
    LOADING SCREEN: THE LAST SERIES
    ======================================================
-   Shown over the site while it loads, until ENTER. Nothing on it moves.
+   Shown over the site while it loads, until ENTER. It stays dark until every picture
+   is there. Gold dust pours in meanwhile, then forms the screen (.forming, js/introParticles.js);
+   the real one fades in over it (.in), and ENTER fades it all away (.out).
    js/loadingScreen.js draws it, js/lastSeries.js works out the series.
    --u is one unit of the design. It grows and shrinks with the screen, so the whole
    picture always fits: 1440 x 860 units on a computer, 390 x 672 on an upright phone,
@@ -14,11 +16,31 @@
     column-gap: calc(var(--u) * 40);
     color: #f1ead9; font-family: "Segoe UI", sans-serif; text-align: center;
     background:
-        radial-gradient(ellipse 70% 60% at 50% 42%, rgba(242, 193, 78, .13), transparent 70%),
         repeating-linear-gradient(135deg, rgba(242, 193, 78, .02) 0 2px, transparent 2px 16px),
         linear-gradient(180deg, #0d0b08 0%, #080706 60%, #050607 100%);
 }
 @supports (height: 100dvh) { #bootLoader { --u: min(100vw / 1440, 100dvh / 860); } }
+
+/* ---------- coming in and going out ---------- */
+/* Only three things move (the two teams and the middle), and only by opacity and position, so it stays smooth on a phone. */
+#bootLoader::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(242, 193, 78, .13), transparent 70%); animation: lsBreathe 1.8s ease-in-out infinite alternate; }
+#bootLoader.in::before { animation-play-state: paused; animation-name: none; }
+@keyframes lsBreathe { from { opacity: .25; } to { opacity: 1; } }      /* the glow, while the pictures download */
+.ls-team, .ls-mid { opacity: 0; will-change: opacity, translate; transition: opacity .3s ease, translate .3s ease; }
+.ls-team.won { translate: calc(var(--u) * -36) 0; }
+.ls-team.lost { translate: calc(var(--u) * 36) 0; }
+.ls-mid { translate: 0 calc(var(--u) * 16); }
+#bootLoader.in :is(.ls-team, .ls-mid) { opacity: 1; translate: 0 0; transition: opacity .8s ease-out, translate 1.1s cubic-bezier(.16, 1, .3, 1); }
+#bootLoader.in .ls-team { transition-delay: .12s; }
+/* the dust has already put everything in its place, so the real screen only has to fade in */
+#bootLoader.forming :is(.ls-team, .ls-mid) { translate: 0 0; transition: none; }
+#bootLoader.forming.in :is(.ls-team, .ls-mid) { transition: opacity .5s ease-in-out; }
+.ls-dust { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; transition: opacity .4s ease; }
+#bootLoader:not(.in) .ls-enter { pointer-events: none; }                /* not before it can be seen */
+#bootLoader.out { opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+.ls-pic img { opacity: 0; transition: opacity .4s ease; }              /* a picture that is late fades in by itself */
+.ls-pic img.here { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #bootLoader :is(.ls-team, .ls-mid) { translate: 0 0; } #bootLoader::before { animation: none; } }
 
 /* ---------- the two teams ---------- */
 .ls-team { display: grid; grid-template-columns: repeat(2, calc(var(--u) * var(--card))); gap: calc(var(--u) * 14) calc(var(--u) * var(--gap)); min-width: calc(var(--u) * (var(--card) * 2 + var(--gap))); }

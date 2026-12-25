@@ -23,7 +23,7 @@ const PHONE_FIT = [
     { sel: "#historyViewer", max: true },
     { sel: ".ko-poster", max: true },
     { sel: ".h2h-sections", max: true },
-    { sel: ".lb-podium", design: 620 }
+    { sel: ".lb-podium", design: 545 }
 ];
 // Parts that are wider than their box when something does not fit.
 const WIDE_PARTS = "table, .ko-bracket, .ko-tier, .ko-top, .ko-standings, .history-table-wrap, .lb-tiles";
@@ -51,7 +51,7 @@ function fitOne(item) {
             el.style.width = item.design + "px";
             el.style.zoom = "";
             const room = el.parentElement.clientWidth;
-            if (room) el.style.zoom = String(Math.min(1.6, room / item.design));
+            if (room) el.style.zoom = String(Math.min(2.2, room / item.design));
             return;
         }
         let zoom = uiZoom;
@@ -82,7 +82,8 @@ export function setupLayout() {
     const head = document.getElementById("pageHead");
     if (!rail) return;
     const fit = () => {
-        const sw = screen.width, small = sw <= 700 && innerWidth > sw * 1.2;
+        // a phone on its side gets the computer layout: there the bottom bar would cover half the screen
+        const sw = screen.width, small = sw <= 700 && innerWidth > sw * 1.2 && innerHeight > innerWidth;
         const phone = small && (PHONE_LAYOUT || PHONE_LAYOUT_PAGES.has(openPage));
         // the page width index.html asks phones for; innerWidth can briefly read wider while a page swaps
         const pageW = small ? Math.min(innerWidth, PHONE_PAGE_WIDTH) : innerWidth;

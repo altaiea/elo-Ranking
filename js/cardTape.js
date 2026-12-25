@@ -16,6 +16,7 @@ export function showCardTape(p, players, place) {
     tape.id = "cardTape";
     ["cx", "cy", "w", "h"].forEach(k => tape.style.setProperty("--" + k, place[k] + "px"));
     tape.style.setProperty("--s", place.s);
+    tape.classList.toggle("under", !!place.under);      // below the card on an upright phone
 
     const wins = totalWins(p), losses = totalLosses(p), winRate = wins + losses ? wins / (wins + losses) : 0;
     const elos = players.map(x => x.elo), low = Math.min(...elos) - 60, high = Math.max(...elos);

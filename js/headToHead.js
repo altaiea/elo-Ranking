@@ -1,15 +1,19 @@
 /* ======================================================
    HEAD-TO-HEAD TAB (Players > Head-to-Head)
-   Two players side by side: their cards, then LIFETIME and one section per mode,
-   each with its rows under Record / Gunfights / Objective headings.
-   Each scored row gives 1 point to the better player (half each for a tie), and the
-   points add up to the big score. Every map the two played on opposite teams (since
-   29 May, rebuilt maps included) is counted as rows in those same sections: the
-   map wins against each other in LIFETIME and per mode.
-   The two players come from the hidden <select>s, filled by the card picker
-   above (js/headToHeadPicker.js).
+   Two players side by side, from the top down:
+     1. their cards, with their record between them: every map the two played on
+        opposite teams (since 29 May, rebuilt maps included), overall and per mode
+     2. where each one wins: their three biggest leads over the other
+     3. one mode at a time, a bar per stat leaning towards whoever leads
+     4. one line of lifetime numbers
+   How big a lead is: the gap between the two, measured against how much that stat
+   usually differs from player to player (its standard deviation). So 0.1 deaths a map
+   is a tie, 24 seconds of hill time is not, and stats in different units can be compared.
+   Colours as on every other page: names and bars are gold, the better number is green.
+   The two players come from the hidden <select>s, filled by the card picker above
+   (js/headToHeadPicker.js).
 ====================================================== */
-import { MODES } from "./config.js";
+import { INACTIVE_PLAYER_IDS, MODES } from "./config.js";
 import { loadAllHistory, loadRebuiltDays, totalLosses, totalWins } from "./data.js";
 import { fillCard } from "./playerCard.js";
 
@@ -21,7 +25,7 @@ let players = [];
 // Per-map averages of the extra stats the video parser reads (scoreboard photos
 // fill the same ones). Only maps where a player's stat was read count, and a row
 // is shown only when both players have it.
-//   [label, key, group]: group is where the row sits in the mode section (see GROUPS)
+//   [label, key, group]: group is where the row sits in the mode panel (see GROUPS)
 const EXTRA_ROWS = {
     hp: [["SCORE / MAP", "score", "obj"], ["OBJ SCORE / MAP", "objScore", "obj"], ["HILL TIME / MAP (S)", "time", "obj"],
          ["CAPTURES / MAP", "captures", "obj"], ["OBJ KILLS / MAP", "objectiveKills", "fight"]],
@@ -30,7 +34,7 @@ const EXTRA_ROWS = {
     overload: [["SCORE / MAP", "score", "obj"], ["OBJ SCORE / MAP", "objScore", "obj"], ["OVERLOADS / MAP", "overloads", "obj"],
                ["OBJ KILLS / MAP", "objectiveKills", "fight"]]
 };
-// The small headings inside a section, in order.
+// The small headings inside a mode, in order.
 const GROUPS = { record: "RECORD", fight: "GUNFIGHTS", obj: "OBJECTIVE" };
 const GAME_MODE_PREFIX = { Hardpoint: "hp", SND: "snd", Overload: "overload" };
 let extraAverages = null;      // prefix -> playerId -> stat -> { total, maps }
@@ -42,9 +46,9 @@ let extraLoading = null;
 // Every map two players played on opposite teams, and who won it, overall and per mode
 // (g = maps, d = maps with a known winner, w = the lower id's wins). Covers every map since
 // 29 May 2026: the site history (20 Sep on) and the 462 maps rebuilt from the stats
-// snapshots (data/rebuilt-days.json). The per-mode wins are scored rows in the mode sections.
+// snapshots (data/rebuilt-days.json).
 let pairRecords = null;        // "low-high" -> { g, w, d, modes: { prefix: {g, w, d} } }
-let pairLoading = null;
+let pairLoading = null, pairFailed = false;
 
 function loadPairRecords() {
     if (pairLoading) return pairLoading;
@@ -73,11 +77,13 @@ function loadPairRecords() {
             count(map.mapId, map.gameMode || g.gameMode, (teams.A || []).map(p => Number(p.playerId)),
                 (teams.B || []).map(p => Number(p.playerId)), g.result && g.result.winningTeam);
         }));
-        pairRecords = out;
+        pairRecords = out; pairFailed = false;
         render();
     }).catch(error => {
         console.warn("Head-to-head map record unavailable:", error);
         pairLoading = null;          // try again the next time the page is opened
+        pairFailed = true;
+        render();
     });
     return pairLoading;
 }
@@ -91,12 +97,6 @@ function winsOf(q, a, b) {
 function versus(a, b) {
     const rec = pairRecords && pairRecords.get(Math.min(a.id, b.id) + "-" + Math.max(a.id, b.id));
     return rec && rec.d ? rec : null;
-}
-
-// The scored row for one mode: who won more of the maps they played against each other.
-function versusRow(mode, a, b) {
-    const rec = versus(a, b), q = rec && rec.modes[mode.prefix];
-    return q && q.d ? [`MAP WINS VS EACH OTHER (${q.d})`, ...winsOf(q, a, b), "number", "higher", "record"] : null;
 }
 
 function loadExtraAverages() {
@@ -126,108 +126,137 @@ function loadExtraAverages() {
     return extraLoading;
 }
 
-function extraRows(prefix, a, b) {
-    if (!extraAverages) return [];
-    const of = (p, key) => {
-        const cell = extraAverages[prefix]?.[String(p.id)]?.[key];
-        return cell && cell.maps ? cell.total / cell.maps : null;
-    };
-    return (EXTRA_ROWS[prefix] || [])
-        .map(([label, key, group]) => [label, of(a, key), of(b, key), group])
-        .filter(([, x, y]) => x !== null && y !== null)
-        .map(([label, x, y, group]) => [label, x, y, "avg", "higher", group]);
-}
-
-const num = (value, decimals = 2) => {
-    const n = Number(value);
-    if (!Number.isFinite(n)) return "0";
-    return n.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: decimals });
-};
+const count = value => Number(value || 0).toLocaleString();
 // A per-map average, always to the same places for its size: 4,972 / 43.7 / 7.80
 const avg = value => {
     const n = Number(value) || 0, size = Math.abs(n), places = size >= 100 ? 0 : size >= 10 ? 1 : 2;
     return n.toLocaleString(undefined, { minimumFractionDigits: places, maximumFractionDigits: places });
 };
+// How far ahead (or behind) their team usually finishes: always with its sign.
+const margin = value => { const text = avg(value); return Number(text) === 0 ? "0" : (value > 0 ? "+" : "") + text; };
 const percent = value => `${(Number(value || 0) * 100).toFixed(1)}%`;
-const ratio = (kills, deaths) => Number(deaths || 0) === 0 ? num(kills) : num(Number(kills || 0) / Number(deaths));
+const FORMATS = { avg, margin, percent };
 
-function modeNumbers(p, mode) {
-    const get = key => Number(p[mode.prefix + key] || 0);
-    const maps = get("Wins") + get("Losses");
-    const marginCount = get("MarginCount");
-    const teamDamage = get("LifetimeTeamDamage");
-    return {
-        killsPerMap: maps ? get("Kills") / maps : 0,
-        deathsPerMap: maps ? get("Deaths") / maps : 0,
-        mapWinRate: maps ? get("Wins") / maps : 0,
-        damageShare: teamDamage ? get("LifetimeDamage") / teamDamage : 0,
-        // Same AvgM conversion as the mode panel.
-        avgModeUnit: (marginCount ? get("MarginTotal") / marginCount : 0) * mode.marginScale
+// ---------------------------
+// THE STATS OF ONE MODE
+// ---------------------------
+// One entry per row: { label, group, type, lower (true when less is better), of(player) }.
+// of() gives null when the player has no maps to work it out from.
+function statsOf(mode) {
+    const get = (p, key) => Number(p[mode.prefix + key] || 0);
+    const maps = p => get(p, "Wins") + get(p, "Losses");
+    const per = (x, y) => y ? x / y : null;
+    const extra = key => p => {
+        const cell = extraAverages?.[mode.prefix]?.[String(p.id)]?.[key];
+        return cell && cell.maps ? cell.total / cell.maps : null;
     };
+    return [
+        { label: "MAP WIN %", group: "record", type: "percent", of: p => per(get(p, "Wins"), maps(p)) },
+        // same AvgM conversion as the mode panel
+        { label: mode.unitLabel, group: "record", type: "margin", of: p => maps(p) ? (per(get(p, "MarginTotal"), get(p, "MarginCount")) || 0) * mode.marginScale : null },
+        { label: "KILLS / MAP", group: "fight", type: "avg", of: p => per(get(p, "Kills"), maps(p)) },
+        { label: "DEATHS / MAP", group: "fight", type: "avg", lower: true, of: p => per(get(p, "Deaths"), maps(p)) },
+        { label: "DAMAGE SHARE", group: "fight", type: "percent", of: p => per(get(p, "LifetimeDamage"), get(p, "LifetimeTeamDamage")) },
+        ...EXTRA_ROWS[mode.prefix].map(([label, key, group]) => ({ label, group, type: "avg", of: extra(key) }))
+    ];
 }
 
-// 1 point to the better player, half each for a tie.
-function compareMetric(a, b, better) {
-    const av = Number(a || 0), bv = Number(b || 0);
-    if (av === bv) return 0.5;
-    return better === "higher" ? (av > bv ? 1 : 0) : (av < bv ? 1 : 0);
+const EVEN = 0.2;              // leads smaller than this (in standard deviations) are too close to call
+const FULL_BAR = 2.5;          // a lead this big fills the whole bar
+const ENOUGH_MAPS = 20;        // with fewer maps in a mode, a player's numbers there are mostly luck: they are shown, but
+                               // do not count towards how much a stat usually differs, or as one of their biggest leads
+const hasEnough = (p, mode) => Number(p[mode.prefix + "Wins"] || 0) + Number(p[mode.prefix + "Losses"] || 0) >= ENOUGH_MAPS;
+
+// How much a stat differs from player to player.
+function spread(stat, mode) {
+    const values = players
+        .filter(p => !INACTIVE_PLAYER_IDS.has(p.id) && hasEnough(p, mode))
+        .map(stat.of).filter(v => v !== null);
+    if (values.length < 3) return 0;
+    const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
+    return Math.sqrt(values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / values.length);
 }
 
-function row(label, a, b, type = "number", better = "higher") {
-    const numeric = type === "number" || type === "percent" || type === "avg";
-    const av = numeric ? Number(a || 0) : String(a);
-    const bv = numeric ? Number(b || 0) : String(b);
-    let aBetter = false, bBetter = false;
-    if (numeric && av !== bv) {
-        aBetter = better === "higher" ? av > bv : av < bv;
-        bBetter = !aBetter;
-    }
-    const format = v => type === "percent" ? percent(v) : type === "avg" ? avg(v) : type === "number" ? num(v) : v;
-    return `<div class="comparison-row">
-        <div class="comparison-value left ${aBetter ? "better" : ""}">${format(av)}</div>
-        <div class="comparison-label">${label}</div>
-        <div class="comparison-value right ${bBetter ? "better" : ""}">${format(bv)}</div>
+// Every stat both players have in a mode, with its lead: above 0 for a, below 0 for b, exactly 0 when too close to call.
+function compareMode(mode, a, b) {
+    return statsOf(mode).map(stat => ({ ...stat, mode, x: stat.of(a), y: stat.of(b) }))
+        .filter(row => row.x !== null && row.y !== null)
+        .map(row => {
+            const usual = spread(row, mode), gap = (row.x - row.y) * (row.lower ? -1 : 1), lead = usual ? gap / usual : 0;
+            return { ...row, lead: Math.abs(lead) < EVEN ? 0 : lead };
+        });
+}
+
+// ---------------------------
+// THE PIECES OF THE PAGE
+// ---------------------------
+let openMode = MODES[0].prefix;          // the mode whose stats are showing
+
+const side = lead => lead > 0 ? "a" : lead < 0 ? "b" : "even";
+
+// Two totals as one bar, split where they meet. The bigger share is gold, the other dark.
+const tug = (x, y) => `<div class="h2h-tug ${side(x - y)}" style="--a:${((x + y ? x / (x + y) : 0.5) * 100).toFixed(1)}%"><i></i></div>`;
+
+// The panel between the cards: the maps the two played against each other.
+function recordPanel(a, b) {
+    const rec = versus(a, b);
+    if (!rec) return `<div class="h2h-record none"><div class="h2h-vs">VS</div><p>${pairRecords ? "They have never played against each other." : pairFailed ? "Their record could not be loaded." : "Counting their maps…"}</p></div>`;
+    const [x, y] = winsOf(rec, a, b);
+    return `<div class="h2h-record">
+        <div class="h2h-kicker">MAPS AGAINST EACH OTHER</div>
+        <div class="h2h-score"><b class="a${x < y ? " behind" : ""}">${x}</b><span>–</span><b class="b${y < x ? " behind" : ""}">${y}</b></div>
+        ${tug(x, y)}
+        <div class="h2h-modes">${MODES.map(mode => {
+            const q = rec.modes[mode.prefix];
+            if (!q || !q.d) return "";
+            const [m, n] = winsOf(q, a, b);
+            return `<div class="h2h-mode"><b class="${m < n ? "behind" : ""}">${m}</b><span>${mode.name.toUpperCase()}</span><b class="${n < m ? "behind" : ""}">${n}</b>${tug(m, n)}</div>`;
+        }).join("")}</div>
     </div>`;
 }
 
-// One block of rows with a title and its score, the rows under small headings (GROUPS).
-// wide = runs the full width (Lifetime), its groups side by side.
-//   rows: [label, a's value, b's value, type, better, group]
-function section(title, a, b, rows, wide = false) {
-    const scoreA = rows.reduce((sum, [, x, y, , better = "higher"]) => sum + compareMetric(x, y, better), 0);
-    const scoreB = rows.length - scoreA;
-    const groups = Object.keys(GROUPS).map(g => [g, rows.filter(r => r[5] === g)]).filter(([, list]) => list.length);
-    return {
-        scoreA, scoreB,
-        html: `<div class="comparison-section${wide ? " wide" : ""}">
-            <div class="comparison-section-title">${title} <span class="mode-score">${a.name} ${num(scoreA, 1)} — ${num(scoreB, 1)} ${b.name}</span></div>
-            <div class="cs-groups">${groups.map(([g, list]) => `<div class="cs-group">
-                <div class="cs-group-title">${GROUPS[g]}</div>
-                ${list.map(r => row(...r.slice(0, 5))).join("")}
-            </div>`).join("")}</div>
-        </div>`
-    };
+// The three biggest leads one player has over the other, in any mode.
+function bestAt(p, mine, all) {
+    const sign = mine === "a" ? 1 : -1;
+    const best = all.filter(row => row.lead * sign > 0).sort((r, s) => (s.lead - r.lead) * sign).slice(0, 3);
+    return `<div class="h2h-best ${mine}">
+        <h3>WHERE ${p.name} WINS</h3>
+        ${best.map(row => {
+            const show = FORMATS[row.type], [own, other] = mine === "a" ? [row.x, row.y] : [row.y, row.x];
+            return `<div class="h2h-lead"><span><b>${row.label}</b><small>${row.mode.name}</small></span><strong>${show(own)}</strong><em>vs ${show(other)}</em></div>`;
+        }).join("") || `<p>${all.length ? "No clear lead in any stat." : "Not enough maps to say yet."}</p>`}
+    </div>`;
 }
 
-function modeSection(mode, a, b) {
-    const x = modeNumbers(a, mode);
-    const y = modeNumbers(b, mode);
-    const metrics = [
-        ["MAP WIN %", "mapWinRate", "percent", "higher", "record"],
-        [mode.unitLabel, "avgModeUnit", "avg", "higher", "record"],
-        ["KILLS / MAP", "killsPerMap", "avg", "higher", "fight"],
-        ["DEATHS / MAP", "deathsPerMap", "avg", "lower", "fight"],
-        ["DAMAGE SHARE", "damageShare", "percent", "higher", "fight"]
-    ];
-    const rows = metrics.map(([label, key, type, better, group]) => [label, x[key], y[key], type, better, group]);
-    const against = versusRow(mode, a, b);
-    if (against) rows.splice(1, 0, against);
-    return section(mode.name.toUpperCase(), a, b, rows.concat(extraRows(mode.prefix, a, b)));
+function statRow(row) {
+    const show = FORMATS[row.type], who = side(row.lead);
+    const length = Math.min(1, Math.abs(row.lead) / FULL_BAR) * 50;
+    return `<div class="h2h-row ${who}">
+        <b class="x">${show(row.x)}</b>
+        <span>${row.label}</span>
+        <b class="y">${show(row.y)}</b>
+        <div class="h2h-lean"><i style="--long:${length.toFixed(1)}%"></i></div>
+    </div>`;
 }
 
-function cardStage(p) {
+function modePanel(rows, a, b) {
+    if (!rows.length) return `<p class="h2h-none">They have not both played this mode yet.</p>`;
+    const wins = who => rows.filter(row => side(row.lead) === who).length;
+    return `<div class="h2h-tally"><b class="a">${a.name} ${wins("a")}</b><b class="b">${wins("b")} ${b.name}</b></div>
+        <div class="h2h-groups">${Object.keys(GROUPS).map(g => {
+            const list = rows.filter(row => row.group === g);
+            return list.length ? `<div><h4>${GROUPS[g]}</h4>${list.map(statRow).join("")}</div>` : "";
+        }).join("")}</div>`;
+}
+
+function lifetimeLine(p, who) {
+    const wins = totalWins(p), maps = wins + totalLosses(p), deaths = Number(p.lifetimeDeaths || 0);
+    return `<div class="${who}"><b>${p.name}</b> ${count(maps)} maps · ${percent(maps ? wins / maps : 0)} won · ${avg(deaths ? p.lifetimeKills / deaths : p.lifetimeKills)} K/D</div>`;
+}
+
+function cardStage(p, who) {
     return `
-        <div class="comparison-card-wrap">
+        <div class="comparison-card-wrap ${who}">
             <div class="comparison-card-name">${p.name}</div>
             <div class="comparison-card-stage" data-player-id="${p.id}"></div>
         </div>`;
@@ -266,38 +295,36 @@ function render() {
     empty.style.display = "none";
     content.style.display = "grid";
 
-    const kd = p => Number(p.lifetimeDeaths || 0) === 0 ? Number(p.lifetimeKills || 0) : p.lifetimeKills / p.lifetimeDeaths;
-    const winRate = p => totalWins(p) / ((totalWins(p) + totalLosses(p)) || 1);
-    const meetings = versus(a, b);
-    const lifetime = section("LIFETIME", a, b, [
-        ["WINS", totalWins(a), totalWins(b), "number", "higher", "record"],
-        ["LOSSES", totalLosses(a), totalLosses(b), "number", "lower", "record"],
-        ["WIN RATE", winRate(a), winRate(b), "percent", "higher", "record"],
-        ...(meetings ? [[`MAP WINS VS EACH OTHER (${meetings.d})`, ...winsOf(meetings, a, b), "number", "higher", "record"]] : []),
-        ["KILLS", a.lifetimeKills, b.lifetimeKills, "number", "higher", "fight"],
-        ["DEATHS", a.lifetimeDeaths, b.lifetimeDeaths, "number", "lower", "fight"],
-        ["K/D", kd(a), kd(b), "avg", "higher", "fight"]
-    ], true);
-    const modeResults = MODES.map(mode => modeSection(mode, a, b));
-    const sections = [lifetime, ...modeResults];
-    const totalA = modeResults.reduce((sum, r) => sum + r.scoreA, 0);
-    const totalB = modeResults.reduce((sum, r) => sum + r.scoreB, 0);
+    const rows = Object.fromEntries(MODES.map(mode => [mode.prefix, compareMode(mode, a, b)]));
+    const all = MODES.filter(mode => hasEnough(a, mode) && hasEnough(b, mode)).flatMap(mode => rows[mode.prefix]);
 
     content.innerHTML = `
         <div class="comparison-card-pair">
-            ${cardStage(a)}
-            <div class="comparison-vs-card">VS</div>
-            ${cardStage(b)}
+            ${cardStage(a, "a")}
+            ${recordPanel(a, b)}
+            ${cardStage(b, "b")}
         </div>
-
-        <div class="comparison-score final-head-to-head ${totalA > totalB ? "a-winner" : totalB > totalA ? "b-winner" : "tie"}">
-            <strong>${a.name} ${num(totalA, 1)} — ${num(totalB, 1)} ${b.name}</strong>
-            <span>STATS WON ACROSS THE THREE MODES</span>
+        <div class="h2h-sections">
+            <div class="h2h-bests">${bestAt(a, "a", all)}${bestAt(b, "b", all)}</div>
+            <div class="h2h-stats">
+                <div class="sub-tabs h2h-tabs" role="group" aria-label="Game mode">${MODES.map(mode =>
+                    `<button type="button" data-mode="${mode.prefix}">${mode.name}</button>`).join("")}</div>
+                <div id="h2hMode"></div>
+            </div>
+            <div class="h2h-lifetime">${lifetimeLine(a, "a")}<span>LIFETIME</span>${lifetimeLine(b, "b")}</div>
         </div>
-
-        <!-- Lifetime runs the full width (record and gunfights side by side); the three modes sit side by side under it -->
-        <div class="h2h-sections">${sections.map(sec => sec.html).join("")}</div>
     `;
+
+    const showMode = prefix => {
+        openMode = prefix;
+        content.querySelectorAll(".h2h-tabs button").forEach(tab => {
+            tab.classList.toggle("on", tab.dataset.mode === prefix);
+            tab.setAttribute("aria-pressed", String(tab.dataset.mode === prefix));
+        });
+        document.getElementById("h2hMode").innerHTML = modePanel(rows[prefix], a, b);
+    };
+    content.querySelectorAll(".h2h-tabs button").forEach(tab => tab.addEventListener("click", () => showMode(tab.dataset.mode)));
+    showMode(openMode);
 
     content.querySelectorAll(".comparison-card-stage").forEach(stage => {
         const p = players.find(x => x.id === Number(stage.dataset.playerId));

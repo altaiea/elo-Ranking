@@ -24,7 +24,10 @@ The CODStats app depends on them:
 | --- | --- |
 | `index.html` | The markup for every tab. Asks for `current_stats.json` straight away, and lists the `js/` files as `modulepreload` so they download together: add a line there when you add a file (not for the Knockout, which `js/main.js` fetches after the first page is up) |
 | `script.js` | Three lines that load `js/main.js` |
-| `js/main.js` | Start-up: loading screen, wires every tab, then fetches the Knockout files |
+| `js/main.js` | Start-up: wires every tab, loads the stats behind the loading screen, then fetches the Knockout files |
+| `js/loadingScreen.js`, `loadingScreen.css` | The loading screen: the last series, shown until ENTER. Drawn at once from the copy this browser saved last time, then again if a newer series was exported. |
+| `js/lastSeries.js` | Works out the last series from `history/` for the loading screen |
+| `cards/loading/` | The finished cards on the loading screen, without the rating numbers, one normal and one gold (last month's number one) per player. A player without one shows their normal small card |
 | `js/tabs.js` | The four menu groups (Ranks, Match Day, Players, Knockout) and the switch under the title. Remembers the open page in the address bar (`…/#cards`), so Back goes to the page before |
 | `js/layout.js` | The side menu (a bar along the bottom on phones) and the phone layout: every page's content zoomed back up to a readable size |
 | `js/config.js` | Player names, inactive players, card and map files, game modes. **Edit this when someone joins** |
@@ -45,6 +48,8 @@ The CODStats app depends on them:
 | `js/history.js` | History: days by week, every map, each player's Model TR calculation |
 | `js/duoNetwork.js` | The duo network pop-up (the icon beside the Ranks title): data, sliders, side panel |
 | `js/duoNetwork3d.js` | The 3D globe of the duo network, built when DUOS is pointed at or tapped |
+| `js/duoPaths.js` | Works out where the globe's lines run, so that none of them pass through each other |
+| `js/duoIce.js` | The ice: the graphics-card code that makes a colour creep along a line, or a line grow, with a ragged frosted edge |
 | `vendor/three-duo.min.js` | three.js cut down to the parts the globe uses. Not hand-written: don't edit |
 
 ## Players
@@ -55,7 +60,7 @@ The CODStats app depends on them:
 | `js/cardTape.js` | The player's numbers beside the card pop-up |
 | `js/modeModal.js` | The mode wheel that opens from a card's mode circle |
 | `js/streaks.js` | Win streaks per mode (the fire on a card) |
-| `js/headToHead.js` | Head-to-Head: the scored Lifetime and mode sections (rows under Record / Gunfights / Objective), including the map wins against each other |
+| `js/headToHead.js` | Head-to-Head: the two cards with their record against each other between them, where each one wins, and a leaning bar per stat, one mode at a time |
 | `js/headToHeadPicker.js` | Picking the two players from their cards ("fight night") |
 
 ## Match Day

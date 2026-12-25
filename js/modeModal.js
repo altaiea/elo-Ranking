@@ -89,8 +89,8 @@ export function openModeModal(modeName, s, player) {
     const stats = buildModeStats(s, convertedMargin);
     const playerName = player && player.name ? player.name : "";
 
-    const narrow = window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
-    const viewBox = narrow ? "-8 0 476 420" : "-70 0 600 420";
+    const narrow = document.documentElement.classList.contains("is-phone") || (window.matchMedia && window.matchMedia("(max-width: 760px)").matches);
+    const viewBox = narrow ? "-32 34 524 366" : "-70 0 600 420";
 
     // Wheel geometry
     const cx = 230, cy = 210, rIn = 62, rOut = 140, labelR = 162;

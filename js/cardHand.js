@@ -12,7 +12,8 @@ import { totalLosses, totalWins } from "./data.js";
 const SPRING = 170, DAMPING = 22;      // a touch of overshoot when it settles
 const FAN_DEGREES = 8.5;               // angle between neighbouring cards
 const FINGER_PX_PER_CARD = 0.55;       // as a share of the card's width
-const CARD_WIDTH = 180, CARD_WIDTH_PHONE = 260;
+const CARD_WIDTH = 180;
+const PHONE_REST = 1130;                // px of a phone's page that the hand shares with the menu, title and numbers
 
 const ratio = (a, b) => b ? a / b : a;
 export const kdOf = (p, mode) => mode
@@ -45,7 +46,7 @@ export function createCardHand(root, { onSelect = () => {}, onOpen = () => {}, o
     let drag = null, frame = 0, last = 0, selected = -1, wheelTimer = 0, pendingOpen = null;
 
     const isPhone = () => document.documentElement.classList.contains("is-phone");
-    const cardWidth = () => isPhone() ? CARD_WIDTH_PHONE : Math.min(CARD_WIDTH, Math.max(90, root.clientWidth / 4.6));
+    const cardWidth = () => isPhone() ? Math.max(260, Math.min(410, (innerHeight - PHONE_REST) / 2.5)) : Math.min(CARD_WIDTH, Math.max(90, root.clientWidth / 4.6));
     const wrap = d => { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };   // shortest way round
     const pxPerCard = () => cardWidth() * FINGER_PX_PER_CARD;
 

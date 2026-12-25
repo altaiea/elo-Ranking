@@ -7,6 +7,7 @@
 import { cardAssets } from "./config.js";
 import { setCardNumberPlayers } from "./cardNumbers.js";
 import { loadPlayersQuick } from "./data.js";
+import { showLastSeries } from "./lastSeries.js";
 import { setupLeaderboard, showLeaderboard, showLeaderboardError } from "./leaderboard.js";
 import { chemEnsure } from "./lineup.js";
 import { openComparisons, setupComparisons, showComparisons } from "./headToHead.js";
@@ -23,33 +24,6 @@ import { setupTabs } from "./tabs.js";
 import { closePopup, isPopupOpen, setupDropdowns, setupPopup } from "./ui.js";
 
 let players = [];
-
-// ---------------------------
-// LOADING SCREEN
-// ---------------------------
-// Waits only for what the first screen needs (the stats), never for card art,
-// videos or the map history.
-const boot = (() => {
-    const box = document.getElementById("bootLoader");
-    const fill = document.getElementById("blFill");
-    const pct = document.getElementById("blPct");
-    let total = 0, done = 0;
-    const step = promise => {
-        total++;
-        return Promise.resolve(promise).finally(() => {
-            done++;
-            const p = Math.round(done / total * 100);
-            if (fill) fill.style.width = p + "%";
-            if (pct) pct.textContent = p + "%";
-        });
-    };
-    const finish = () => {
-        if (!box) return;
-        box.classList.add("done");
-        setTimeout(() => box.remove(), 600);
-    };
-    return { step, finish };
-})();
 
 function loadImage(src) {
     return new Promise(resolve => {
@@ -130,9 +104,10 @@ function start() {
 
     // The leaderboard shows as soon as current_stats.json arrives; the daily
     // arrows are added when the history summary has downloaded.
-    const playersLoaded = boot.step(loadPlayersQuick().then(({ players: list, withArrows }) => {
+    const playersLoaded = loadPlayersQuick().then(({ players: list, withArrows }) => {
         players = list;
         setCardNumberPlayers(players);
+        showLastSeries(players).catch(error => console.warn("Could not work out the last series.", error));
         showLeaderboard(players);
         const others = [showMatchSetup, showComparisons, showFightNight, showLocker];
         // Opening on the leaderboard: let it appear first, then fill the other pages one at a time.
@@ -147,10 +122,12 @@ function start() {
     }).catch(error => {
         console.error("Could not load leaderboard:", error);
         showLeaderboardError("The leaderboard could not be loaded.");
-    }));
+    });
 
     playersLoaded.then(() => {
-        boot.finish();
+        // The loading screen waits only for the stats, never for card art, videos or the map history.
+        if (window.loadingScreen) window.loadingScreen.ready();
+        else document.getElementById("bootLoader")?.remove();
         // What the next clicks need, once the page is quiet: the card back and the Knockout tab's files.
         whenIdle(() => { loadImage(cardAssets.wings); loadKnockout().catch(() => {}); });
     });

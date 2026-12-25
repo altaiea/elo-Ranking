@@ -147,15 +147,32 @@ function floatLayout(box) {
     const vw = window.innerWidth, vh = window.innerHeight;
     const s = Math.min(vh / 700, vw / 1100);
     // The card floats in the middle of the screen with the tale of the tape (js/cardTape.js) to its
-    // right. On a phone the tape goes underneath, so the card is bigger and sits higher.
-    const phone = document.documentElement.classList.contains("is-phone");
-    const cardCenter = vh * (phone ? 0.3 : 0.5);
+    // right. On a phone held upright the tape goes underneath, and the card is as big as the rest leaves room for.
+    const phone = document.documentElement.classList.contains("is-phone") && vh > vw;
+    box.style.zoom = box.style.margin = box.style.top = "";
+    if (phone) {
+        const TOP = 165, TAPE = 540;      // under the close button; the gap and the tape below the card
+        const bw = box.offsetWidth, bh = box.offsetHeight;
+        const zoom = Math.min(860 / bw, Math.max(420, vh - TOP - TAPE - 50) / bh);
+        const spare = Math.max(0, vh - TOP - TAPE - 50 - bh * zoom), top = TOP + spare * 0.35;
+        // zoom, not scale(): the card is drawn at its real size, so it stays sharp
+        box.style.margin = "0 auto";
+        box.style.zoom = String(zoom);
+        box.style.top = top / zoom + "px";
+        const at = (size, dy, rz, rx, ry) =>
+            `translateY(${dy / zoom}px) perspective(1100px) scale(${size}) rotateZ(${rz}deg) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        return {
+            place: { cx: vw / 2, cy: top + bh * zoom / 2, w: bw * zoom, h: bh * zoom, s, under: true },
+            a: at(0.84, -9, -1, 19, -3), b: at(0.84, 9, 1, 15, 3), ua: at(1, -8, -1, 0, -3), ub: at(1, 8, 1, 0, 3)
+        };
+    }
+    const cardCenter = vh * 0.5;
     const boxCenter = box.offsetTop + box.offsetHeight / 2;
-    const ty = cardCenter - boxCenter, sc = (phone ? 1.5 : 0.8) * s;
+    const ty = cardCenter - boxCenter, sc = 0.8 * s;
     const pose = (dy, rz, rx, ry) =>
         `translateY(${ty + dy * s}px) perspective(1100px) scale(${sc}) rotateZ(${rz}deg) rotateX(${rx}deg) rotateY(${ry}deg)`;
     // After the card has turned over it keeps levitating, upright and a touch larger.
-    const scUp = (phone ? 1.8 : 0.95) * s;
+    const scUp = 0.95 * s;
     const up = (dy, rz, ry) =>
         `translateY(${ty + dy * s}px) perspective(1100px) scale(${scUp}) rotateZ(${rz}deg) rotateX(0deg) rotateY(${ry}deg)`;
     const place = { cx: vw / 2, cy: cardCenter, w: box.offsetWidth * scUp, h: box.offsetHeight * scUp, s };
@@ -323,8 +340,9 @@ export function openPlayerModal(playerId) {
     modalBox.classList.add("modal-enter");
     const floatReady = motion ? startCardFloat(modalBox) : (stopCardFloat(), Promise.resolve(false));
     // The tale of the tape slides out beside the card (where the card floats, or where it stands without motion).
+    const still = motion ? null : floatLayout(modalBox).place;
     const rect = modalBox.getBoundingClientRect();
-    showCardTape(p, players, motion ? modalBox.__floatPoses.place
+    showCardTape(p, players, motion ? modalBox.__floatPoses.place : still.under ? still
         : { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, w: rect.width, h: rect.height, s: 1 });
 
     const card = modal.querySelector(".card");

@@ -20,21 +20,18 @@
 .duo-ui { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top top" "stage side" "bottom side"; }
 .duo-top { grid-area: top; display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--duo-line); }
 .duo-top h2 { margin: 0 auto 0 0; font-size: 19px; font-weight: 900; letter-spacing: .2em; color: #fff; }
+.duo-top h2 { white-space: nowrap; }
 .duo-top h2 b { color: var(--duo-gold); }
 
-.duo-btn, .duo-seg button { font: 800 11.5px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .14em; color: var(--duo-text); background: rgba(242, 193, 78, .08); border: 1px solid var(--duo-line); border-radius: 8px; padding: 10px 13px; margin: 0; cursor: pointer; white-space: nowrap; transition: border-color .15s, box-shadow .15s, color .15s; -webkit-tap-highlight-color: transparent; }
+.duo-btn { font: 800 11.5px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .14em; color: var(--duo-text); background: rgba(242, 193, 78, .08); border: 1px solid var(--duo-line); border-radius: 8px; padding: 10px 13px; margin: 0; cursor: pointer; white-space: nowrap; transition: border-color .15s, box-shadow .15s, color .15s; -webkit-tap-highlight-color: transparent; }
 .duo-btn:hover, .duo-btn:focus-visible { border-color: var(--duo-gold); color: #fff; box-shadow: 0 0 14px rgba(242, 193, 78, .45), inset 0 0 10px rgba(242, 193, 78, .12); outline: none; }
-.duo-seg { display: inline-flex; border: 1px solid var(--duo-line); border-radius: 8px; overflow: hidden; }
-.duo-seg button { border: 0; border-radius: 0; background: none; color: var(--duo-muted); }
-.duo-seg button[aria-pressed="true"] { background: var(--duo-gold); color: #1a1408; box-shadow: 0 0 16px rgba(242, 193, 78, .6); }
-.duo-seg button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 
 .duo-stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .duo-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .duo-gl.grabbing { cursor: grabbing; }
 .duo-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .duo-labels span { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 2px 4px; color: var(--duo-name, #f3dfa6); font: 800 13px/1.1 "Segoe UI", system-ui, sans-serif; letter-spacing: .08em; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 6px #000; pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; will-change: transform; }
-.duo-labels span.sel { color: #fff; text-shadow: 0 0 10px rgba(242, 193, 78, .9), 0 0 2px #000; font-size: 15px; }
+.duo-labels span.sel { color: #fff; text-shadow: 0 0 10px var(--pick, rgba(242, 193, 78, .9)), 0 0 2px #000; font-size: 15px; }
 .duo-labels span:focus-visible { outline: 1px solid var(--duo-gold); outline-offset: 2px; border-radius: 4px; }
 .duo-tip { position: absolute; display: none; z-index: 200; pointer-events: none; white-space: nowrap; padding: 8px 11px; border-radius: 8px; background: rgba(11, 9, 6, .94); border: 1px solid var(--duo-gold); box-shadow: 0 0 16px rgba(242, 193, 78, .35); font-size: 13px; }
 .duo-tip b { letter-spacing: .06em; color: #fff; }
@@ -87,6 +84,32 @@
 .duo-big small { color: var(--duo-muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
 .duo-clear { align-self: flex-end; margin-top: 14px; }
 
+/* The panel's own ice (started by arrive() in js/duoNetwork.js; --i is each piece's place in the queue).
+   Every piece is uncovered from the left behind a ragged edge that carries a band of frost.
+   arriving: one player, or nobody. freezing: a duo, whose tiles stay iced in the line's colour (frozen). */
+.duo-side.frozen .duo-big > div { position: relative; overflow: hidden; }
+.duo-side.frozen .duo-big > div > * { position: relative; z-index: 1; }
+.duo-side.frozen .duo-big > div::before { content: ""; position: absolute; inset: 0; opacity: .5; background: linear-gradient(115deg, var(--ice), transparent 85%);
+    clip-path: polygon(0 0, 100% 0, 100% 22%, 88% 38%, 94% 55%, 72% 62%, 78% 81%, 55% 77%, 48% 96%, 33% 84%, 21% 100%, 0 100%); }
+@media (prefers-reduced-motion: no-preference) {
+    .duo-legend.icing, .duo-side:is(.arriving, .freezing) :is(.duo-kicker, .duo-title, .duo-note, .duo-row, .duo-li, .duo-clear), .duo-side.freezing .duo-big > div {
+        animation: duoIceOver .75s cubic-bezier(.35, .1, .25, 1) calc(var(--i, 0) * 38ms) backwards; }
+    .duo-side:is(.arriving, .freezing) :is(.duo-title, .duo-row, .duo-li) { position: relative; }
+    .duo-side:is(.arriving, .freezing) :is(.duo-title, .duo-row, .duo-li)::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; pointer-events: none; opacity: 0;
+        background: linear-gradient(90deg, transparent, rgba(214, 230, 255, .1) 45%, rgba(224, 236, 255, .5));
+        animation: duoFrostRide .75s cubic-bezier(.35, .1, .25, 1) calc(var(--i, 0) * 38ms) backwards; }
+    .duo-side.freezing .duo-big > div::before { animation: duoFreeze 1.3s cubic-bezier(.3, .6, .3, 1) calc(.25s + var(--i, 0) * 70ms) backwards; }
+}
+@keyframes duoIceOver {
+    from { clip-path: polygon(-4% -20%, -4% -20%, -9% 8%, -3% 22%, -10% 40%, -2% 55%, -8% 70%, -3% 84%, -9% 100%, -4% 120%, -4% 120%); }
+    to   { clip-path: polygon(-4% -20%, 112% -20%, 104% 8%, 114% 22%, 105% 40%, 115% 55%, 106% 70%, 113% 84%, 104% 100%, 112% 120%, -4% 120%); }
+}
+@keyframes duoFrostRide { from { opacity: 1; transform: translateX(-104%); } 70% { opacity: .8; } to { opacity: 0; transform: translateX(162%); } }
+@keyframes duoFreeze { from { clip-path: polygon(0 0, 0 0, 3% 0, 0 4%, 2% 6%, 0 5%, 1% 9%, 0 8%, 0 11%, 0 9%, 0 12%, 0 14%); } }
+
+/* The win rate on a highlighted line */
+.duo-labels .duo-tag { padding: 3px 7px; border-radius: 6px; background: rgba(8, 7, 5, .82); font-weight: 900; letter-spacing: .02em; text-shadow: none; z-index: 120; transition: opacity .4s; }
+
 /* A tall screen: the panel goes under the globe, and its three lists sit side by side. */
 @media (max-aspect-ratio: 1/1) {
     .duo-ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "top" "stage" "bottom" "side"; }
@@ -102,11 +125,12 @@
 .phone-bar .duo-legend { margin-bottom: 6px; }
 .phone-bar .duo-labels span { font-size: 31px; padding: 6px 10px; }
 .phone-bar .duo-labels span.sel { font-size: 35px; }
+.phone-bar .duo-labels .duo-tag { font-size: 24px; padding: 4px 9px; border-radius: 10px; }
 .phone-bar .duo-hint { font-size: 26px; bottom: 18px; }
 .phone-bar .duo-tip { zoom: 2.2; }
 .phone-bar .duo-top { padding: 10px 12px; gap: 8px; }
 .phone-bar .duo-top h2 { font-size: 14px; letter-spacing: .14em; }
-.phone-bar .duo-btn, .phone-bar .duo-seg button { padding: 9px 9px; font-size: 10.5px; letter-spacing: .1em; }
+.phone-bar .duo-btn { padding: 9px 9px; font-size: 10.5px; letter-spacing: .1em; }
 .phone-bar .duo-bottom { padding: 8px 12px 10px; }
 .phone-bar .duo-side { padding: 12px; }
 .phone-bar .duo-blocks { gap: 8px; margin-top: 10px; }
@@ -120,3 +144,13 @@
 .phone-bar .duo-controls { gap: 8px 12px; }
 .duo-hint { transition: opacity .6s; }
 .duo-stage.touched .duo-hint { opacity: 0; }
+/* phones: buttons big enough for a thumb, and no text under about 9px on the glass (25 Dec 2026) */
+.phone-bar .duo-btn { padding: 12px 11px; font-size: 12px; letter-spacing: .06em; }
+.phone-bar .duo-close { min-width: 44px; font-size: 15px; }
+.phone-bar .duo-min, .phone-bar .duo-range-labels, .phone-bar .duo-kicker { font-size: 12.5px; letter-spacing: .1em; }
+.phone-bar .duo-min select { padding: 10px 10px; }
+.phone-bar .duo-side { height: 436px; }
+@media (max-aspect-ratio: 52/100) {                             /* a tall phone has room for bigger rows */
+    .phone-bar .duo-side { height: 535px; }
+    .phone-bar .duo-li { padding: 7px 4px; font-size: 14px; }
+}

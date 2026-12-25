@@ -1,0 +1,115 @@
+/* ======================================================
+   LOADING SCREEN: THE LAST SERIES
+   ======================================================
+   Shown over the site while it loads, until ENTER. Nothing on it moves.
+   js/loadingScreen.js draws it, js/lastSeries.js works out the series.
+   --u is one unit of the design. It grows and shrinks with the screen, so the whole
+   picture always fits: 1440 x 860 units on a computer, 390 x 672 on an upright phone,
+   900 x 416 on a phone on its side. */
+
+#bootLoader {
+    --u: min(100vw / 1440, 100vh / 860); --card: 192; --gap: 24; --pad: 30;
+    position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; touch-action: none;
+    display: grid; grid-template-columns: auto calc(var(--u) * 480) auto; align-content: center; justify-content: center; align-items: center;
+    column-gap: calc(var(--u) * 40);
+    color: #f1ead9; font-family: "Segoe UI", sans-serif; text-align: center;
+    background:
+        radial-gradient(ellipse 70% 60% at 50% 42%, rgba(242, 193, 78, .13), transparent 70%),
+        repeating-linear-gradient(135deg, rgba(242, 193, 78, .02) 0 2px, transparent 2px 16px),
+        linear-gradient(180deg, #0d0b08 0%, #080706 60%, #050607 100%);
+}
+@supports (height: 100dvh) { #bootLoader { --u: min(100vw / 1440, 100dvh / 860); } }
+
+/* ---------- the two teams ---------- */
+.ls-team { display: grid; grid-template-columns: repeat(2, calc(var(--u) * var(--card))); gap: calc(var(--u) * 14) calc(var(--u) * var(--gap)); min-width: calc(var(--u) * (var(--card) * 2 + var(--gap))); }
+.ls-team.won { transform: perspective(calc(var(--u) * 1500)) rotateY(9deg); }
+.ls-team.lost { transform: perspective(calc(var(--u) * 1500)) rotateY(-9deg) scale(.95); }
+.ls-card { position: relative; padding-bottom: calc(var(--u) * var(--pad)); }
+.ls-pic { position: relative; aspect-ratio: 321 / 500; }
+/* dark card shape, seen only until the picture is there */
+.ls-pic::before { content: ""; position: absolute; inset: 1.5%; border: 1px solid #3a3122; border-radius: 4% / 2.6%; background: #100d09; }
+.lost .ls-pic { filter: brightness(.6) saturate(.85); }
+/* the picture is bigger than the card, because the character comes out over the frame */
+.ls-pic img { position: absolute; left: -18.65%; top: -9.2%; width: 137.31%; height: 110.56%; max-width: none; }
+.ls-pic img.ls-wings { left: -13.29%; top: -7.2%; width: 126.58%; height: 116.14%; }
+.ls-pic img.plain { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+.ls-elo { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * (var(--pad) - 24)); font: 400 calc(var(--u) * 18)/1 "Black Ops One", sans-serif; }
+.ls-elo.up { color: #3ddc68; }
+.ls-elo.down { color: #ff5a4a; }
+
+/* ---------- the series ---------- */
+.ls-mid { display: grid; justify-items: center; gap: calc(var(--u) * 14); }
+.ls-head { font-size: calc(var(--u) * 14); font-weight: 900; letter-spacing: .34em; text-indent: .34em; text-transform: uppercase; color: #a39a88; }
+.ls-score { display: flex; align-items: center; gap: .22em; min-height: .9em; font: 400 calc(var(--u) * 128)/.9 "Black Ops One", sans-serif; font-variant-numeric: tabular-nums; }
+.ls-score span { min-width: .7em; }
+.ls-score .won { text-align: right; color: #f2c14e; text-shadow: 0 0 calc(var(--u) * 38) rgba(242, 193, 78, .45); }
+.ls-score .lost { text-align: left; color: #6d6557; }
+.ls-score i { width: .28em; height: .09em; background: #3a3122; }
+/* The maps, in the order they were played: the picture in the middle, each team's score on its
+   own side, the winner's in gold. --tall is the height all the rows share and --most the tallest
+   one row gets, so a longer series still fits. --dark is how far the shade behind the name goes up. */
+.ls-maps { --tall: 472; --most: 110; --space: 9; --dark: 36; width: 100%; display: grid; gap: calc(var(--u) * var(--space)); }
+.ls-row { display: grid; grid-template-columns: 1fr calc(var(--u) * var(--wide, 272)) 1fr; align-items: center; height: calc(var(--u) * min(var(--most), var(--tall) / var(--maps) - var(--space))); }
+.ls-row > b { font: 400 calc(var(--u) * 31)/1 "Black Ops One", sans-serif; font-variant-numeric: tabular-nums; color: #7d7464; }
+.ls-row > b.w { color: #f2c14e; }
+.ls-map { position: relative; box-sizing: border-box; display: grid; align-content: end; height: 100%; padding-bottom: calc(var(--u) * 9); border: 1px solid #4a3f2c; border-radius: 6px; overflow: hidden; font: 400 calc(var(--u) * 24)/1.05 "Black Ops One", sans-serif; background: linear-gradient(0deg, rgba(8, 7, 6, .9), rgba(8, 7, 6, .5) calc(var(--u) * var(--dark)), transparent calc(var(--u) * var(--dark) * 1.8)), var(--pic, none) 50% var(--y, 40%) / cover #100d09; text-shadow: 0 0 calc(var(--u) * 5) #000, 0 1px 2px #000; }
+/* The mode is a small banner tucked into the top left corner, in the colour of that mode's orb on the cards, so it is never read as part of the map name. */
+.ls-map small { position: absolute; left: 0; top: 0; padding: calc(var(--u) * 3.5) calc(var(--u) * 13) calc(var(--u) * 3.5) calc(var(--u) * 7); font: 900 calc(var(--u) * 9)/1 "Segoe UI", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); background: #555; clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * 7) 100%, 0 100%); }
+.ls-map[data-mode="hardpoint"] small { background: #1763c6; }
+.ls-map[data-mode="s&d"] small { background: #1f8a24; }
+.ls-map[data-mode="overload"] small { background: #7d22c9; }
+/* more than five maps: mode and name on one line */
+.ls-maps.many .ls-map { align-content: center; padding: 0; background: linear-gradient(rgba(8, 7, 6, .42), rgba(8, 7, 6, .42)), var(--pic, none) 50% var(--y, 40%) / cover #100d09; }
+/* the height in each picture that shows the place best (0% the top, 100% the bottom); 40% if a map is not listed */
+[data-map="exposure"] { --y: 48%; }
+[data-map="fringe"] { --y: 38%; }
+[data-map="hacienda"] { --y: 20%; }
+[data-map="den"] { --y: 18%; }
+[data-map="frequency"] { --y: 12%; }
+[data-map="raid"] { --y: 60%; }
+
+.ls-date { min-height: 1.2em; font-size: calc(var(--u) * 13); font-weight: 700; letter-spacing: .08em; color: #a39a88; }
+.ls-enter { min-width: calc(var(--u) * 190); padding: calc(var(--u) * 16) calc(var(--u) * 44); border: 1px solid #ffe29a; border-radius: 6px; background: linear-gradient(180deg, #f6cf68, #c99632); color: #120e07; font: 400 calc(var(--u) * 19)/1 "Black Ops One", sans-serif; letter-spacing: .14em; text-indent: .14em; cursor: pointer; box-shadow: 0 0 34px rgba(242, 193, 78, .28); touch-action: manipulation; }
+.ls-enter:hover { filter: brightness(1.1); }
+.ls-enter:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.ls-enter.waiting { filter: saturate(.4) brightness(.6); cursor: progress; }
+
+/* ---------- a phone on its side ---------- */
+@media (min-aspect-ratio: 175/100) and (pointer: coarse) {
+    #bootLoader { --u: min(100vw / 900, 100vh / 416); --card: 101; --gap: 14; --pad: 20; grid-template-columns: auto calc(var(--u) * 370) auto; column-gap: calc(var(--u) * 26); }
+    @supports (height: 100dvh) { #bootLoader { --u: min(100vw / 900, 100dvh / 416); } }
+    .ls-team { row-gap: calc(var(--u) * 6); }
+    .ls-elo { font-size: calc(var(--u) * 13); bottom: calc(var(--u) * 3); }
+    .ls-mid { gap: calc(var(--u) * 8); }
+    .ls-head { font-size: calc(var(--u) * 11); }
+    .ls-score { font-size: calc(var(--u) * 52); }
+    .ls-maps { --tall: 256; --most: 84; --space: 6; --dark: 23; --wide: 214; }
+    .ls-row > b { font-size: calc(var(--u) * 21); }
+    .ls-map { padding-bottom: calc(var(--u) * 6); font-size: calc(var(--u) * 17); }
+    .ls-map small { padding: calc(var(--u) * 2.5) calc(var(--u) * 10) calc(var(--u) * 2.5) calc(var(--u) * 5); font-size: calc(var(--u) * 7.5); }
+    .ls-maps.many .ls-map { font-size: calc(var(--u) * 13); }
+    .ls-date { font-size: calc(var(--u) * 11); }
+    .ls-enter { padding: calc(var(--u) * 12) calc(var(--u) * 40); font-size: calc(var(--u) * 16); }
+}
+
+/* ---------- upright phones: the same picture as on a computer, with each team in one column ---------- */
+@media (max-aspect-ratio: 105/100) {
+    #bootLoader { --u: min(100vw / 390, 100vh / 672); --card: 85; --pad: 21; grid-template-columns: auto calc(var(--u) * 190) auto; column-gap: calc(var(--u) * 6); }
+    @supports (height: 100dvh) { #bootLoader { --u: min(100vw / 390, 100dvh / 672); } }
+    .ls-team { grid-template-columns: calc(var(--u) * var(--card)); min-width: calc(var(--u) * var(--card)); row-gap: calc(var(--u) * var(--apart, 5)); }
+    .ls-elo { font-size: calc(var(--u) * 13); bottom: calc(var(--u) * 3); }
+    .ls-mid { gap: calc(var(--u) * 12); }
+    .ls-head { font-size: calc(var(--u) * 10.5); }
+    .ls-score { font-size: calc(var(--u) * 64); }
+    .ls-maps { --tall: 340; --most: 56; --space: 14; --dark: 19; --wide: 96; }
+    .ls-maps.many { --tall: 372; --space: 8; }
+    .ls-row > b { font-size: calc(var(--u) * 14); }
+    .ls-map { padding-bottom: calc(var(--u) * 5); font-size: calc(var(--u) * 14); }
+    .ls-map small { padding: calc(var(--u) * 2.5) calc(var(--u) * 9) calc(var(--u) * 2.5) calc(var(--u) * 5); font-size: calc(var(--u) * 7); }
+    .ls-maps.many .ls-map { align-content: end; padding-bottom: calc(var(--u) * 4); font-size: calc(var(--u) * 13.5); }
+    .ls-date { font-size: calc(var(--u) * 10.5); letter-spacing: .04em; }
+    .ls-enter { min-width: calc(var(--u) * 150); padding: calc(var(--u) * 14) calc(var(--u) * 20); font-size: calc(var(--u) * 17); }
+}
+/* taller phones: the spare height goes between the cards and between the maps */
+@media (max-aspect-ratio: 53/100) { #bootLoader { --apart: 16; } .ls-mid { gap: calc(var(--u) * 17); } .ls-score { font-size: calc(var(--u) * 68); } .ls-maps { --space: 18; } .ls-maps.many { --tall: 400; } }
+@media (max-aspect-ratio: 48/100) { #bootLoader { --apart: 26; } .ls-mid { gap: calc(var(--u) * 22); } .ls-score { font-size: calc(var(--u) * 72); } .ls-maps { --tall: 368; --space: 24; } .ls-maps.many { --tall: 430; } }

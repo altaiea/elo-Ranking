@@ -14,9 +14,8 @@
         window.siteStats.catch(() => {});
         // The loading screen must never hang: if a file fails, or nothing has happened after 20 seconds, offer a reload.
         function bootFailed() {
-            const box = document.getElementById("bootLoader");
-            if (!box || box.classList.contains("done") || box.querySelector("button")) return;
-            box.innerHTML = '<div class="bl-title">COULD NOT LOAD</div><button type="button" onclick="location.reload()">Try again</button>';
+            if (window.loadingScreen) window.loadingScreen.fail();
+            else document.getElementById("bootLoader")?.remove();
         }
         setTimeout(bootFailed, 20000);
     </script>
@@ -47,7 +46,10 @@
     <link rel="modulepreload" href="js/headToHeadPicker.js">
     <link rel="modulepreload" href="js/cardTape.js">
     <link rel="modulepreload" href="js/tabs.js">
+    <link rel="modulepreload" href="js/lastSeries.js">
+    <link rel="modulepreload" href="js/monthWinner.js">
 
+    <link rel="stylesheet" href="loadingScreen.css">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="matchSetup.css">
     <link rel="stylesheet" href="layout.css">
@@ -55,19 +57,24 @@
     <link rel="stylesheet" href="sharedLook.css">
     <link rel="stylesheet" href="duoNetwork.css">
     <link rel="stylesheet" href="knockout.css">
-<style>
-#bootLoader{position:fixed;inset:0;z-index:2147483000;background:#0d0b08;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8edf3;font-family:sans-serif;transition:opacity .45s}
-#bootLoader.done{opacity:0;pointer-events:none}
-#bootLoader .bl-title{font:800 22px/1 sans-serif;letter-spacing:.2em}
-#bootLoader .bl-bar{width:320px;max-width:70vw;height:6px;border-radius:3px;background:#221d15;overflow:hidden}
-#bootLoader .bl-fill{height:100%;width:0;background:#f2c14e;box-shadow:0 0 12px #f2c14e;transition:width .25s}
-#bootLoader button{font:800 14px/1 sans-serif;padding:14px 24px;border:0;border-radius:8px;background:#f2c14e;color:#120e07;cursor:pointer}
-#bootLoader .bl-pct{font:700 13px/1 sans-serif;letter-spacing:.12em;color:#8a929e}
-</style>
 </head>
 
 <body>
-<div id="bootLoader"><div class="bl-title">LOADING</div><div class="bl-bar"><div class="bl-fill" id="blFill"></div></div><div class="bl-pct" id="blPct">0%</div></div>
+<!-- ============================
+     LOADING SCREEN: the last series, until ENTER. js/loadingScreen.js fills it in.
+============================ -->
+<div id="bootLoader">
+    <div class="ls-team won"></div>
+    <div class="ls-mid">
+        <div class="ls-head">Last series</div>
+        <div class="ls-score"></div>
+        <div class="ls-maps"></div>
+        <div class="ls-date"></div>
+        <button class="ls-enter" type="button">ENTER</button>
+    </div>
+    <div class="ls-team lost"></div>
+</div>
+<script src="js/loadingScreen.js"></script>
 
 <!-- ============================
      SIDE MENU (a bar along the bottom on phones)

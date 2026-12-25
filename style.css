@@ -784,84 +784,10 @@ input:checked + .small-slider:before { transform: translateX(18px); }
     gap: 18px;
 }
 
-.comparison-score {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background: #0c1116;
-    border: 1px solid #283941;
-    border-radius: 8px;
-}
-
-.comparison-score strong {
-    color: #f2c14e;
-    font-size: 26px;
-}
-
-.comparison-score span {
-    color: #77858d;
-    font-size: 11px;
-    margin-top: 4px;
-}
-
-.comparison-section {
-    background: #15120d;
-    border: 1px solid #27363e;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.comparison-section-title {
-    padding: 13px 16px;
-    color: #f2c14e;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 1.2px;
-    border-bottom: 1px solid #27363e;
-    background: #0b1014;
-}
-
-.comparison-row {
-    display: grid;
-    grid-template-columns: 1fr 150px 1fr;
-    align-items: center;
-    min-height: 48px;
-    border-bottom: 1px solid rgba(39, 54, 62, .55);
-}
-
-.comparison-row:last-child { border-bottom: 0; }
-
-.comparison-value {
-    padding: 10px 16px;
-    font-weight: 700;
-    color: #dce7eb;
-}
-
-.comparison-value.left { text-align: right; }
-.comparison-value.right { text-align: left; }
-
-.comparison-value.better {
-    color: #00ffb7;
-    text-shadow: 0 0 7px rgba(0,255,183,.22);
-}
-
-.comparison-label {
-    text-align: center;
-    color: #7f8d95;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: .8px;
-}
-
 @media (max-width: 700px) {
     .comparison-page { width: 94%; padding-top: 18px; }
     .comparison-selectors { grid-template-columns: 1fr; gap: 10px; }
     .comparison-vs { padding: 2px 0; }
-    .comparison-score { min-height: 55px; flex-direction: row; gap: 8px; }
-    .comparison-row { grid-template-columns: 1fr 90px 1fr; }
-    .comparison-value { padding: 9px 8px; font-size: 13px; }
-    .comparison-label { font-size: 9px; }
 }
 
 /* ============================
@@ -870,7 +796,7 @@ input:checked + .small-slider:before { transform: translateX(18px); }
 ============================ */
 .comparison-card-pair {
     display: grid;
-    grid-template-columns: minmax(240px, 321px) 70px minmax(240px, 321px);
+    grid-template-columns: 321px minmax(260px, 460px) 321px;
     justify-content: center;
     align-items: center;
     gap: 24px;
@@ -916,17 +842,9 @@ input:checked + .small-slider:before { transform: translateX(18px); }
     display: none !important;
 }
 
-.comparison-vs-card {
-    font-size: 22px;
-    font-weight: 900;
-    color: #f2c14e;
-    text-shadow: 0 0 15px rgba(242, 193, 78,.5);
-    text-align: center;
-}
-
 @media (max-width: 900px) {
     .comparison-card-pair {
-        grid-template-columns: minmax(220px, 1fr) 50px minmax(220px, 1fr);
+        grid-template-columns: 1fr 1fr;
         gap: 8px;
     }
     .comparison-card-stage {
@@ -941,11 +859,6 @@ input:checked + .small-slider:before { transform: translateX(18px); }
         grid-template-columns: 1fr 1fr;
         gap: 6px;
     }
-    .comparison-vs-card {
-        grid-column: 1 / -1;
-        grid-row: 1;
-        margin-bottom: -4px;
-    }
     .comparison-card-name {
         font-size: 16px;
     }
@@ -955,44 +868,6 @@ input:checked + .small-slider:before { transform: translateX(18px); }
     }
 }
 
-
-/* Head-to-head comparison scoring */
-.mode-score {
-    float: right;
-    color: #dce7eb;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .4px;
-}
-
-.final-head-to-head {
-    min-height: 100px;
-    padding: 20px;
-    gap: 6px;
-    text-align: center;
-}
-
-.final-head-to-head strong {
-    font-size: 30px;
-}
-
-.final-head-to-head small {
-    color: #77858d;
-    font-size: 10px;
-    letter-spacing: .5px;
-}
-
-@media (max-width: 700px) {
-    .mode-score {
-        float: none;
-        display: block;
-        margin-top: 5px;
-    }
-
-    .final-head-to-head strong {
-        font-size: 22px;
-    }
-}
 
 /* ============================================================
    NEW CARD TEMPLATE (Nov 2026): NUMBERS
@@ -1500,11 +1375,6 @@ html { -webkit-text-size-adjust: 100%; }
     .comparison-card-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .comparison-card-wrap { min-width: 0; }
     .comparison-card-stage { transform: none; margin-bottom: 0; zoom: 0.4; }
-}
-
-@media (max-width: 600px) {
-    .final-head-to-head { flex-direction: column; align-items: center; }
-    .final-head-to-head strong { font-size: 20px; }
 }
 
 /* Player card: hovering on a corner until tapped */

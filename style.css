@@ -1426,10 +1426,11 @@ html { -webkit-text-size-adjust: 100%; }
 .lineup-wrap.scene .lineup-team { background: rgba(0,0,0,.22); }
 .fx-vignette { position: absolute; inset: 0; border-radius: 10px; pointer-events: none; z-index: 6;
   background: radial-gradient(ellipse at 50% 45%, transparent 38%, rgba(0,0,0,.78) 100%); }
-.fx-grain { position: absolute; inset: 0; pointer-events: none; z-index: 7; mix-blend-mode: overlay; opacity: .2;
+/* moved, not blended or repainted: the video underneath then plays without the page redrawing it */
+.fx-grain { position: absolute; inset: -80px; pointer-events: none; z-index: 7; opacity: .07; will-change: transform;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
   animation: grainShift .5s steps(4) infinite; }
-@keyframes grainShift { 0% { background-position: 0 0 } 25% { background-position: -40px 30px } 50% { background-position: 25px -50px } 75% { background-position: -60px -20px } 100% { background-position: 0 0 } }
+@keyframes grainShift { 0% { transform: translate(0, 0) } 25% { transform: translate(-40px, 30px) } 50% { transform: translate(25px, -50px) } 75% { transform: translate(-60px, -20px) } 100% { transform: translate(0, 0) } }
 .fx-bar { position: absolute; left: 0; right: 0; height: 8%; background: #000; z-index: 8; pointer-events: none; }
 .fx-bar.top { top: 0; } .fx-bar.bottom { bottom: 0; }
 .fx-bar.thin { height: 4%; }   /* the video cutscene: keeps the deck at the bottom of the shot in view */

@@ -13,6 +13,7 @@ import * as T from "../vendor/three-lineup.min.js";
 /* ---------------------------
    TEXTURES
 ---------------------------- */
+const FACE_MAX = 400;                               // pixels across the largest copy of a card face
 const texCache = new Map(), texReady = new Map();   // texReady: the ones already loaded, to use without waiting
 const tex = src => texReady.get(src) || null;
 function loadTexture(src, paint) {
@@ -48,8 +49,10 @@ function sharpen(c, a) {
     im.data.set(d); g.putImageData(im, 0, 0);
 }
 // paint(g, w, h) draws on the full-size picture first (a card's rating numbers), so the smaller copies carry it too.
+// The full-size picture is about twice what a card ever fills on screen, so the largest copy is half of it: a quarter of the work.
 function crispTexture(img, paint) {
     const levels = []; let prev = img, w = img.naturalWidth, h = img.naturalHeight;
+    if (w > FACE_MAX) { h = Math.round(h * FACE_MAX / w); w = FACE_MAX; }
     for (let i = 0; ; i++) {
         const c = document.createElement("canvas"); c.width = Math.max(1, w >> i); c.height = Math.max(1, h >> i);
         const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
@@ -66,6 +69,43 @@ function crispTexture(img, paint) {
 // everything the scene needs before it can start: the card faces and the two copies of the video's last frame
 // paint: Map of picture -> what to draw on it
 export function prepareGame(srcs, paint = new Map()) { return Promise.all(srcs.concat(PLATE, PLATE_CLEAN).map(src => loadTexture(src, paint.get(src)))); }
+
+/* ---------------------------
+   WARM-UP: the slow parts, done while the players are being picked
+   One renderer is made and kept. warmGame() builds the scene once with card backs only, so the graphics card has
+   every shader and the table before the click; each picked player's face follows with warmFace().
+   Nothing here is shown. Everything runs in small steps when the page is idle, so tapping players stays smooth.
+---------------------------- */
+let shared = null, warmed = null, playing = null;
+const idle = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 400 }) : setTimeout(r, 30));
+function sharedRenderer() {
+    if (shared && !shared.getContext().isContextLost()) return shared;
+    warmed = null;
+    shared = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });   // opaque: nothing behind the canvas may show through
+    shared.outputColorSpace = T.SRGBColorSpace;
+    shared.toneMapping = 0;                         // NoToneMapping: the frame and the card faces keep their own colours
+    shared.shadowMap.enabled = true;
+    shared.shadowMap.type = T.PCFShadowMap;
+    return shared;
+}
+export function warmGame(back) {
+    if (warmed && shared && !shared.getContext().isContextLost()) return warmed;
+    const renderer = sharedRenderer();
+    warmed = (async () => {
+        for (const src of [back, PLATE, PLATE_CLEAN]) { const t = await loadTexture(src); await idle(); renderer.initTexture(t); }
+        await idle();
+        const cards = Array.from({ length: 8 }, (_, i) => ({ front: back, back, w: 95, h: 148, x: (i - 4) * 90, y: 0, flat: [100, 100, 95, 148], delay: 0, slide: 1, side: 1, flipAt: 1, flipDur: 1 }));
+        await buildScene({ W: 320, H: 240, dpr: 1, cards, board: null, deckY: 200, px: .064 / 95, shots: { video: 1, rise: 2, done: 3 } }).warm();
+    })();
+    warmed.catch(() => { warmed = null; });
+    return warmed;
+}
+export async function warmFace(src, paint) {
+    await idle();
+    const t = await loadTexture(src, paint);
+    await idle();
+    if (shared) shared.initTexture(t);
+}
 
 
 /* ---------------------------
@@ -97,6 +137,7 @@ export async function pickVideoSrc() {
     } catch (e) { return VIDEO_SRC; }
 }
 export const VIDEO_MS = 4317;
+export const FADE_IN = 420;                         // ms before the end the 3D starts to dissolve in: the hand has left and the camera is still
 
 // The last frame, laid on the table plane through the video's own camera: from that camera it is the frame,
 // pixel for pixel, and when the camera moves the table moves with it like real geometry.
@@ -208,20 +249,22 @@ function boardTexture(W, H, board, cards) {
    start() runs it from the video's first frame. Returns { canvas, start, stop }.
 ---------------------------- */
 export function runGame(opts) {
-    const { popup, cards, board, deckY, px, shots } = opts;
-    const W = popup.clientWidth, H = popup.clientHeight;
-    const fit = popup.getBoundingClientRect().width / (popup.offsetWidth || 1) || 1;
-    const renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" })   // opaque: nothing behind the canvas may show through;
-    renderer.setPixelRatio(Math.min(2, (window.devicePixelRatio || 1) * fit));
+    const { popup } = opts;
+    playing?.stop();                                // closed and opened again at once: the last one lets go of the renderer first
+    const fit = parseFloat(popup.style.getPropertyValue("--fit")) || 1;       // how much js/lineup.js scales the pop-up
+    const game = buildScene({ ...opts, W: popup.clientWidth, H: popup.clientHeight, dpr: Math.min(2, (window.devicePixelRatio || 1) * fit) });
+    game.canvas.className = "fx-cutscene";
+    game.canvas.style.opacity = ".001";
+    popup.appendChild(game.canvas);
+    game.first();
+    return playing = game;
+}
+
+function buildScene({ W, H, dpr, cards, board, deckY, px, shots }) {
+    const renderer = sharedRenderer();
+    renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
-    renderer.outputColorSpace = T.SRGBColorSpace;
-    renderer.toneMapping = 0;                       // NoToneMapping: the frame and the card faces keep their own colours
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFShadowMap;
     const canvas = renderer.domElement;
-    canvas.className = "fx-cutscene";
-    canvas.style.opacity = ".001";
-    popup.appendChild(canvas);
 
     const disposables = [];
     const scene = new T.Scene();
@@ -316,6 +359,7 @@ export function runGame(opts) {
     let z0 = -deckY * px;
     const push = Math.max(0, ...cards.map(c => ((Math.abs(c.x * px) + CW * .6) / halfW(1) - depthAt(z0 + c.y * px)) / camCos));
     z0 -= push;
+    const GLOSS = "vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;";     // the line of three.js that adds the shine
     const faceMats = [], FACE_GLOW = .25;                          // the printed faces carry a little of their own light, so they stay crisp in the dim room
     // a soft dark contact patch under each card, so it sits on the wood instead of floating over it
     const aoTex = (() => {
@@ -345,9 +389,10 @@ export function runGame(opts) {
             sh.fragmentShader = sh.fragmentShader
                 .replace("#include <map_fragment>", "#ifdef USE_MAP\n diffuseColor *= texture2D( map, vMapUv, -0.45 );\n#endif")
                 .replace("#include <emissivemap_fragment>", "#ifdef USE_EMISSIVEMAP\n totalEmissiveRadiance *= texture2D( emissiveMap, vEmissiveMapUv, -0.45 ).rgb;\n#endif")
-                .replace("vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;", "vec3 totalSpecular = .2 * ( reflectedLight.directSpecular + reflectedLight.indirectSpecular );");   // 20 % gloss
+                .replace(GLOSS, `vec3 totalSpecular = .2 * ( ${GLOSS.slice(21, -1)} );`);   // 20 % gloss
         };
-        const bm = new T.MeshStandardMaterial({ roughness: .5, map: deckTopTex, emissive: 0xffffff, emissiveMap: deckTopTex, emissiveIntensity: .35 });   // the same back as the filmed deck's top card
+        const bm = new T.MeshStandardMaterial({ color: 0x707070, roughness: .5, map: deckTopTex, emissive: 0xffffff, emissiveMap: deckTopTex, emissiveIntensity: .62 });   // the same back as the filmed deck's top card, in the same light
+        bm.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace(GLOSS, `vec3 totalSpecular = .1 * ( ${GLOSS.slice(21, -1)} );`); };
         disposables.push(fm, bm); faceMats.push(fm);
         const front = new T.Mesh(fg, fm); front.position.z = THICK / 2;
         const backF = new T.Mesh(fg, bm); backF.rotation.y = Math.PI; backF.position.z = -THICK / 2;
@@ -441,6 +486,8 @@ export function runGame(opts) {
         if (stopped) return;
         if (!canvas.isConnected) return stop();
         const t = clock.currentTime || 0;     // the same document clock the page's own line-up runs on
+        // nothing of the 3D shows while the video plays: leave the whole device to the video
+        if (t < shots.video - FADE_IN - 60) { last = t; raf = requestAnimationFrame(frame); return; }
         cameraAt(t);
         cardsAt(t);
         last = t;
@@ -474,12 +521,26 @@ export function runGame(opts) {
     }
 
     // compile every shader and upload every texture now, so the hand-off from the video does not stutter
-    built.forEach(B => { B.root.visible = true; });
-    deck.visible = true;
-    renderer.compile(scene, camera);
-    renderer.render(scene, camera);
-    built.forEach(B => { B.root.visible = false; });
-    deck.visible = false;
+    const showAll = on => { built.forEach(B => { B.root.visible = B.ao.visible = on; }); deck.visible = on; };
+    function first() {
+        showAll(true);
+        renderer.compile(scene, camera);
+        renderer.render(scene, camera);
+        renderer.render(veilScene, veilCam);
+        showAll(false);
+        renderer.render(scene, camera);         // the picture that waits behind the video
+    }
+    // the same for warmGame, without holding the page up. Its materials are kept, which keeps the shaders.
+    async function warm() {
+        showAll(true);
+        await renderer.compileAsync(scene, camera);
+        if (canvas.isConnected) return;         // the real scene has already started
+        await idle();
+        if (canvas.isConnected) return;
+        renderer.render(scene, camera);
+        renderer.render(veilScene, veilCam);
+        key.shadow.dispose();
+    }
 
     function start() {
         if (clock || stopped) return;
@@ -489,7 +550,7 @@ export function runGame(opts) {
         clock = canvas.animate([
             // (.001, not 0, while hidden: the canvas stays composited, so showing it costs nothing)
             // and it dissolves in over the video's last moments, so the sharp still takes over without a jump
-            { opacity: .001 }, { opacity: .001, offset: (shots.video - 650) / END }, { opacity: 1, offset: shots.video / END },
+            { opacity: .001 }, { opacity: .001, offset: (shots.video - FADE_IN) / END }, { opacity: 1, offset: (shots.video - 100) / END },
             { opacity: 1, offset: (shots.done + 250) / END }, { opacity: 0, offset: (shots.done + 650) / END }, { opacity: 0 }
         ], { duration: END, fill: "forwards" });
         canvas.style.opacity = "";
@@ -502,9 +563,9 @@ export function runGame(opts) {
         cancelAnimationFrame(raf);
         scene.traverse(o => { if (o.isMesh) { o.geometry?.dispose(); [].concat(o.material).forEach(m => m?.dispose()); } });
         disposables.forEach(d => d.dispose?.());
-        renderer.dispose();
-        renderer.forceContextLoss?.();
-        canvas.remove();
+        key.shadow.dispose();
+        clock?.cancel();
+        canvas.remove();                        // the renderer stays, ready for the next match
     }
-    return { canvas, start, stop };
+    return { canvas, first, warm, start, stop };
 }

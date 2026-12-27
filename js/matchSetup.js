@@ -96,7 +96,7 @@ function togglePlayer(id) {
         picked.set(id, addTo);
         if (countOf(addTo) === TEAM_SIZE && countOf(addTo === "A" ? "B" : "A") < TEAM_SIZE) addTo = addTo === "A" ? "B" : "A";
     }
-    if (picked.size >= TEAM_SIZE) preloadLineupGame();      // a match is on its way: fetch the cutscene (2 to 4 MB) now
+    if (picked.has(id)) preloadLineupGame([byId(id)]);      // a match is on its way: fetch the cutscene (2 to 4 MB) and this player's card now
     renderPlayers();
 }
 

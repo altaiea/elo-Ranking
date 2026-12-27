@@ -300,7 +300,7 @@ function playLineupFx() {
     wrap.animate(camKeys, { duration: done, easing: "linear", fill: "backwards" }).onfinish = () => { wrap.style.transformOrigin = ""; };
 
     vig.animate([{ opacity: 1 }, { opacity: 1, offset: RISE / done }, { opacity: .35 }], { duration: done, fill: "forwards" });
-    grain.animate([{ opacity: .22 }, { opacity: .22, offset: .8 }, { opacity: 0 }], { duration: done + 400, fill: "forwards" }).onfinish = () => grain.remove();
+    grain.animate([{ opacity: .07 }, { opacity: .07, offset: .8 }, { opacity: 0 }], { duration: done + 400, fill: "forwards" }).onfinish = () => grain.remove();
     [barT, barB].forEach((b, i) => {
         const dir = i ? 1 : -1;
         b.animate([{ transform: "translateY(0)" }, { transform: "translateY(0)", offset: RISE / (RISE + 900) }, { transform: `translateY(${dir * 100}%)` }],
@@ -417,22 +417,43 @@ function playLineupFx() {
    in time, the CSS line-up (playLineupFx) runs instead.
 ====================================================== */
 const GAME_WAIT = 2500;       // ms to wait for the video and 3D scene before falling back to the CSS line-up
-let game = null, introUrl = null;
+let scene3d = null, game = null, introUrl = null, introVid = null;      // scene3d: the 3D code; game: the 3D code once the video is here too
 
-// Load the 3D scene and the whole intro video early (once four players are picked) so both can start the moment the line-up opens.
-export function preloadLineupGame() {
-    if (game || reduceMotion()) return;
-    game = import("./lineupGame.js")
-        .then(m => m.pickVideoSrc().then(src => fetch(src)).then(r => (r.ok ? r.blob() : Promise.reject(r.status))).then(b => { introUrl = URL.createObjectURL(b); return m; }))
-        .catch(() => null);
+// Everything slow happens while the players are being picked, so the click only has to press play: the 3D code, the
+// whole video, the 3D table, the chemistry numbers, and the card face of every player picked so far.
+export function preloadLineupGame(players = []) {
+    if (reduceMotion()) return;
+    if (!game) {
+        scene3d = import("./lineupGame.js");
+        game = scene3d
+            .then(m => m.pickVideoSrc().then(src => fetch(src)).then(r => (r.ok ? r.blob() : Promise.reject(r.status))).then(b => { introUrl = URL.createObjectURL(b); introVideo(); return m; }))
+            .catch(() => null);
+        scene3d.then(m => m.warmGame(cardAssets.wingsThumb)).catch(() => {});
+        chemEnsure().catch(() => {});
+    }
+    players.forEach(p => scene3d.then(m => m.warmFace(cardAssets.art(p.id), facePaint(p))).catch(() => {}));
+}
+const facePaint = p => (g, w, h) => paintCardNumbers(g, w, h, p);          // the ratings on a card's face
+
+// The video element, made ahead of time so its first picture is already decoded.
+function introVideo() {
+    if (!introVid) {
+        introVid = document.createElement("video");
+        introVid.className = "fx-intro"; introVid.muted = true; introVid.playsInline = true; introVid.preload = "auto"; introVid.src = introUrl;
+        introVid.load();
+    }
+    return introVid;
 }
 
 function startGame(pop, teamA, teamB, done) {
     preloadLineupGame();
     pop.classList.add("lineup-cine");
     const cover = document.createElement("div"); cover.className = "fx-cover"; pop.appendChild(cover);
+    // the dark screen grows out of the page (it moves on its own, so the work below cannot make it stutter)
+    pop.animate([{ opacity: 0, scale: ".92" }, { opacity: 1, scale: "1" }], { duration: 380, easing: EASE_OUT });
+    document.getElementById("popupOverlay").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
     const faces = [...teamA, ...teamB].map(p => cardAssets.art(p.id)).concat(cardAssets.wingsThumb);   // full-size art: the 3D cards are seen at an angle
-    const paint = new Map([...teamA, ...teamB].map(p => [cardAssets.art(p.id), (g, w, h) => paintCardNumbers(g, w, h, p)]));   // the ratings on each face
+    const paint = new Map([...teamA, ...teamB].map(p => [cardAssets.art(p.id), facePaint(p)]));
     let settled = false;
     const go = mod => {
         if (settled) return; settled = true;
@@ -443,8 +464,9 @@ function startGame(pop, teamA, teamB, done) {
         done(ms || playLineupFx());
     };
     setTimeout(() => go(null), GAME_WAIT);
-    game.then(m => m && m.prepareGame(faces, paint).then(() => go(m))).catch(() => go(null));
+    game.then(m => m && m.prepareGame(faces, paint).then(() => afterPaint(() => go(m)))).catch(() => go(null));
 }
+const afterPaint = fn => requestAnimationFrame(() => requestAnimationFrame(fn));     // once the screen above is on its way
 
 function playGameFx(mod, cover) {
     const root = document.getElementById("popupContent");
@@ -474,7 +496,7 @@ function playGameFx(mod, cover) {
     const deckY = (CH - ch - 46) + ch / 2 - CH * .55;
 
     // ---- the timeline: the video, then the same deal, flip and climb as the CSS line-up
-    const VID = mod.VIDEO_MS, C0 = VID + 500;
+    const VID = mod.VIDEO_MS, C0 = VID + 40;          // the first card leaves the deck just after the camera comes to rest
     const DEAL_ORDER = [[0, 0], [1, 0], [0, 1], [1, 2], [0, 2], [1, 1], [0, 3], [1, 3]];
     const evOf = seq => seq < 2 ? seq : seq < 6 ? 2 + Math.floor((seq - 2) / 2) : seq - 2;
     const dealIndex = (ti, i) => DEAL_ORDER.findIndex(([a, b]) => a === ti && b === i);
@@ -500,21 +522,37 @@ function playGameFx(mod, cover) {
     const run = mod.runGame({ popup, cards, board, deckY, px: .064 / cw, shots: { video: VID, rise: RISE, done } });
 
     // ---- the intro video, under the 3D canvas; everything below starts on its first frame
-    const vid = document.createElement("video");
-    vid.className = "fx-intro"; vid.muted = true; vid.playsInline = true; vid.preload = "auto"; vid.src = introUrl;
+    const vid = introVideo(); introVid = null;
     popup.appendChild(vid);
+    const shift = ms => popup.getAnimations({ subtree: true }).forEach(a => { a.currentTime = (a.currentTime || 0) + ms; });
     let begun = false;
     const begin = skipVideo => {
         if (begun) return; begun = true;
-        cover.remove();
-        if (!popup.isConnected || !wrap.isConnected) { run.stop(); vid.remove(); return; }
+        if (!popup.isConnected || !wrap.isConnected) { cover.remove(); run.stop(); vid.remove(); return; }
+        cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: "ease-in-out", fill: "forwards" }).onfinish = () => cover.remove();     // the film fades up from black
         run.start();
         vid.animate([{ opacity: 1 }, { opacity: 1 }], { duration: VID + 400 }).onfinish = () => vid.remove();
         reveal();
         // line the clock up with the video (it is usually a few frames in by now); if it could not play, start from its last frame
         const lead = skipVideo ? VID : Math.min(VID, vid.currentTime * 1000);
         if (skipVideo) vid.remove();
-        if (lead > 0) popup.getAnimations({ subtree: true }).forEach(a => { a.currentTime = (a.currentTime || 0) + lead; });
+        if (lead > 0) shift(lead);
+        if (!skipVideo) keepTogether();
+    };
+    // A video that hiccups falls behind the clock. Just before the 3D takes over, the clock waits for it, so the two always meet on the same picture.
+    const keepTogether = () => {
+        const meet = VID - mod.FADE_IN - 100, clk = vid.getAnimations()[0];
+        let since = 0;
+        (function look() {
+            if (!vid.isConnected || !clk) return;
+            const t = clk.currentTime || 0, late = t - vid.currentTime * 1000;
+            if (t > meet) {
+                since = since || performance.now();
+                if (late < 40 || performance.now() - since > 3000) return;
+                shift(-Math.min(late, t - meet + 1));
+            }
+            requestAnimationFrame(look);
+        })();
     };
     // the preloaded copy first; if the page may not play blob: media, the file itself (already in the cache)
     // with sound where the browser allows it (the click that opened this counts); otherwise muted, as before
@@ -527,7 +565,7 @@ function playGameFx(mod, cover) {
 
         // ---- film look over the 3D: grain and letterbox bars that open as the camera climbs
         const grain = document.createElement("div"); grain.className = "fx-grain"; popup.appendChild(grain);
-        grain.animate([{ opacity: .2 }, { opacity: .2, offset: .9 }, { opacity: 0 }], { duration: done + 400, fill: "forwards" }).onfinish = () => grain.remove();
+        grain.animate([{ opacity: .07 }, { opacity: .07, offset: .9 }, { opacity: 0 }], { duration: done + 400, fill: "forwards" }).onfinish = () => grain.remove();
         const vig = document.createElement("div"); vig.className = "fx-vig"; popup.appendChild(vig);
         vig.animate([{ opacity: 1 }, { opacity: 1, offset: RISE / done }, { opacity: 0 }], { duration: done, fill: "forwards" }).onfinish = () => vig.remove();
         [0, 1].forEach(i => {

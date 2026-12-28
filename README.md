@@ -22,12 +22,13 @@ The CODStats app depends on them:
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The markup for every tab. Asks for `current_stats.json` straight away, and lists the `js/` files as `modulepreload` so they download together: add a line there when you add a file (not for the Knockout, which `js/main.js` fetches after the first page is up) |
+| `index.html` | The markup for every tab. Asks for `current_stats.json`, `history/index.json` and `history/summary.json` straight away, and lists the `js/` files as `modulepreload` so they download together: add a line there when you add a file (not for the Knockout, which `js/main.js` fetches after the first page is up) |
 | `script.js` | Three lines that load `js/main.js` |
 | `js/main.js` | Start-up: wires every tab, loads the stats behind the loading screen, then fetches the Knockout files |
 | `js/loadingScreen.js`, `loadingScreen.css` | The loading screen: the last series, shown until ENTER. It starts from the copy this browser saved last time, and waits until every picture is ready. |
 | `js/introParticles.js` | The gold dust on the loading screen: it pours in from the corner while the pictures download, then forms the cards, maps and score (WebGL; without it the screen just fades in) |
 | `js/lastSeries.js` | Works out the last series from `history/` for the loading screen |
+| `js/warmUp.js` | While the dust forms and after ENTER, downloads the other pages' pictures in the background (Match Day, the 3D cards, the Knockout), a few at a time and at low priority, so each page opens complete. Skipped with Data Saver on or on a very slow connection; never the videos |
 | `cards/loading/` | The finished cards on the loading screen, without the rating numbers, one normal and one gold (last month's number one) per player. A player without one shows their normal small card |
 | `js/tabs.js` | The four menu groups (Ranks, Match Day, Players, Knockout) and the switch under the title. Remembers the open page in the address bar (`…/#cards`), so Back goes to the page before |
 | `js/layout.js` | The side menu (a bar along the bottom on phones) and the phone layout: every page's content zoomed back up to a readable size |
@@ -145,6 +146,17 @@ Never edit these by hand: the next Export rewrites them.
 - `tools/make_card_wings.py`: makes `card_wings.webp` from the card template's wings.
 
 ## Change log
+
+- **28 Dec 2026, speed pass.** Nothing looks different; it all arrives sooner. The history is asked
+  for at the very start, with the stats, so the loading screen knows the last series about a second
+  sooner on a first visit. The gold dust starts forming about a third of a second sooner (it reads the
+  screen in three frames instead of twenty-two). While the dust forms, the network is idle, so
+  `js/warmUp.js` uses that time, and the first page after ENTER, to download the other pages' pictures:
+  Match Day, Players, Head-to-Head and Knockout then open with everything already there. The Knockout
+  month file is downloaded once instead of twice. The pictures in `cards/3d/`, `cards/loading/` and
+  the crowns had about 5.7 KB of content-credential data (C2PA) each, 530 KB in all, which browsers never
+  use: it is removed, and the pixels are exactly the same (the originals in `cards/` keep it). A
+  picture made again with that data in it still works, only a little bigger.
 
 - **27 Nov 2026, formatting pass.** Every tab and pop-up checked at six window sizes
   (phone, small phone, tablet, short laptop, laptop, 1920 wide). Phones now use the

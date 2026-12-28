@@ -12,6 +12,9 @@
     <script>
         window.siteStats = fetch("current_stats.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)));
         window.siteStats.catch(() => {});
+        // the history too, both files at once: the loading screen's last series and the daily arrows need them
+        window.siteHistory = ["history/index.json", "history/summary.json"].map(url => fetch(url, { cache: "no-cache" }).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))));
+        window.siteHistory.forEach(file => file.catch(() => {}));
         // The loading screen must never hang: if a file fails, or nothing has happened after 20 seconds, offer a reload.
         function bootFailed() {
             if (window.loadingScreen) window.loadingScreen.fail();
@@ -48,6 +51,7 @@
     <link rel="modulepreload" href="js/tabs.js">
     <link rel="modulepreload" href="js/lastSeries.js">
     <link rel="modulepreload" href="js/monthWinner.js">
+    <link rel="modulepreload" href="js/warmUp.js">
 
     <link rel="stylesheet" href="loadingScreen.css">
     <link rel="stylesheet" href="style.css">

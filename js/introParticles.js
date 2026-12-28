@@ -57,7 +57,9 @@ window.introParticles = (() => {
 
     // ---------- where every speck goes ----------
     // The screen is drawn very small, one pixel per speck, and every pixel that is not empty becomes a target.
-    // parts: [{ dim, bend(x, y), steps: [draw(ctx)] }], from targets() below. A frame between the steps keeps the dust moving.
+    // parts: [{ dim, bend(x, y), steps: [draw(ctx)] }], from targets() below. A frame between the parts keeps the dust moving.
+    // (The pictures are already decoded and the canvas is tiny, so a part's steps take a millisecond or two together:
+    // one frame per part, not per step, lets the dust start forming about a third of a second sooner.)
     const nextFrame = () => new Promise(requestAnimationFrame);
     async function sample(parts, W, H, cell) {
         const w = Math.ceil(W / cell), h = Math.ceil(H / cell), out = [];
@@ -67,7 +69,7 @@ window.introParticles = (() => {
         for (const part of parts) {
             g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
             g.setTransform(1 / cell, 0, 0, 1 / cell, 0, 0);
-            for (const step of part.steps) { step(g); await nextFrame(); }
+            for (const step of part.steps) step(g);
             const px = g.getImageData(0, 0, w, h).data;
             for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
                 if (px[i + 3] < 70) continue;

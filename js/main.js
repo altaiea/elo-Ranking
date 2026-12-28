@@ -15,13 +15,14 @@ import { openHistory } from "./history.js";
 import { closeDuoNetwork, setupDuoNetwork } from "./duoNetwork.js";
 import { showMonthlyRankings } from "./monthly.js";
 import { fitPhone, setupMatchSetup, showMatchSetup } from "./matchSetup.js";
-import { fitPhonePages, setLayoutPage, setupLayout } from "./layout.js";
+import { fitPhonePages, setLayoutPage, setupLayout, zoomBeforeBuilding } from "./layout.js";
 import { redrawHands, setupLocker, showLocker } from "./locker.js";
 import { setupFightNight, showFightNight, startComparison } from "./headToHeadPicker.js";
 import { closePlayerModal, isPlayerModalOpen, setupPlayerModal } from "./playerCard.js";
 import { closeModeModal, setupModeModal } from "./modeModal.js";
 import { setupTabs } from "./tabs.js";
 import { closePopup, isPopupOpen, setupDropdowns, setupPopup } from "./ui.js";
+import { warmOtherPages } from "./warmUp.js";
 
 let players = [];
 
@@ -49,6 +50,17 @@ function openKnockout() {
     loadKnockout().then(knockout => knockout.showKnockout()).catch(error => {
         console.error("Could not load the knockout:", error);
         document.getElementById("koTiers").innerHTML = `<div class="ko-empty">The knockout could not be loaded. Refresh the page to try again.</div>`;
+    });
+}
+
+// The loading screen: resolves once it has its pictures (the dust is forming), and once ENTER has taken it away.
+function loadingScreenAt(classes) {
+    return new Promise(done => {
+        const box = document.getElementById("bootLoader");
+        const check = () => { if (!box?.isConnected || box.matches(classes)) { observer.disconnect(); done(); } };
+        const observer = new MutationObserver(check);
+        if (box) observer.observe(box, { attributes: true, attributeFilter: ["class"] });
+        check();
     });
 }
 
@@ -130,6 +142,15 @@ function start() {
         else document.getElementById("bootLoader")?.remove();
         // What the next clicks need, once the page is quiet: the card back and the Knockout tab's files.
         whenIdle(() => { loadImage(cardAssets.wings); loadKnockout().catch(() => {}); });
+        // Then the other pages' pictures, in the background (js/warmUp.js).
+        warmOtherPages({
+            screenUp: loadingScreenAt(".forming, .in, .out"),
+            entered: loadingScreenAt(".out").then(() => new Promise(done => whenIdle(done))),
+            buildKnockout: () => loadKnockout().then(knockout => {
+                zoomBeforeBuilding(document.querySelector(".ko-poster"));
+                return knockout.showKnockout();
+            })
+        });
     });
 }
 

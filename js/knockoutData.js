@@ -6,13 +6,27 @@
 // No page code, so the Three.js game can import it too.
 
 // A month with no file yet simply has no results.
+// Each month is downloaded once per visit: the bracket and the Knock-out Cards both ask for it.
+// The file's text is kept and read again for every caller, so one can never change another's copy.
+const monthFiles = new Map();
 export async function loadKnockoutMonth(monthKey) {
     if (!/^\d{4}-\d{2}$/.test(String(monthKey))) return { series: [] };
-    const response = await fetch(`knockout/${monthKey}.json`, { cache: "no-cache" });
-    if (response.status === 404) return { series: [] };
-    if (!response.ok) throw new Error(`Could not load knockout/${monthKey}.json (HTTP ${response.status})`);
-    const data = await response.json();
+    if (!monthFiles.has(monthKey)) {
+        const file = fetchMonth(monthKey);
+        file.catch(() => monthFiles.delete(monthKey));
+        monthFiles.set(monthKey, file);
+    }
+    const text = await monthFiles.get(monthKey);
+    if (text === null) return { series: [] };
+    const data = JSON.parse(text);
     return { ...data, series: Array.isArray(data?.series) ? data.series : [] };
+}
+
+async function fetchMonth(monthKey) {
+    const response = await fetch(`knockout/${monthKey}.json`, { cache: "no-cache" });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`Could not load knockout/${monthKey}.json (HTTP ${response.status})`);
+    return response.text();
 }
 
 // Months with a results file: knockout/index.json is { "months": ["2026-11", ...] }.

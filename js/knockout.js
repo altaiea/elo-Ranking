@@ -38,12 +38,12 @@ const ENDED_EARLY = new Set(["2026-11"]);
 const cupEnded = monthKey => monthKey < monthKeyOf(new Date()) || ENDED_EARLY.has(monthKey);
 const pastDeadline = monthKey => monthKey === monthKeyOf(new Date()) && new Date().getDate() > DEADLINE;
 
-let started = false;
+let started = null;
 
+// Builds the page the first time (js/warmUp.js may do that while it is still hidden). Resolves when it is built.
 export function showKnockout() {
-    if (started) return;
-    started = true;
-    init().catch(showError);
+    if (!started) started = init().catch(showError);
+    return started;
 }
 
 function showError(error) {
@@ -138,10 +138,11 @@ async function renderMonth(monthKey) {
     renderKnockoutHistory(cup, history, stagesOf(draws));
     renderKnockoutRules(month.qualifier, month.label);
     nextBox.innerHTML = nextMatches(draws, month);
-    fillVersusCards(nextBox, monthKey).catch(error => console.error("Could not draw the cards:", error))     // the names stay
+    const cards = fillVersusCards(nextBox, monthKey).catch(error => console.error("Could not draw the cards:", error))     // the names stay
         .then(() => playTierWins(nextBox));
     tiersBox.innerHTML = draws.map(d => tierSection(d, month)).join("");
     seedsBox.innerHTML = seedsTable(monthly, seedMonth, effectiveTierOf(tiers, cup.series, cup.forfeits, monthKey), draws, month, cup.note);
+    return cards;      // the page is already up; this only tells js/warmUp.js when the cards' pictures are known
 }
 
 /* ---------------------------

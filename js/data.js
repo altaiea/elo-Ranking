@@ -47,10 +47,19 @@ export function normaliseHistoryIndex(payload) {
         .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// index.html asks for history/index.json and history/summary.json straight away (window.siteHistory),
+// before the scripts have downloaded. Each early copy is used once; the game has none and fetches as usual.
+function early(which) {
+    const files = globalThis.siteHistory;
+    const file = files?.[which];
+    if (file) files[which] = null;
+    return file;
+}
+
 let indexPromise = null;
 export function loadHistoryIndex({ fresh = false } = {}) {
     if (fresh || !indexPromise) {
-        indexPromise = fetchJson(`${HISTORY_FOLDER}/index.json`)
+        indexPromise = (early(0) || fetchJson(`${HISTORY_FOLDER}/index.json`))
             .then(normaliseHistoryIndex)
             .catch(error => { indexPromise = null; throw error; });
     }
@@ -115,7 +124,7 @@ let summaryPromise = null;
 let summaryFilePromise = null;
 function loadSummaryFile() {
     if (!summaryFilePromise) {
-        summaryFilePromise = fetchJson(`${HISTORY_FOLDER}/summary.json`)
+        summaryFilePromise = (early(1) || fetchJson(`${HISTORY_FOLDER}/summary.json`))
             .catch(error => { summaryFilePromise = null; throw error; });
     }
     return summaryFilePromise;
@@ -125,9 +134,12 @@ function loadSummaryFile() {
 export function loadAllHistory() {
     if (!summaryPromise) {
         summaryPromise = (async () => {
+            // both at once: the summary does not wait for the index to arrive
+            const summaryFile = loadSummaryFile();
+            summaryFile.catch(() => {});
             const index = await loadHistoryIndex();
             try {
-                const summary = await loadSummaryFile();
+                const summary = await summaryFile;
                 if (summaryMatches(summary, index)) {
                     const byDate = new Map(summary.days.map(d => [d.date, d]));
                     return index.map(entry => {
@@ -161,11 +173,13 @@ export function loadRebuiltDays() {
 // Opening Elo of the newest history day: the baseline for the daily arrows.
 // Uses summary.json when it is current, so the big day file is not needed.
 async function loadLatestOpeningElo() {
+    const summaryFile = loadSummaryFile();
+    summaryFile.catch(() => {});
     const index = await loadHistoryIndex();
     const latest = index[index.length - 1];
     if (!latest) return null;
     try {
-        const summary = await loadSummaryFile();
+        const summary = await summaryFile;
         if (summaryMatches(summary, index)) {
             const day = summary.days.find(d => d.date === latest.date);
             if (day?.openingElo && Object.keys(day.openingElo).length) return day.openingElo;

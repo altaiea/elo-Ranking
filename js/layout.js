@@ -65,6 +65,12 @@ function fitOne(item) {
     });
 }
 
+// A page built while it is hidden (js/warmUp.js) gets the zoom it will open with first, so its text is laid out
+// exactly as if it had been built on screen. fitOne() still fits it properly when it opens.
+export function zoomBeforeBuilding(el) {
+    if (el && isPhone() && !el.offsetParent && !el.style.zoom) el.style.zoom = String(uiZoom);
+}
+
 // Called when a page opens (js/main.js), so Match Day and Players switch to the phone layout.
 export function setLayoutPage(tabId) {
     if (tabId === openPage) return;

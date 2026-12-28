@@ -44,7 +44,7 @@ The CODStats app depends on them:
 | `js/leaderboard.js` | Podium and tiles, daily arrows, the mode ratings and ± shown when you click an Elo |
 | `js/locker.js` | The hand of cards at the top of Ranks (the Locker room) and on the Cards page |
 | `js/cardNumbers.js` | The rating numbers on every small card (leaderboard, Cards hand, pickers, line-ups) |
-| `js/cardHand.js` | How a hand of cards moves: drag, flick, settle on a card |
+| `js/cardHand.js` | How a hand of cards moves: drag, flick, settle on a card. A drag on the middle card tips that card |
 | `js/cards3d.js` | The 3D look of the cards on the Cards page and in Head-to-Head: depth behind the frame, foil, tilt, the wings' glow (WebGL). Fetched when one of those pages opens; without it the flat cards show |
 | `js/monthly.js` | Monthly rankings from May 2026. Also used for Captain's Cup seeding |
 | `js/monthWinner.js` | Last month's number one, who wears the wings |

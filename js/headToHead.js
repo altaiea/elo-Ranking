@@ -308,7 +308,37 @@ function start3d() {
             size: () => ({ w: pair().offsetWidth + 2 * EDGE, h: Math.ceil(Math.max(...list().map(card => card.y + card.w * .78))) + EDGE }),
             onTip: (el, side, top) => { el.style.transform = `perspective(${EYE}px) rotateX(${-top}rad) rotateY(${side}rad)`; }
         });
+        letCardsMove(root);
     }).catch(error => console.warn("The cards stay flat: the 3D drawing did not load.", error));
+}
+
+// Click (or touch) and drag a card to tip it round; let go and it swings back. Dragging up or down with a
+// finger still scrolls the page (touch-action in locker.css).
+function letCardsMove(root) {
+    let drag = null;
+    root.addEventListener("pointerdown", e => {
+        const stage = e.target.closest(".comparison-card-stage");
+        if (!stage || drag || e.button) return;
+        drag = { id: e.pointerId, card: Number(stage.dataset.playerId), x: e.clientX, y: e.clientY, w: stage.getBoundingClientRect().width || 1, on: false };
+    });
+    root.addEventListener("pointermove", e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.on) {
+            if (Math.hypot(dx, dy) < 5) return;
+            drag.on = true;
+            root.classList.add("grabbing");
+            try { root.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        view3d.grab(drag.card, dx / drag.w, dy / drag.w);
+    });
+    ["pointerup", "pointercancel"].forEach(type => root.addEventListener(type, e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag = null;
+        root.classList.remove("grabbing");
+        view3d.letGo();
+    }));
+    root.addEventListener("dragstart", e => { if (e.target.closest(".comparison-card-stage")) e.preventDefault(); });
 }
 
 function render() {

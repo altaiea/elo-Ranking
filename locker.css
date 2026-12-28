@@ -57,6 +57,11 @@
 .comparison-card-stage .is-3d :is(.circle-row1, .rating) { opacity: 0; }
 .comparison-card-stage .is-3d .back { background-image: none !important; background-color: transparent !important; }
 
+/* they can be dragged: sideways with a finger (up and down scrolls the page), any way with the mouse */
+.comparison-card-stage { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.comparison-card-stage:has(.is-3d) { cursor: grab; }
+#comparisonContent.grabbing, #comparisonContent.grabbing * { cursor: grabbing; }
+
 /* Cards page */
 .theme-ko #cardsPage { padding: 0; overflow: hidden; }
 #cardsHand { height: calc(var(--card-w, 180px) * 2.5); }

@@ -34,6 +34,7 @@ const STEEP = .5;                                                               
 const THICK = .024;
 const GRID_X = 96, GRID_Y = 111;                                                // points in each bent sheet
 const TIP = { top: .30, side: .42 };                                            // furthest the mouse can tip the middle card (radians)
+const PULL = { top: .55, side: .85 };                                           // furthest a drag can tip a card
 const SEEN = 7;                                                                 // cards either side of the middle that can be on screen
 const AT_ONCE = 3;                                                              // cards downloading at the same time
 
@@ -229,7 +230,7 @@ export function createCards3d(root, { box = () => root, size, list, player, stac
     /* ---------- the pictures ---------- */
     const still = reduceMotion();
     const states = new Map();                                                   // id -> what is loaded for that card
-    const stateOf = id => states.get(id) || states.set(id, { id, art: null, loading: false, show: 0, live: 0, look: { x: 0, y: 0 }, phase: id * 1.7 }).get(id);
+    const stateOf = id => states.get(id) || states.set(id, { id, art: null, loading: false, show: 0, live: 0, look: { x: 0, y: 0 }, pull: { side: 0, top: 0, sideSpeed: 0, topSpeed: 0 }, phase: id * 1.7 }).get(id);
     let frameImage = null, wings = null, gone = false;
 
     // The front: the frame (or the whole flat picture), the name and the ratings.
@@ -314,13 +315,26 @@ export function createCards3d(root, { box = () => root, size, list, player, stac
     }
 
     const mouse = { x: 0, y: 0, on: false };
-    let time = 0, swing = 0, before = null;
+    let time = 0, swing = 0, before = null, grabbed = null;                     // grabbed: { id, side, top }, the card a finger or the mouse is moving
+
+    // The card goes where it is pulled. Let go, it swings back on a spring and settles.
+    function pullCard(card, dt) {
+        const pull = card.pull, mine = grabbed && grabbed.id === card.id;
+        const [stiff, damping] = mine ? [420, 36] : [95, 10.5];
+        for (let left = dt; left > 0; left -= 1 / 120) {                        // small steps keep the spring steady
+            const h = Math.min(left, 1 / 120);
+            ["side", "top"].forEach(way => {
+                pull[way + "Speed"] += (((mine ? grabbed[way] : 0) - pull[way]) * stiff - pull[way + "Speed"] * damping) * h;
+                pull[way] += pull[way + "Speed"] * h;
+            });
+        }
+    }
 
     function drawCard(card, at, order) {
         const near = smooth(1 - at.away), look = card.look, live = smooth(card.live), sway = still ? 0 : live, share = (.25 + .75 * near) * live;
         // how the card is tipped: the mouse or finger, the swing of the hand, and a slow drift so it is never dead
-        const side = share * (look.x * TIP.side + Math.sin(time * .7 + card.phase) * .11 * sway) + swing;
-        const top = share * (-look.y * TIP.top + Math.cos(time * .55 + card.phase) * .06 * sway);
+        const side = share * (look.x * TIP.side + Math.sin(time * .7 + card.phase) * .11 * sway) + swing + card.pull.side;
+        const top = share * (-look.y * TIP.top + Math.cos(time * .55 + card.phase) * .06 * sway) + card.pull.top;
         const cx = Math.cos(top), sx = Math.sin(top), cy = Math.cos(side), sy = Math.sin(side), cz = Math.cos(at.turn), sz = Math.sin(at.turn);
         // tip it (side, then top), stand back by EYE, turn it to its place in the fan, and put it on the screen
         const px = at.w / CARD.w, kx = 2 / W, ky = 2 / H, ox = at.x * kx - 1, oy = 1 - at.y * ky;
@@ -377,11 +391,12 @@ export function createCards3d(root, { box = () => root, size, list, player, stac
         const turned = before === null || !dt ? 0 : (middle.pos - before) / dt;
         before = middle.pos;
         swing += (clamp(turned * .05, -.34, .34) - swing) * ease(9);
-        const near = mouse.on && mouse.x > 0 && mouse.x < W && mouse.y > 0 && mouse.y < H;
+        const near = mouse.on && !grabbed && mouse.x > 0 && mouse.x < W && mouse.y > 0 && mouse.y < H;
 
         let ready = true;
         places.forEach(({ card, at }) => {
             const from = stacked ? middle : at, look = card.look;
+            pullCard(card, dt);
             look.x += ((near ? clamp((mouse.x - from.x) / (from.w * 1.6), -1, 1) : 0) - look.x) * ease(7);
             look.y += ((near ? clamp((from.y - mouse.y) / (from.w * 1.1), -1, 1) : 0) - look.y) * ease(7);
             // In a stack a card is drawn here only once every card in front of it is, or it would cover them.
@@ -451,12 +466,22 @@ export function createCards3d(root, { box = () => root, size, list, player, stac
 
     return {
         wake,
+        // A drag on a card: dx, dy = how far it has gone (right, down), in card widths. It gets heavier the further it is pulled.
+        // Answers false while that card is still flat.
+        grab(id, dx, dy) {
+            if (gone || !states.get(id)?.live) return false;
+            grabbed = { id, side: PULL.side * Math.tanh(dx * 1.25), top: PULL.top * Math.tanh(dy * 1.1) };
+            wake();
+            return true;
+        },
+        letGo() { grabbed = null; },
         // the ratings changed: write them again
         repaint: () => states.forEach(card => { if (card.art) { gl.deleteTexture(card.art.front); card.art.front = paintFront(card); } }),
         // for tests: move the clock by hand
         hold: () => { held = true; cancelAnimationFrame(frame); frame = 0; },
         advance: (s, step = 1 / 30) => { for (; s > 0; s -= step) draw(step); },
         point: (x, y) => { mouse.x = x; mouse.y = y; mouse.on = true; },
+        pulled: id => ({ ...states.get(id).pull }),
         drawn: () => [...states.values()].filter(card => card.show === 1).map(card => card.id)
     };
 }

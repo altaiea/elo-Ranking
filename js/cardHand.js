@@ -4,6 +4,7 @@
 // The players' cards held as a fanned hand. A drag moves the cards 1:1 with
 // the finger, a flick carries on, and a spring settles on the nearest card.
 // Up/down swipes are left to the page, so a phone can still scroll.
+// A drag that starts on the middle card tips that card instead, and a quick flick on it still turns the hand.
 // js/cards3d.js draws the same cards in 3D on top once the hand is on screen.
 
 import { cardNumbers } from "./cardNumbers.js";
@@ -14,6 +15,7 @@ const SPRING = 170, DAMPING = 22;      // a touch of overshoot when it settles
 const FAN_DEGREES = 8.5;               // angle between neighbouring cards
 const FINGER_PX_PER_CARD = 0.55;       // as a share of the card's width
 const CARD_WIDTH = 180;
+const FLICK_MS = 350, FLICK_CARDS = .18;       // a swipe on the middle card turns the hand when it is this quick and at least this long (in card widths)
 const LIFT = .18;                      // how far the middle card stands above the rest, in card widths
 const PIVOT = 3.3 * 1.5;               // the fan turns about a point this many card widths below a card's top (transform-origin in locker.css)
 const PHONE_REST = 1130;                // px of a phone's page that the hand shares with the menu, title and numbers
@@ -112,19 +114,24 @@ export function createCardHand(root, { onSelect = () => {}, onOpen = () => {}, o
     const run = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
 
     root.addEventListener("pointerdown", e => {
+        if (drag && drag.tips) return;          // a second finger while a card is being moved
         pendingOpen = null;
         const card = e.target.closest(".hand-card");
-        drag = { id: e.pointerId, cardIndex: card ? Number(card.dataset.i) : null, x: e.clientX, startPos: pos, moved: false, samples: [[e.timeStamp, pos]] };
+        const cardIndex = card ? Number(card.dataset.i) : null;
+        drag = { id: e.pointerId, cardIndex, x: e.clientX, y: e.clientY, from: e.timeStamp, middle: cardIndex !== null && !frame && Math.abs(wrap(cardIndex - pos)) < .5, startPos: pos, moved: false, samples: [[e.timeStamp, pos]] };
     });
     root.addEventListener("pointermove", e => {
         if (!drag || e.pointerId !== drag.id) return;
-        const dx = e.clientX - drag.x;
-        if (!drag.moved && Math.abs(dx) > 6) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        // the mouse can also pull the middle card straight up or down; a finger doing that scrolls the page
+        if (!drag.moved && (Math.abs(dx) > 6 || (drag.middle && e.pointerType === "mouse" && Math.abs(dy) > 6))) {
             drag.moved = true;
+            drag.tips = drag.middle && !!view3d && view3d.grab(ids[drag.cardIndex], 0, 0);      // a card that is still flat turns the hand as before
             root.classList.add("grabbing");
             try { root.setPointerCapture(e.pointerId); } catch (_) {}
         }
         if (!drag.moved) return;
+        if (drag.tips) { view3d.grab(ids[drag.cardIndex], dx / cardWidth(), dy / cardWidth()); return; }
         pos = drag.startPos - dx / pxPerCard();
         drag.samples.push([e.timeStamp, pos]);
         if (drag.samples.length > 8) drag.samples.shift();
@@ -135,7 +142,16 @@ export function createCardHand(root, { onSelect = () => {}, onOpen = () => {}, o
         const d = drag;
         drag = null;
         root.classList.remove("grabbing");
-        if (d.moved) {
+        if (d.tips) {
+            view3d.letGo();
+            const cards = (d.x - e.clientX) / cardWidth(), took = e.timeStamp - d.from;
+            if (e.type === "pointerup" && took < FLICK_MS && Math.abs(cards) > FLICK_CARDS) {
+                // the same reach as a flick on the rest of the hand, and always at least one card
+                const reach = cards / FINGER_PX_PER_CARD;
+                vel = Math.max(-40, Math.min(40, reach / Math.max(.03, took / 1000)));
+                target = Math.round(pos) + Math.sign(reach) * Math.max(1, Math.round(Math.abs(reach + vel * .2)));
+            }
+        } else if (d.moved) {
             // Speed over the last 90 ms of the drag decides how far the flick carries.
             const first = d.samples.find(s => e.timeStamp - s[0] < 90) || d.samples[d.samples.length - 1];
             const dt = (e.timeStamp - first[0]) / 1000;

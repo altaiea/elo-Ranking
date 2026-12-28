@@ -36,11 +36,6 @@ const GRID_X = 96, GRID_Y = 111;                                                
 const TIP = { top: .30, side: .42 };                                            // furthest the mouse can tip the middle card (radians)
 const SEEN = 7;                                                                 // cards either side of the middle that can be on screen
 const AT_ONCE = 3;                                                              // cards downloading at the same time
-const EMBERS = 40;
-const EMBER_COLORS = {
-    1: "#c84a16", 2: "#d98a2b", 3: "#c9701f", 4: "#c9962e", 5: "#a8281a", 6: "#c41e14", 7: "#c7a25a", 8: "#3f7fd0", 9: "#d0431a",
-    10: "#b0121a", 11: "#8a4a9e", 12: "#3fae2c", 13: "#b8401a", 14: "#d4500f", 15: "#c08a2a", 16: "#2f8f9c", 17: "#9c4a22"
-};
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -134,24 +129,6 @@ const FRAGMENTS = {
             put(vec3(1., .80, .38) * gold / max(gold + dark, .001), min(1., gold + dark));
         }`
 };
-const EMBER_VERTEX = `
-    attribute vec4 seed; uniform mat4 uCard; uniform vec3 uEye; uniform float uTime, uSize, uFlat; varying float vGlow; varying vec3 vPos;
-    void main() {
-        float life = fract(seed.w + uTime * (.03 + seed.x * .05));
-        vPos = vec3(seed.x * 1.5 - .75 + sin(uTime * .5 + seed.y * 40.) * .05, mix(-.55, 1.1, life), (-.05 - seed.z * .6) * uFlat);
-        vGlow = smoothstep(0., .15, life) * smoothstep(1., .6, life) * (.45 + .55 * sin(uTime * 3. + seed.y * 60.));
-        float reach = uEye.z / (uEye.z - vPos.z);
-        gl_Position = uCard * vec4(uEye.xy + (vPos.xy - uEye.xy) * reach, 0., 1.) / reach;
-        gl_Position.z = 0.;
-        gl_PointSize = uSize * (.5 + seed.y);
-    }`;
-const EMBER_FRAGMENT = `
-    void main() {
-        if (outside()) discard;
-        float glow = pow(max(0., 1. - length(gl_PointCoord - .5) * 2.), 2.) * vGlow * uShow;
-        gl_FragColor = vec4(mix(uColor, vec3(1.), .35) * glow, 0.);             // adds light, covers nothing
-    }`;
-
 /* ---------- small helpers ---------- */
 const loadImage = src => new Promise((done, fail) => {
     const img = new Image();
@@ -188,7 +165,7 @@ export function createCards3d(root, { box = () => root, size, list, player, stac
             const s = gl.createShader(type);
             gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(p, s);
         });
-        ["at", "uv", "seed"].forEach((name, i) => gl.bindAttribLocation(p, i, name));
+        ["at", "uv"].forEach((name, i) => gl.bindAttribLocation(p, i, name));
         gl.linkProgram(p);
         if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("3D cards: " + gl.getProgramInfoLog(p));
         const u = {};
@@ -200,7 +177,6 @@ export function createCards3d(root, { box = () => root, size, list, player, stac
     let programs;
     try {
         programs = Object.fromEntries(Object.entries(FRAGMENTS).map(([name, source]) => [name, program(VERTEX, source)]));
-        programs.embers = program(EMBER_VERTEX, "varying float vGlow;" + EMBER_FRAGMENT);
     } catch (error) { console.warn(error); return null; }
 
     function texture(image) {
@@ -249,12 +225,6 @@ export function createCards3d(root, { box = () => root, size, list, player, stac
     }
     const face = { l: -CARD.w / 2, r: CARD.w / 2, t: CARD.h / 2, b: -CARD.h / 2 };
     const shapes = { face: sheet(face), edge: sheet(face, 2, 2, () => -THICK), wings: sheet(WINGS, 2, 2, () => -THICK - .006), glow: sheet(GLOW) };
-    const embers = gl.createVertexArray();
-    gl.bindVertexArray(embers);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(EMBERS * 4).map(() => Math.random()), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 16, 0);
-    gl.bindVertexArray(null);
 
     /* ---------- the pictures ---------- */
     const still = reduceMotion();
@@ -373,7 +343,6 @@ export function createCards3d(root, { box = () => root, size, list, player, stac
             Object.entries(set).forEach(([key, v]) => v.length === 3 ? gl.uniform3fv(u[key], v) : v.length === 2 ? gl.uniform2fv(u[key], v) : gl.uniform1f(u[key], v));
             if (map) gl.bindTexture(gl.TEXTURE_2D, map);
             gl.bindVertexArray(shape);
-            if (!index) return gl.drawArrays(gl.POINTS, 0, EMBERS);
             gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index.buffer);
             gl.drawElements(gl.TRIANGLES, index.count, gl.UNSIGNED_SHORT, 0);
         };
@@ -393,7 +362,6 @@ export function createCards3d(root, { box = () => root, size, list, player, stac
             slice(1);
             layer("figure", art.figureSheet, art.figure, grid);
             gl.disable(gl.DEPTH_TEST);
-            if (near > .02 && !still) layer("embers", embers, null, null, { uTime: time, uSize: at.w * ratio * .055, uColor: rgb(EMBER_COLORS[card.id] || "#f2c14e").map(c => c * near) });
         }
         layer("frame", shapes.face, art.front, FLAT, { uGold: gold && art.scene ? 1 : 0, uFoil: art.scene ? 1 : 0, uPixel: [1 / 554, 1 / 862] });
     }

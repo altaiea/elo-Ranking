@@ -4,6 +4,7 @@
 // The players' cards held as a fanned hand. A drag moves the cards 1:1 with
 // the finger, a flick carries on, and a spring settles on the nearest card.
 // Up/down swipes are left to the page, so a phone can still scroll.
+// js/cards3d.js draws the same cards in 3D on top once the hand is on screen.
 
 import { cardNumbers } from "./cardNumbers.js";
 import { CARD_PLAYER_IDS, cardAssets } from "./config.js";
@@ -13,6 +14,8 @@ const SPRING = 170, DAMPING = 22;      // a touch of overshoot when it settles
 const FAN_DEGREES = 8.5;               // angle between neighbouring cards
 const FINGER_PX_PER_CARD = 0.55;       // as a share of the card's width
 const CARD_WIDTH = 180;
+const LIFT = .18;                      // how far the middle card stands above the rest, in card widths
+const PIVOT = 3.3 * 1.5;               // the fan turns about a point this many card widths below a card's top (transform-origin in locker.css)
 const PHONE_REST = 1130;                // px of a phone's page that the hand shares with the menu, title and numbers
 
 const ratio = (a, b) => b ? a / b : a;
@@ -23,7 +26,8 @@ export const kdOf = (p, mode) => mode
 // root is an empty element; the hand is built inside it.
 //   onSelect(id)  the card in the middle changed
 //   onOpen(id)    the middle card was tapped (or, with openOnArrive, any card once it gets there)
-export function createCardHand(root, { onSelect = () => {}, onOpen = () => {}, openOnArrive = false } = {}) {
+//   resting()     true while something covers the hand, so the 3D can rest
+export function createCardHand(root, { onSelect = () => {}, onOpen = () => {}, openOnArrive = false, resting = () => false } = {}) {
     const ids = CARD_PLAYER_IDS, n = ids.length;
     root.classList.add("hand");
     root.tabIndex = 0;
@@ -56,13 +60,41 @@ export function createCardHand(root, { onSelect = () => {}, onOpen = () => {}, o
         cards.forEach((card, i) => {
             const d = wrap(i - pos), away = Math.abs(d);
             const opacity = Math.max(0, Math.min(1, 7 - away));
-            card.style.transform = `translateZ(${-away * 2}px) rotate(${d * FAN_DEGREES}deg) translateY(${-(1 - Math.min(away, 1)) * w * .18}px)`;
+            card.style.transform = `translateZ(${-away * 2}px) rotate(${d * FAN_DEGREES}deg) translateY(${-(1 - Math.min(away, 1)) * w * LIFT}px)`;
             card.style.opacity = opacity;
             card.style.visibility = opacity ? "" : "hidden";
             card.classList.toggle("on", away < .5);
         });
         const index = ((Math.round(pos) % n) + n) % n;
         if (index !== selected) { selected = index; onSelect(ids[index]); }
+        start3d();
+    }
+
+    /* ---------- the 3D drawing ---------- */
+    let players = [], view3d = null, asked3d = false;
+    // Fetched the first time the hand is on screen. Without it (no WebGL, or it fails to load) the flat cards stay.
+    function start3d() {
+        if (view3d) view3d.wake();
+        if (asked3d || !root.offsetParent) return;
+        asked3d = true;
+        import("./cards3d.js").then(({ createCards3d }) => {
+            view3d = createCards3d(root, {
+                resting, stacked: true, player: id => players.find(p => p.id === id),
+                size: () => ({ w: root.clientWidth, h: root.clientHeight }), list: () => cards.map((_, i) => place(i)).filter(Boolean)
+            });
+        }).catch(error => console.warn("The cards stay flat: the 3D drawing did not load.", error));
+    }
+    // The middle of card i in the hand's own pixels: the same sums as the transform in draw().
+    function place(i) {
+        const w = cardWidth(), offset = wrap(i - pos), away = Math.abs(offset), show = Math.max(0, Math.min(1, 7 - away));
+        if (!show) return null;
+        const turn = offset * FAN_DEGREES * Math.PI / 180, reach = (PIVOT - .75 + (1 - Math.min(away, 1)) * LIFT) * w;
+        const winner = cards[i].classList.contains("winged");
+        return {
+            x: root.clientWidth / 2 + Math.sin(turn) * reach,
+            y: root.clientHeight * .56 + (PIVOT - .75) * w - Math.cos(turn) * reach,       // .56: the track sits 6% low (.hand-track)
+            id: ids[i], el: cards[i], gold: winner, wings: winner, turn, w, away, offset, show, pos
+        };
     }
 
     function tick(now) {
@@ -148,10 +180,14 @@ export function createCardHand(root, { onSelect = () => {}, onOpen = () => {}, o
 
     return {
         // writes each player's ratings on their card, once the stats are in
-        setPlayers: list => cards.forEach((card, i) => {
-            card.querySelector(".cn")?.remove();
-            card.insertAdjacentHTML("beforeend", cardNumbers(list.find(p => p.id === ids[i])));
-        }),
+        setPlayers(list) {
+            players = list;
+            cards.forEach((card, i) => {
+                card.querySelector(".cn")?.remove();
+                card.insertAdjacentHTML("beforeend", cardNumbers(list.find(p => p.id === ids[i])));
+            });
+            if (view3d) view3d.repaint();
+        },
         draw,                                   // call when the hand becomes visible
         selected: () => ids[selected],
         goTo(id, { open = false } = {}) {

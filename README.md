@@ -44,6 +44,7 @@ The CODStats app depends on them:
 | `js/locker.js` | The hand of cards at the top of Ranks (the Locker room) and on the Cards page |
 | `js/cardNumbers.js` | The rating numbers on every small card (leaderboard, Cards hand, pickers, line-ups) |
 | `js/cardHand.js` | How a hand of cards moves: drag, flick, settle on a card |
+| `js/cards3d.js` | The 3D look of the cards on the Cards page and in Head-to-Head: depth behind the frame, foil, tilt, the wings' glow (WebGL). Fetched when one of those pages opens; without it the flat cards show |
 | `js/monthly.js` | Monthly rankings from May 2026. Also used for Captain's Cup seeding |
 | `js/monthWinner.js` | Last month's number one, who wears the wings |
 | `js/history.js` | History: days by week, every map, each player's Model TR calculation |
@@ -129,6 +130,9 @@ Never edit these by hand: the next Export rewrites them.
 
 - `cards/web/`: the card pictures and intro videos the site loads (`N_mini.webp`,
   `N_thumb.webp`, `N_card.webp`, `N_intro.mp4`). `python tools/optimize_media.py` makes them.
+- `cards/3d/`: the layers of each 3D card (`N_scene.webp` the background, `N_figure.webp`
+  the player cut out, `N_depth.png` how far back each part is, `N_light.webp` which way it
+  faces) and the empty frame. A player without them keeps their flat picture.
 - `cards/`: the full-size originals (`N_back.png`, `N_back.webp`, `N_intro.mp4`) and the
   streak fire. Visitors never download the originals.
 - `maps/`, `headers/`, `fonts/`, `knockout/hooded-warrior.webp`: map pictures, page header

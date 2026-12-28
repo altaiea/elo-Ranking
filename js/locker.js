@@ -6,7 +6,7 @@
 // hand and the row lights up; click a row and the hand turns to that player.
 
 import { createCardHand, showPlayerReadout } from "./cardHand.js";
-import { openPlayerModal, warmPlayerMedia } from "./playerCard.js";
+import { isPlayerModalOpen, openPlayerModal, warmPlayerMedia } from "./playerCard.js";
 import { lastMonthWinner } from "./monthWinner.js";
 
 let players = [];
@@ -25,6 +25,7 @@ export function setupLocker({ onCompare, showCards }) {
     cardsHand = createCardHand(document.getElementById("cardsHand"), {
         openOnArrive: true,                     // on the Cards page a tap on any card opens it
         onOpen: openPlayerModal,
+        resting: isPlayerModalOpen,             // the 3D cards stand still behind the card pop-up
         onSelect: id => { showPlayerReadout(document.getElementById("cardsReadout"), byId(id)); warmSoon(id); }
     });
 

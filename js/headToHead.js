@@ -15,6 +15,7 @@
 ====================================================== */
 import { INACTIVE_PLAYER_IDS, MODES } from "./config.js";
 import { loadAllHistory, loadRebuiltDays, totalLosses, totalWins } from "./data.js";
+import { lastMonthWinner } from "./monthWinner.js";
 import { fillCard } from "./playerCard.js";
 
 let players = [];
@@ -275,6 +276,41 @@ function buildCard(p) {
     return container;
 }
 
+// ---------------------------
+// THE TWO CARDS IN 3D (js/cards3d.js)
+// ---------------------------
+// Drawn under the page's own cards, which keep their glow and streak fire on top and tip along with it.
+const EDGE = 50;                         // --edge in locker.css
+const EYE = 3.75 / 1.107 * 321;          // how far away you stand (js/cards3d.js), on a card 321 px wide
+let view3d = null, asked3d = false, goldId = null;
+
+function start3d() {
+    if (view3d) view3d.wake();
+    const root = document.getElementById("comparisonContent");
+    if (asked3d || !root.offsetParent) return;           // fetched once two cards are on screen. Without it they stay flat
+    asked3d = true;
+    lastMonthWinner().then(id => { goldId = id; });
+    const pair = () => root.querySelector(".comparison-card-pair");
+    // Where the two cards are on the canvas, measured from the space the page keeps for them (it does not tip).
+    const list = () => {
+        const box = pair().getBoundingClientRect(), scale = pair().offsetWidth / (box.width || 1);
+        return [...root.querySelectorAll(".comparison-card-stage")].map(stage => {
+            const r = stage.getBoundingClientRect(), id = Number(stage.dataset.playerId);
+            return {
+                id, el: stage.firstElementChild, gold: id === goldId, w: r.width * scale, turn: 0, away: 0, offset: 0, show: 1, pos: 0,
+                x: (r.left + r.width / 2 - box.left) * scale + EDGE, y: (r.top + r.height / 2 - box.top) * scale + EDGE
+            };
+        });
+    };
+    import("./cards3d.js").then(({ createCards3d }) => {
+        view3d = createCards3d(root, {
+            box: pair, list, player: id => players.find(p => p.id === id),
+            size: () => ({ w: pair().offsetWidth + 2 * EDGE, h: Math.ceil(Math.max(...list().map(card => card.y + card.w * .78))) + EDGE }),
+            onTip: (el, side, top) => { el.style.transform = `perspective(${EYE}px) rotateX(${-top}rad) rotateY(${side}rad)`; }
+        });
+    }).catch(error => console.warn("The cards stay flat: the 3D drawing did not load.", error));
+}
+
 function render() {
     const aId = Number(document.getElementById("comparePlayerA").value);
     const bId = Number(document.getElementById("comparePlayerB").value);
@@ -330,6 +366,7 @@ function render() {
         const p = players.find(x => x.id === Number(stage.dataset.playerId));
         if (p) stage.replaceChildren(buildCard(p));
     });
+    start3d();
 }
 
 export function setupComparisons() {
@@ -339,12 +376,14 @@ export function setupComparisons() {
 
 // The history behind the per-map averages and the map wins is read when the page is first opened.
 export function openComparisons() {
+    start3d();
     loadExtraAverages();
     loadPairRecords();
 }
 
 export function showComparisons(list) {
     players = list;
+    if (view3d) view3d.repaint();
     const sorted = list.slice().sort((x, y) => x.name.localeCompare(y.name));
     ["comparePlayerA", "comparePlayerB"].forEach(id => {
         const select = document.getElementById(id);

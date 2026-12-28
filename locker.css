@@ -30,6 +30,10 @@
 .hand-card { position: absolute; left: 50%; top: 50%; width: var(--card-w, 180px); height: calc(var(--card-w, 180px) * 1.5); margin: calc(var(--card-w, 180px) * -.75) 0 0 calc(var(--card-w, 180px) * -.5); transform-origin: 50% 330%; will-change: transform; cursor: pointer; }
 .hand-card img { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; object-fit: cover; border: 2px solid var(--gold-deep); border-radius: 6px; pointer-events: none; }
 .hand-card.on img { border-color: var(--gold-hi); box-shadow: 0 0 24px rgba(var(--gold-rgb), .55); }
+/* the 3D drawing (js/cards3d.js) lies over the flat cards, which still take the taps; each flat one hides once it is drawn in 3D */
+.cards-3d { position: absolute; left: 0; top: 0; pointer-events: none; }
+.hand-card.is-3d { background: none !important; }
+.hand-card.is-3d > *, .hand-card.is-3d::before { visibility: hidden; }
 .hand-floor { position: absolute; left: 50%; bottom: 5%; width: min(620px, 90%); height: 80px; transform: translateX(-50%); background: radial-gradient(ellipse at center, rgba(var(--gold-rgb), .22), transparent 65%); pointer-events: none; }
 
 .readout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 26px; padding: 14px 18px; border-top: 1px solid var(--line); zoom: var(--ui-zoom); }
@@ -44,6 +48,14 @@
 /* Locker room: the hand above the leaderboard */
 .locker { margin: 0 0 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
 #table-body tr { cursor: pointer; }
+
+/* Head-to-Head: the 3D drawing lies under the two cards. Their art and ratings hide; the glow and the streak fire stay and tip along
+   with it (js/headToHead.js). --edge is the room round the cards that tipping needs. */
+.comparison-card-pair { --edge: 50px; position: relative; }
+.comparison-card-pair > * { position: relative; z-index: 1; }
+.comparison-card-pair > .cards-3d { position: absolute; z-index: 0; left: calc(-1 * var(--edge)); top: calc(-1 * var(--edge)); }
+.comparison-card-stage .is-3d :is(.circle-row1, .rating) { opacity: 0; }
+.comparison-card-stage .is-3d .back { background-image: none !important; background-color: transparent !important; }
 
 /* Cards page */
 .theme-ko #cardsPage { padding: 0; overflow: hidden; }

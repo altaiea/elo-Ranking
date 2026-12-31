@@ -33,7 +33,7 @@ const finalsText = monthKey => `${DEADLINE + 1}–${lastDay(monthKey)} ${shortMo
 
 // A month's Cup is over once the month has ended. November 2026 was ended early
 // (Altaie, 28 Nov 2026): every series that could be played was, and the Cup Elo was
-// already paid, so the series still open are shown as not played.
+// already paid, so the series still open are shown as abandoned.
 const ENDED_EARLY = new Set(["2026-11"]);
 const cupEnded = monthKey => monthKey < monthKeyOf(new Date()) || ENDED_EARLY.has(monthKey);
 const pastDeadline = monthKey => monthKey === monthKeyOf(new Date()) && new Date().getDate() > DEADLINE;
@@ -117,7 +117,7 @@ async function renderMonth(monthKey) {
         status.textContent = "";
         tiersBox.innerHTML = `<div class="ko-empty">${text}</div>`;
         seedsBox.innerHTML = emptyBoard("Seeds", text);
-        renderKnockoutHistory(cup, history);
+        renderKnockoutHistory(cup, history, new Map(), cupEnded(monthKey));
         renderKnockoutRules(isQualifierMonth(monthKey), monthLabel(monthKey));
         return;
     }
@@ -135,7 +135,7 @@ async function renderMonth(monthKey) {
     };
 
     status.textContent = statusText(draws, month);
-    renderKnockoutHistory(cup, history, stagesOf(draws));
+    renderKnockoutHistory(cup, history, stagesOf(draws), month.ended);
     renderKnockoutRules(month.qualifier, month.label);
     nextBox.innerHTML = nextMatches(draws, month);
     const cards = fillVersusCards(nextBox, monthKey).catch(error => console.error("Could not draw the cards:", error))     // the names stay
@@ -187,7 +187,7 @@ function matchState(draw, match, month) {
     if (match.winner) {
         return { kind: "done", text: match.forfeit != null ? `${getPlayerName(match.forfeit)} forfeited` : seriesNote(series, match.slots[0].playerId) };
     }
-    if (month.ended) return { kind: "off", text: series ? "Not finished" : "Not played" };
+    if (month.ended) return { kind: "off", text: "Abandoned" };      // a new month started before it was decided (Altaie, 31 Dec 2026)
     if (quitter !== null) return { kind: "wait", text: `${getPlayerName(quitter)} forfeits` };
     if (!known(match)) return { kind: "wait", text: "" };
     const late = month.late && !decides(draw, match);

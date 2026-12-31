@@ -13,6 +13,7 @@ import { mapMatchRatings, seriesRatings } from "./knockoutMvp.js";
 import { showKnockoutPanel } from "./knockoutPanels.js";
 
 let stagesNow = new Map();      // "idA-idB" -> the name js/knockout.js gives that match
+let endedNow = false;           // is the month shown over?
 let seriesNow = [];
 let mapsByIdNow = new Map();
 
@@ -143,7 +144,7 @@ function seriesBlock(series, mapsById, seriesIndex) {
         <summary>
             <span class="koh-where"><span class="ko-chip">${escapeHtml(stage === "Qualifier" ? stage : tierName(tier))}</span>${stage === "Qualifier" ? "" : escapeHtml(stage)}</span>
             <span class="koh-versus"><span class="${winner === null ? "" : "koh-win"}">${name(sides[0])}</span><span class="koh-sscore">${score[0] ?? "–"}–${score[1] ?? "–"}</span><span class="${winner === null ? "" : "koh-out"}">${name(sides[1])}</span></span>
-            <span class="koh-note">${escapeHtml(winner === null ? `${seriesNote({ format: series.format })} · not finished` : seriesNote(series, sides[0]))}</span>
+            <span class="koh-note">${escapeHtml(winner === null ? `${seriesNote({ format: series.format })} · ${endedNow ? "abandoned" : "not finished"}` : seriesNote(series, sides[0]))}</span>
         </summary>
         <div class="koh-body">
             ${dates ? `<p class="ko-small">Played ${escapeHtml(dates)}</p>` : ""}
@@ -157,7 +158,8 @@ function seriesBlock(series, mapsById, seriesIndex) {
 
 // Fills the Results section for one month. Called each time the month changes.
 // stages: what each series' match is called on the brackets, so both sections agree.
-export function renderKnockoutHistory(cup, history, stages = new Map()) {
+// ended: the month is over, so a series without a winner was abandoned.
+export function renderKnockoutHistory(cup, history, stages = new Map(), ended = false) {
     const panel = document.getElementById("koHistory");
     if (!panel) return;
     const mapsById = new Map();
@@ -169,6 +171,7 @@ export function renderKnockoutHistory(cup, history, stages = new Map()) {
         .sort((a, b) => lastDate(b).localeCompare(lastDate(a)));
     mapsByIdNow = mapsById;
     stagesNow = stages;
+    endedNow = ended;
     panel.innerHTML = seriesNow.length
         ? `<div class="ko-board"><div class="ko-board-head"><h3>Results</h3><span>Newest first</span></div>
             <div class="koh-cols" aria-hidden="true"><span>Tier</span><span>Result</span><span>How</span></div>

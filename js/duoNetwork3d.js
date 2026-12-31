@@ -13,6 +13,8 @@
    How the metal look is made: the tubes and spheres are given a shiny metal
    surface, and the scene is wrapped in an invisible softly lit room. The
    highlights you see running along the metal are that room being reflected.
+   The spheres, their rims and the small tubes the lines join through reflect a photo
+   studio of their own instead: js/duoStudio.js.
 
    How the ice works: nothing on the globe just appears. A line that arrives grows out of
    its two players as ice; a new colour first turns the line to black glass, then creeps
@@ -30,8 +32,9 @@
 ====================================================== */
 import * as T from "../vendor/three-duo.min.js";
 import { COLOURS, INK, RIM, band, whole } from "./duoNetwork.js";
-import { layOutPaths } from "./duoPaths.js";
+import { layOutPaths, spreadExits } from "./duoPaths.js";
 import { iceTube } from "./duoIce.js";
+import { RODS, blackBall, finish, studioLight, tubeShape, TUBE } from "./duoStudio.js";
 
 const FIELD_OF_VIEW = 36;
 const GLOBE_FILL = 0.72;           // the globe's radius as a share of half the stage's shorter side (the rest is room for names)
@@ -80,6 +83,8 @@ export function createGlobe3D(stage, S, on) {
     scene.environment = new T.PMREMGenerator(renderer).fromScene(new T.RoomEnvironment(), 0.04).texture;
     const key = new T.DirectionalLight(0xfff1d6, 2.2); key.position.set(2.5, 3, 4); scene.add(key);
     const rim = new T.DirectionalLight(0xbfd0ff, 0.8); rim.position.set(-3, -2, -3); scene.add(rim);
+    const studio = studioLight(T, renderer);       // what the spheres, rims and connection tubes reflect
+    const turned = { value: new T.Matrix3() }, turnedBy = new T.Matrix4();       // the globe's turn, for the reflections in the spheres
     const HOME = world.quaternion.clone().setFromAxisAngle(new T.Vector3(1, 0, 0), 0.32);
     world.quaternion.copy(HOME);
 
@@ -107,14 +112,16 @@ export function createGlobe3D(stage, S, on) {
 
     /* ---------- players ---------- */
     // Each player is a glossy black sphere sitting in a metal rim. The rim always faces you.
-    const ball = new T.SphereGeometry(1, 40, 28), hitBall = new T.SphereGeometry(1, 10, 8), hoop = new T.TorusGeometry(1.08, 0.13, 14, 56);
+    const ball = new T.SphereGeometry(1, 40, 28), hitBall = new T.SphereGeometry(1, 10, 8), hoop = new T.TorusGeometry(1.08, 0.12, 20, 72);
     const unseen = new T.MeshBasicMaterial({ visible: false });
-    const rimMetal = new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.22, envMapIntensity: 1.4 });
+    const rimMetal = () => finish(new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.24, envMap: studio }),
+        { name: "rim", grain: "vec2(atan(vOwn.z, length(vOwn.xy) - 1.08) * 6., atan(vOwn.y, vOwn.x) * 5.)" });
     const nodes = {};
     S.ids.forEach(id => {
         const p = new T.Vector3(...S.pos[id]);
-        const core = new T.Mesh(ball, new T.MeshPhysicalMaterial({ color: 0x0a0908, metalness: 0.2, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.3, transparent: true })); core.position.copy(p);
-        const ring = new T.Mesh(hoop, rimMetal.clone()); ring.material.transparent = true; ring.position.copy(p);
+        const core = new T.Mesh(ball, new T.MeshPhysicalMaterial({ color: 0x17161a, metalness: 1, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.04, envMap: studio })); core.position.copy(p);
+        const chrome = blackBall(T, core.material, turned); chrome.uOdd.value = id * 7.3;
+        const ring = new T.Mesh(hoop, rimMetal()); ring.position.copy(p);
         const glow = new T.Sprite(glowMaterial(0xffffff, 0)); glow.position.copy(p);
         const hit = new T.Mesh(hitBall, unseen); hit.position.copy(p); hit.scale.setScalar(0.13); hit.userData.id = id;
         world.add(core, ring, glow, hit);
@@ -123,14 +130,14 @@ export function createGlobe3D(stage, S, on) {
         label.setAttribute("role", "button"); label.tabIndex = 0;
         label.setAttribute("aria-label", `Select ${S.names[id]}`);
         labels.appendChild(label);
-        nodes[id] = { id, p, core, ring, glow, hit, label, rimTo: new T.Color(0xffffff), glowTo: new T.Color(0xffffff), played: -1,
+        nodes[id] = { id, p, core, chrome, ring, glow, hit, label, rimTo: new T.Color(0xffffff), glowTo: new T.Color(0xffffff), played: -1,
             w: 0, h: 0, r: 0.05, toR: 0.05, fade: 1, toFade: 1, lift: 0, toLift: 0, pulse: 0, depth: 0, sx: 0, sy: 0 };
     });
 
     /* ---------- duos ---------- */
     // Lines are only built for duos that are actually shown, and kept for next time. Each is built once: its
     // thickness, colour and how much of it is showing are numbers the graphics card reads, so changing them is free.
-    const paths = layOutPaths(S.ids, S.pos);
+    const paths = layOutPaths(S.ids, S.pos), exits = spreadExits(S.ids, S.pos, paths);
     class Path extends T.QuadraticBezierCurve3 {     // the drawing library's curve, bent by two points instead of one
         constructor(q) { super(); this.q = q; }
         getPoint(t, out = new T.Vector3()) {
@@ -147,8 +154,52 @@ export function createGlobe3D(stage, S, on) {
         core.visible = halo.visible = false; halo.userData.k = k;
         world.add(core, halo);
         // grow: how much of the line is out of its players. front: how far the new colour has got. Both run 0 to 1.
-        return edges[k] = { k, a, b, curve, len, core, halo, u: ice.uniforms, r: 0, toR: 0.01, level: 1, toLevel: 1,
+        return edges[k] = { k, a, b, curve, len, core, halo, joins: [join(k, a, 0), join(k, b, 1)], u: ice.uniforms, r: 0, toR: 0.01, level: 1, toLevel: 1,
             grow: 0, toGrow: 0, growAt: 0, growFrom: 0, front: 1, frontAt: 0, frontFor: SPREAD, frontFrom: 0, ice: 0, toIce: 0, paint: "", drain: 0, iceEnd: 0, glint: 0, toGlint: 0 };
+    }
+
+    // Where a line leaves a sphere it passes through a small metal tube, standing straight up from the surface.
+    const PAIRS = S.ids.length * (S.ids.length - 1), upright = new T.Vector3(0, 1, 0);
+    const tubes = new T.InstancedMesh(tubeShape(T), finish(new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.25, envMap: studio }),
+        { name: "tube", grain: "vec2(vOwn.y * 13., atan(vOwn.z, vOwn.x) * 1.5)", instanced: true, dark: "mix(.3, 1., smoothstep(0., .5, vOwn.y))" }), PAIRS);
+    tubes.frustumCulled = false; tubes.count = 0; world.add(tubes);
+    const steel = new T.Color(0x9c948a), shade = new T.Color();
+    function join(k, id, end) {
+        const out = new T.Vector3(...exits[k][end]);
+        return { id, end, out, way: world.quaternion.clone().setFromUnitVectors(upright, out), room: 1, toRoom: 1 };
+    }
+    // How thick a line may be where it enters a sphere, as a share of the sphere's size, so that no two tubes touch.
+    // Two neighbours share the gap between them equally, except that a picked duo's own line takes most of it.
+    function shareRoom() {
+        const at = Object.fromEntries(S.ids.map(id => [id, []]));
+        Object.values(edges).forEach(g => { if (g.toGrow) g.joins.forEach(j => at[j.id].push({ j, pull: S.edges[g.k] && S.edges[g.k].state === "duo" ? 5 : 1 })); });
+        Object.values(at).forEach(all => all.forEach(m => {
+            m.j.toRoom = 1;
+            all.forEach(o => { if (o !== m) m.j.toRoom = Math.min(m.j.toRoom, 0.94 * m.j.out.distanceTo(o.j.out) * m.pull / (m.pull + o.pull) / TUBE); });
+        }));
+    }
+    // a line's thickness at a point along it: the same sum as in js/duoIce.js
+    const slim = x => { const k = clamp01((x - 0.07) / 0.27); return k * k * (3 - 2 * k); };
+    const thickAt = (g, s) => { const t = g.u.uTips.value, a = slim(s * g.len), b = slim((1 - s) * g.len); return Math.min(t.x + (g.r - t.x) * a, t.y + (g.r - t.y) * b); };
+    function drawTubes(glide) {
+        let n = 0;
+        S.ids.forEach(id => { nodes[id].chrome.uCount.value = 0; });
+        Object.values(edges).forEach(g => {
+            const there = clamp01(g.grow * 6) * g.level;
+            if (!g.core.visible) return;
+            shade.copy(g.u.uOld.value).lerp(g.u.uNew.value, g.front);
+            g.joins.forEach(j => {
+                const node = nodes[j.id], c = node.chrome;
+                j.room += (j.toRoom - j.room) * glide;
+                const r = Math.min(g.r, j.room * node.r), wide = r * (0.55 + 0.45 * there);
+                if (j.end) g.u.uTips.value.y = r; else g.u.uTips.value.x = r;
+                if (there < 0.02) return;
+                o.position.copy(node.p).addScaledVector(j.out, node.r * 0.985); o.quaternion.copy(j.way); o.scale.setScalar(wide); o.updateMatrix(); tubes.setMatrixAt(n, o.matrix);
+                tone.copy(steel).multiplyScalar(g.toLevel < 1 ? 0.25 : g.toGlint ? 1 : 0.42); tubes.setColorAt(n++, tone);
+                if (c.uCount.value < RODS) { const i = c.uCount.value++; c.uRods.value[i].set(j.out.x, j.out.y, j.out.z, r * 1.15 / node.r); c.uTints.value[i].copy(shade).multiplyScalar(there); }
+            });
+        });
+        tubes.count = n; tubes.instanceMatrix.needsUpdate = true; if (tubes.instanceColor) tubes.instanceColor.needsUpdate = true;
     }
 
     /* ---------- the ice on a picked duo: crystals along the line, sparks off the moving fronts, a flash where they meet ---------- */
@@ -176,7 +227,7 @@ export function createGlobe3D(stage, S, on) {
             const q = world.quaternion.clone().setFromUnitVectors(up, bi), long = knot ? 0.012 + 0.036 * rnd() ** 2 : 0.006 + 0.022 * rnd() ** 3;
             tint.copy(deep).lerp(pale, 0.55 * rnd() ** 2).lerp(white, 0.3 * rnd() ** 4);
             crystals.setColorAt(i, tint);
-            return { p, n, dir: bi.clone(), q, long, wide: long * (0.12 + 0.08 * rnd()), at: knot ? 1 : Math.min(s, 1 - s) * 2 };
+            return { s, p, n, dir: bi.clone(), q, long, wide: long * (0.12 + 0.08 * rnd()), at: knot ? 1 : Math.min(s, 1 - s) * 2 };
         });
         crystals.instanceColor.needsUpdate = true;
         duo.motes = Array.from({ length: SPARKS }, (_, i) => {
@@ -192,14 +243,15 @@ export function createGlobe3D(stage, S, on) {
     function drawCrystals(now) {
         const g = duo.edge;
         if (!g) return;
-        const t = now - duo.at, melt = duo.out ? clamp01((now - duo.out) / 0.55) : 0, front = duoFront(t), r = g.r;
+        const t = now - duo.at, melt = duo.out ? clamp01((now - duo.out) / 0.55) : 0, front = duoFront(t);
         crystals.visible = t > DUO_WAIT && melt < 1;
         if (melt >= 1) { duo.edge = null; sparks.visible = false; flash.material.opacity = 0; return; }
         if (duo.growing || melt) {
             duo.seeds.forEach((c, i) => {
+                c.r = thickAt(g, c.s);
                 // each one shoots up as the front passes it, and melts from the middle outwards
                 const grown = springOut(clamp01((front - c.at * 0.97) * DUO_SPREAD / 0.42)), gone = clamp01(melt * 1.7 - (1 - c.at) * 0.7), k = Math.max(0.0001, (front > c.at * 0.97 ? grown : 0) * (1 - gone));
-                o.position.copy(c.p).addScaledVector(c.n, r * 0.75).addScaledVector(c.dir, c.long * k * 0.62);
+                o.position.copy(c.p).addScaledVector(c.n, c.r * 0.75).addScaledVector(c.dir, c.long * k * 0.62);
                 o.quaternion.copy(c.q); o.scale.set(c.wide * k, c.long * k, c.wide * k); o.updateMatrix();
                 crystals.setMatrixAt(i, o.matrix);
             });
@@ -233,7 +285,7 @@ export function createGlobe3D(stage, S, on) {
                 const i = nextFlake++ % FROST, s = 0.06 + 0.88 * rnd(), side = both ? s > 0.5 : !u.uEnds.value.x, way = both ? 2 * Math.min(s, 1 - s) : side ? 1 - s : s;
                 g.curve.getTangentAt(s, tan);
                 const n_ = new T.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(tan).normalize(), dir = n_.clone().addScaledVector(tan, (side ? -1 : 1) * (0.6 + rnd() * 1.4)).normalize(), long = 0.007 + 0.02 * rnd() ** 2;
-                flakes[i] = { g, p: g.curve.getPointAt(s), n: n_, dir, q: world.quaternion.clone().setFromUnitVectors(up, dir), long, wide: long * 0.17, at: g.frontAt + g.frontFor * unease(way), stay: 0.45 + rnd() * 0.5 };
+                flakes[i] = { g, s, p: g.curve.getPointAt(s), n: n_, dir, q: world.quaternion.clone().setFromUnitVectors(up, dir), long, wide: long * 0.17, at: g.frontAt + g.frontFor * unease(way), stay: 0.45 + rnd() * 0.5 };
                 frost.setColorAt(i, tint.copy(u.uNew.value).lerp(white, 0.15 + 0.4 * rnd() ** 2));
             }
             frostEnd = Math.max(frostEnd, g.frontAt + g.frontFor + 1.6);
@@ -245,7 +297,7 @@ export function createGlobe3D(stage, S, on) {
         flakes.forEach((c, i) => {
             const t = c ? now - c.at : -1, k = t > 0 ? springOut(clamp01(t / 0.3)) * (1 - clamp01((t - c.stay) / 0.5)) : 0;
             if (k <= 0 || !c.g.toGrow) o.scale.setScalar(0.00001);
-            else { o.position.copy(c.p).addScaledVector(c.n, c.g.r * 0.75).addScaledVector(c.dir, c.long * k * 0.62); o.quaternion.copy(c.q); o.scale.set(c.wide * k, c.long * k, c.wide * k); }
+            else { o.position.copy(c.p).addScaledVector(c.n, thickAt(c.g, c.s) * 0.75).addScaledVector(c.dir, c.long * k * 0.62); o.quaternion.copy(c.q); o.scale.set(c.wide * k, c.long * k, c.wide * k); }
             o.updateMatrix(); frost.setMatrixAt(i, o.matrix);
         });
         frost.instanceMatrix.needsUpdate = true;
@@ -309,6 +361,7 @@ export function createGlobe3D(stage, S, on) {
         });
         Object.keys(edges).forEach(k => { const g = edges[k]; if (!S.edges[k]) { g.star = false; tagFor(g, null); } if (!S.edges[k] && g.toGrow) { g.toGrow = 0; g.growFrom = g.grow; g.growAt = now; g.toIce = 0; g.toGlint = 0; } });
 
+        shareRoom();
         if (!calm) sprinkle(fresh, now);
         const colour = theDuo ? band(S.edges[theDuo.k].wr) : null;
         labels.style.setProperty("--pick", colour ? INK[colour] : "");
@@ -324,8 +377,8 @@ export function createGlobe3D(stage, S, on) {
             n.label.classList.toggle("sel", v.picked); n.label.classList.toggle("faded", v.faded);
             if (w) { n.w = n.label.offsetWidth; n.h = n.label.offsetHeight; }      // a picked name is larger, so measure again
             if (v.picked && (repicked || freeze) && !calm) n.pulse = 0.35;
-            n.rimTo.set(RIM); n.glowTo.set(RIM);
-            if (v.picked && colour) { n.rimTo.set(INK[colour]).lerp(ivory, 0.35); n.glowTo.set(INK[colour]); }
+            n.rimTo.set(RIM).multiplyScalar(0.5); n.glowTo.set(RIM);
+            if (v.picked && colour) { n.rimTo.set(INK[colour]).lerp(ivory, 0.35).multiplyScalar(0.7); n.glowTo.set(INK[colour]); }
             if (opts && opts.pulse && !repicked && !freeze && !calm && n.played >= 0 && n.played !== v.played) n.pulse = Math.max(n.pulse, 0.35);     // only the players whose maps changed
             n.played = v.played;
         });
@@ -452,6 +505,8 @@ export function createGlobe3D(stage, S, on) {
         });
         drawCrystals(now); drawFrost(now);
         placeLabels(order, near(5));
+        drawTubes(near(9));
+        turned.value.setFromMatrix4(turnedBy.makeRotationFromQuaternion(world.quaternion));
         renderer.render(scene, camera);
     }
 

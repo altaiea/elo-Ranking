@@ -53,6 +53,7 @@ The CODStats app depends on them:
 | `js/duoNetwork3d.js` | The 3D globe of the duo network, built when DUOS is pointed at or tapped |
 | `js/duoPaths.js` | Works out where the globe's lines run, so that none of them pass through each other |
 | `js/duoIce.js` | The ice: the graphics-card code that makes a colour creep along a line, or a line grow, with a ragged frosted edge |
+| `js/duoStudio.js` | The black spheres, their rims and the metal tubes the lines join through, and the photo studio they reflect |
 | `vendor/three-duo.min.js` | three.js cut down to the parts the globe uses. Not hand-written: don't edit |
 
 ## Players

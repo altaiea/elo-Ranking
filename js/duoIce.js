@@ -12,6 +12,7 @@
      uEnds      : which ends it spreads from (1 or 0 for each)
      uGrow      : how much of the line is out of its two players, 0 to 1
      uR         : the line's thickness
+     uTips      : its thickness where it enters each of its two spheres
      uIce       : 0 polished metal, 1 frozen (cracks, facets, a light moving inside)
      uDrain     : 1 turns the old colour to black glass
      uGlint     : a gleam running along the line
@@ -76,7 +77,7 @@ float iced = 0., rime = 0., glow = 0.; vec4 cell = vec4(0., 0., 0., 1.);
 export function iceTube(T, clock, length, seed) {
     const uniforms = {
         uOld: { value: new T.Color(0) }, uNew: { value: new T.Color(0) }, uPale: { value: new T.Color(0xffffff) }, uEnds: { value: new T.Vector2(1, 1) },
-        uFront: { value: 1 }, uGrow: { value: 0 }, uR: { value: 0.01 }, uLen: { value: length }, uIce: { value: 0 }, uDrain: { value: 0 }, uGlint: { value: 0 },
+        uFront: { value: 1 }, uGrow: { value: 0 }, uR: { value: 0.01 }, uTips: { value: new T.Vector2(0.01, 0.01) }, uLen: { value: length }, uIce: { value: 0 }, uDrain: { value: 0 }, uGlint: { value: 0 },
         uRough: { value: 0.2 }, uSeed: { value: seed }, uTime: clock
     };
     const material = new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.3, envMapIntensity: 1.1, transparent: true });
@@ -84,14 +85,14 @@ export function iceTube(T, clock, length, seed) {
     const shared = `#include <common>\n${dials}\nvarying vec3 vSpot; varying vec3 vRound; varying float vAlong;`;
     material.onBeforeCompile = shader => {
         Object.assign(shader.uniforms, uniforms);
-        // The line is built 0.01 thick and set to its real thickness here. It swells a little where it joins a
-        // sphere, like a root, and thins towards its tip while it is still growing.
+        // The line is built 0.01 thick and set to its real thickness here. It thins towards its tip
+        // while it is still growing, and slims down where it enters a crowded sphere (uTips).
         shader.vertexShader = shader.vertexShader
             .replace("#include <common>", shared)
             .replace("#include <begin_vertex>", `#include <begin_vertex>
         vAlong = uv.x; vRound = vec3(cos(uv.y * 6.2832), sin(uv.y * 6.2832), 0.);
         { float a = uv.x * uLen, b = uLen - a, e = min(a, b), tip = max(uGrow * (uLen * .5 + .15) - e, 0.);
-          float r = uR * (1. + .55 * exp(-max(e - .05, 0.) * 26.)) * (uGrow < 1. ? mix(.35, 1., smoothstep(0., .1, tip)) : 1.);
+          float r = min(mix(uTips.x, uR, smoothstep(.07, .34, a)), mix(uTips.y, uR, smoothstep(.07, .34, b))) * (uGrow < 1. ? mix(.35, 1., smoothstep(0., .1, tip)) : 1.);
           transformed += normal * (r - .01); vSpot = transformed; }`);
         shader.fragmentShader = shader.fragmentShader
             .replace("#include <common>", shared + PATTERNS)

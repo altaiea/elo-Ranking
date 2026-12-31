@@ -5,16 +5,20 @@
    where they pass straight through each other. So:
      1. each line sets off towards its own partner, which fans them out round the sphere;
      2. any two that come too close are eased apart until there is a gap between them.
+     3. where they meet a sphere they are spread out over its surface, so each one has room for its own
+        connection tube. Only the way it sets off is turned, so it stays one smooth curve.
    Worked out once for every possible duo, so a line never moves while you scrub through time.
 
    layOutPaths(ids, pos) returns { "a-b": [start, bend, bend, end] }, each point [x, y, z].
+   spreadExits(ids, pos, paths) turns the bends in paths, and returns { "a-b": [way out of a, way out of b] },
+   each an arrow 1 long.
 ====================================================== */
 const GAP = 0.047;            // the least distance between two lines' centres (the thickest line is 0.04 across)
 const BALL_GAP = 0.105;       // ...and between a line and somebody else's sphere
 const STEPS = 12;             // points checked along each line
 const ROUNDS = 60;            // at most this many passes; it stops as soon as nothing is too close
 
-export function layOutPaths(ids, pos) {
+export function layOutPaths(ids, pos, begun) {       // begun: paths already laid out, to be eased apart again
     const lines = [];
     for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
         const a = Math.min(ids[i], ids[j]), b = Math.max(ids[i], ids[j]), A = pos[a], B = pos[b];
@@ -24,7 +28,7 @@ export function layOutPaths(ids, pos) {
             const d = [0, 1, 2].map(n => (Q[n] - P[n]) / len - 0.55 * P[n]), l = Math.hypot(...d);
             return d.map((x, n) => P[n] + x / l * len * 0.36);
         };
-        lines.push({ a, b, q: [A, bend(A, B), bend(B, A), B], pts: new Float32Array((STEPS + 1) * 3), push: new Float32Array(6) });
+        lines.push({ a, b, q: begun ? begun[a + "-" + b] : [A, bend(A, B), bend(B, A), B], pts: new Float32Array((STEPS + 1) * 3), push: new Float32Array(6) });
     }
     // how much each of the curve's four points counts at each step along it
     const mix = Array.from({ length: STEPS + 1 }, (_, i) => { const t = i / STEPS, u = 1 - t; return [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t]; });
@@ -92,4 +96,50 @@ export function layOutPaths(ids, pos) {
         });
     }
     return Object.fromEntries(lines.map(l => [l.a + "-" + l.b, l.q]));
+}
+
+const APART = 26 * Math.PI / 180;      // the angle to aim for between two lines leaving the same sphere
+const SKIN = 0.062;                    // how far from a sphere's middle its surface is, about
+const LEAN = 0.10;                     // how far round towards the outside of the globe a line may leave (0: level with the surface, 1: straight in)
+const unit = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
+// which way a line is from the middle of its sphere as it comes through the surface
+function wayOut(q, end) {
+    const [a, b, c, d] = end ? [...q].reverse() : q, t = SKIN / (3 * Math.hypot(...b.map((x, n) => x - a[n]))), u = 1 - t;
+    return unit(a.map((x, n) => 3 * u * u * t * (b[n] - x) + 3 * u * t * t * (c[n] - x) + t * t * t * (d[n] - x)));
+}
+export function spreadExits(ids, pos, paths) {
+    const exits = Object.fromEntries(Object.keys(paths).map(k => [k, []]));
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    ids.forEach(id => {
+        const c = pos[id], inward = unit(c.map(x => -x));
+        const ways = Object.keys(paths).filter(k => k.split("-").map(Number).includes(id)).map(k => {
+            const end = Number(k.split("-")[0]) === id ? 0 : 1, own = wayOut(paths[k], end);
+            return { k, end, own, d: own };
+        });
+        for (let round = 0; round < 400; round++) {
+            const push = ways.map(() => [0, 0, 0]); let close = false;
+            for (let i = 0; i < ways.length; i++) for (let j = i + 1; j < ways.length; j++) {
+                const a = ways[i].d, b = ways[j].d, angle = Math.acos(Math.max(-1, Math.min(1, dot(a, b))));
+                if (angle >= APART) continue;
+                close = true;
+                const f = (APART - angle) * 0.35 / Math.max(0.05, angle);
+                for (let n = 0; n < 3; n++) { push[i][n] += (a[n] - b[n]) * f; push[j][n] -= (a[n] - b[n]) * f; }
+            }
+            if (!close) break;
+            const home = round < 250 ? 0.02 : 0;           // stay near its own route while there is still room to choose
+            ways.forEach((w, i) => {
+                let d = unit(w.d.map((x, n) => x + push[i][n] + (w.own[n] - x) * home)); const lean = dot(d, inward);
+                if (lean < LEAN) d = unit(d.map((x, n) => x + inward[n] * (LEAN - lean)));
+                w.d = d;
+            });
+        }
+        ways.forEach(w => { exits[w.k][w.end] = w.d; });
+    });
+    // Turn each line's bends until it comes through the surface where it should. Each bend shifts the other end a little too.
+    for (let i = 0; i < 6; i++) Object.keys(paths).forEach(k => [0, 1].forEach(end => {
+        const [a, b] = end ? [paths[k][3], paths[k][2]] : paths[k], long = Math.hypot(...b.map((x, n) => x - a[n])), now = wayOut(paths[k], end);
+        unit(b.map((x, n) => (x - a[n]) / long + exits[k][end][n] - now[n])).forEach((x, n) => { b[n] = a[n] + x * long; });
+    }));
+    layOutPaths(ids, pos, paths);          // that may have brought two lines together further out: ease those apart again
+    return Object.fromEntries(Object.keys(paths).map(k => [k, [wayOut(paths[k], 0), wayOut(paths[k], 1)]]));
 }
